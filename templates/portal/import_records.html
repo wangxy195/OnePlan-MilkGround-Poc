@@ -1,0 +1,39 @@
+{% extends 'portal/base.html' %}
+{% block title %}导入记录{% endblock %}
+{% block topbar_title %}导入记录{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>导入记录</h1><p>记录每次上传的解析、校验、确认与写入结果；相同文件指纹的同文件重复导入会被阻止。</p></div>
+  <div><a class="btn secondary" href="{% url 'platform:validation' %}">数据校验</a><a class="btn" href="{% url 'platform:import_home' %}">数据导入</a></div></div>
+<section class="card">
+  <form method="get" class="toolbar">
+    <select name="status" aria-label="状态筛选">
+      <option value="">状态（全部）</option>
+      {% for val, label in status_choices %}<option value="{{ val }}" {% if status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <button class="btn secondary small" type="submit">筛选</button>
+    <span class="muted small" style="margin-left:auto">共 {{ page_obj.paginator.count }} 条</span>
+  </form>
+  <div class="table-wrap">
+  <table>
+    <tr><th>记录</th><th>文件名</th><th>数据版本</th><th>状态</th><th class="num">行数</th><th class="num">错误数</th><th>上传时间</th><th>确认时间</th><th>操作</th></tr>
+    {% for j in page_obj %}
+    <tr>
+      <td>#{{ j.pk }}</td><td>{{ j.file_name }}</td>
+      <td>{% if j.data_version %}{{ j.data_version.code }}{% else %}—{% endif %}</td>
+      <td>{% if j.status == 'imported' %}<span class="pill ok">已导入</span>{% elif j.status == 'preview' %}<span class="pill warn">待确认</span>{% elif j.status == 'failed' %}<span class="pill danger">失败已回滚</span>{% else %}<span class="pill danger">校验未通过</span>{% endif %}</td>
+      <td class="num">{{ j.row_count }}</td><td class="num">{{ j.error_count }}</td>
+      <td class="small">{{ j.created_at|date:"Y-m-d H:i" }}</td>
+      <td class="small">{{ j.confirmed_at|date:"Y-m-d H:i"|default:"—" }}</td>
+      <td><a class="btn secondary small" href="{% url 'platform:import_record' j.pk %}">详情</a>{% if j.status == 'preview' %} <a class="btn small" href="{% url 'platform:import_preview_view' j.pk %}">去确认</a>{% endif %}</td>
+    </tr>
+    {% empty %}<tr><td colspan="9"><div class="empty">暂无导入记录。</div></td></tr>{% endfor %}
+  </table>
+  </div>
+  {% if page_obj.paginator.num_pages > 1 %}
+  <div class="pager"><span>第 {{ page_obj.number }} / {{ page_obj.paginator.num_pages }} 页</span>
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if qs %}&{{ qs }}{% endif %}">上一页</a>{% endif %}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if qs %}&{{ qs }}{% endif %}">下一页</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

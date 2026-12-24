@@ -1,0 +1,6 @@
+{% load ux %}{% if dv %}<form method="post" action="{% url 'platform:scenario_copy' %}" class="inline-form copy-inline" title="来源方案：{{ dv.code }} · {{ dv.scenario.title|biz_title }}">
+  {% csrf_token %}
+  <input type="hidden" name="source_version" value="{{ dv.pk }}">
+  <input type="text" name="new_title" required maxlength="100" value="{{ dv.scenario.title|biz_title }} 模拟方案" aria-label="模拟方案名称" style="width:230px">
+  <button class="btn" type="submit">创建模拟方案</button>
+</form>{% endif %}

@@ -1,0 +1,71 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}数据导入{% endblock %}
+{% block topbar_title %}数据导入{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>数据导入</h1><p>完整导入闭环：模板下载 → 文件上传 → 数据解析 → 预校验 → 错误反馈 → 数据预览 → 确认导入 → 持久化 → 导入记录 → 数据导出。</p></div>
+  <div><a class="btn secondary" href="{% url 'platform:import_records' %}">导入记录</a><a class="btn secondary" href="{% url 'platform:export_home' %}">数据导出</a></div>
+</div>
+
+<div class="wizard-steps">
+  <span class="on">1 下载模板</span><span class="on">2 上传文件</span><span>3 解析与预校验</span><span>4 预览确认</span><span>5 事务写入</span><span>6 导入记录</span>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2>上传 Excel</h2>
+    <form method="post" action="{% url 'platform:import_preview_upload' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="field" style="margin-bottom:12px">
+        <label for="id_file">Excel 文件（.xlsx，最大 {{ max_mb }}MB）</label>
+        <input class="form-control" type="file" id="id_file" name="file" accept=".xlsx" required>
+        <div class="help">支持单个模板工作表，或多个已识别工作表合并上传。预校验阶段不会写入正式业务表。</div>
+      </div>
+      <div class="field" style="margin-bottom:12px">
+        <label for="id_data_version">目标数据版本（场景数据必选）</label>
+        <select class="form-control" id="id_data_version" name="data_version">
+          <option value="">— 不绑定（仅主数据 C02/C03 可用）—</option>
+          {% for v in versions %}<option value="{{ v.pk }}">{{ v.code }} · {% if v.scenario %}{{ v.scenario.title|biz_title }}{% else %}{{ v.name|biz_title }}{% endif %}{% if v.is_reference %}（参考）{% endif %}</option>{% endfor %}
+        </select>
+        <div class="help">场景数据表（C01/C04/A*/B*）必须绑定数据版本；不同场景使用各自版本实现隔离。</div>
+      </div>
+      <button class="btn" type="submit">上传并预校验</button>
+    </form>
+    <p class="small muted" style="margin-top:12px">空白单元格不会被当作 0；同一文件重复导入将被阻止；任一关键错误将导致整批不写入。</p>
+  </section>
+
+  <section class="card">
+    <h2>最近导入记录</h2>
+    <table>
+      <tr><th>记录</th><th>文件</th><th>数据版本</th><th>状态</th><th>时间</th></tr>
+      {% for j in recent %}
+      <tr>
+        <td><a href="{% url 'platform:import_record' j.pk %}">#{{ j.pk }}</a></td>
+        <td>{{ j.file_name }}</td>
+        <td>{% if j.data_version %}{{ j.data_version.code }}{% else %}—{% endif %}</td>
+        <td>{% if j.status == 'imported' %}<span class="pill ok">已导入</span>{% elif j.status == 'preview' %}<span class="pill warn">待确认</span>{% elif j.status == 'failed' %}<span class="pill danger">失败已回滚</span>{% else %}<span class="pill danger">校验未通过</span>{% endif %}</td>
+        <td class="small">{{ j.created_at|date:"Y-m-d H:i" }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="5"><div class="empty">暂无导入记录。</div></td></tr>{% endfor %}
+    </table>
+  </section>
+</div>
+
+<section class="card">
+  <h2>样例数据模板</h2>
+  <p class="small muted">以下为本次数据收集模板的业务结构，用于样例数据导入与字段映射验证；正式客户模板精确映射待获得获批脱敏模板后确认，未读取任何客户原始资料。</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>模板</th><th>工作表</th><th>范围</th><th>字段数</th><th>说明</th><th>下载</th></tr>
+    {% for t in templates %}
+    <tr>
+      <td><b>{{ t.title }}</b></td><td>{{ t.sheet }}</td>
+      <td>{% if t.scope == '场景数据' %}<span class="pill">场景数据</span>{% else %}<span class="pill gray">主数据</span>{% endif %}</td>
+      <td>{{ t.fields }}</td><td class="small">{{ t.desc|biz_desc }}</td>
+      <td><a class="btn secondary small" href="{% url 'platform:template' t.code %}">下载模板</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endblock %}

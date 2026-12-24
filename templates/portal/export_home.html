@@ -1,0 +1,21 @@
+{% extends 'portal/base.html' %}
+{% block title %}数据导出{% endblock %}
+{% block topbar_title %}数据导出{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>数据导出</h1><p>按统一列定义导出 Excel，列与页面列表保持一致；导出内容均为样例数据。</p></div>
+  <div><a class="btn secondary" href="{% url 'platform:import_home' %}">数据导入</a></div></div>
+{% for group, items in groups %}
+<section class="card">
+  <h2>{{ group }}</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>数据集</th><th class="num">当前记录数</th><th>Excel 导出</th></tr>
+    {% for key, title, count in items %}
+    <tr><td>{{ title }}</td><td class="num">{{ count }}</td>
+      <td><a class="btn secondary small" href="{% url 'platform:export_dataset' key %}">导出 {{ title }}.xlsx</a></td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endfor %}
+{% endblock %}

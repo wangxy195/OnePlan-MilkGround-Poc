@@ -1,0 +1,92 @@
+from django.urls import path
+from .views import cold, data, insights, master, planning, shell
+
+app_name = 'platform'
+
+urlpatterns = [
+    path('', insights.workbench, name='dashboard'),
+    path('scenarios/', shell.scenarios, name='scenarios'),
+    path('scenarios/exceptions/', shell.exceptions, name='exceptions'),
+    path('scenarios/compare/', shell.compare, name='compare'),
+    path('runs/', shell.runs, name='runs'),
+    path('risks/', shell.risks, name='risks'),
+    path('pending/<slug:code>/', shell.pending, name='pending'),
+
+    # DEV-04B 专业业务界面
+    path('insights/workbench/', insights.workbench, name='insights_workbench'),
+    path('insights/sop-matrix/', insights.sop_matrix, name='insights_sop_matrix'),
+    path('insights/mps-matrix/', insights.mps_matrix, name='insights_mps_matrix'),
+    path('insights/capacity-heat/', insights.capacity_heat, name='insights_capacity_heat'),
+    path('insights/gantt/', insights.gantt, name='insights_gantt'),
+    path('insights/material-release/', insights.material_release, name='insights_material_release'),
+    path('insights/cold-matrix/', insights.cold_matrix, name='insights_cold_matrix'),
+    path('insights/cold-flow/', insights.cold_flow, name='insights_cold_flow'),
+    path('insights/decision-compare/', insights.decision_compare, name='insights_decision_compare'),
+
+    # DEV-03 低温动态保供与调拨
+    path('cold/coverage/', cold.coverage, name='cold_coverage'),
+    path('cold/batches/', cold.batches, name='cold_batches'),
+    path('cold/sources/', cold.sources, name='cold_sources'),
+    path('cold/shared/', cold.shared, name='cold_shared'),
+    path('cold/trips/', cold.trips, name='cold_trips'),
+    path('cold/alternatives/', cold.alternatives, name='cold_alternatives'),
+    path('cold/exceptions/', cold.exceptions, name='cold_exceptions'),
+    path('cold/results/', cold.results, name='cold_results'),
+    path('cold/workspace/', cold.workspace, name='cold_workspace'),
+    path('cold/compare/', cold.compare, name='cold_compare'),
+    path('cold/run/', cold.run_transfer_view, name='cold_run'),
+    path('cold/runs/<int:pk>/export.xlsx', cold.run_export, name='cold_run_export'),
+    path('cold/confirm/', cold.confirm, name='cold_confirm'),
+    path('cold/adjust/', cold.adjust, name='cold_adjust'),
+    path('cold/compare/run/', cold.compare_run, name='cold_compare_run'),
+    path('cold/workspace/apply/', cold.workspace_apply, name='cold_workspace_apply'),
+    path('cold/workspace/recompute/', cold.workspace_recompute, name='cold_workspace_recompute'),
+
+    # DEV-02 计划业务
+    path('plan/sop/diff/', planning.sop_diff, name='sop_diff'),
+    path('plan/sop/diff/copy/', planning.demand_copy, name='demand_copy'),
+    path('plan/sop/weekly/', planning.sop_weekly, name='sop_weekly'),
+    path('plan/sop/balance/', planning.sop_balance, name='sop_balance'),
+    path('plan/sop/balance/run/', planning.sop_run, name='sop_run'),
+    path('plan/sop/guarantee/', planning.sop_guarantee, name='sop_guarantee'),
+    path('plan/mps/', planning.mps_plan, name='mps_plan'),
+    path('plan/mps/run/', planning.mps_run, name='mps_run'),
+    path('plan/mps/allocation/', planning.mps_allocation, name='mps_allocation'),
+    path('plan/mps/capacity/', planning.mps_capacity, name='mps_capacity'),
+    path('plan/mps/matrix/', planning.mps_matrix, name='mps_matrix'),
+    path('plan/mps/material/', planning.mps_material, name='mps_material'),
+    path('plan/daily/', planning.daily_plan, name='daily_plan'),
+    path('plan/daily/run/', planning.daily_run, name='daily_run'),
+    path('plan/daily/confirm/', planning.daily_confirm, name='daily_confirm'),
+    path('plan/daily/matrix/', planning.daily_matrix, name='daily_matrix'),
+    path('plan/daily/semi/', planning.daily_semi, name='daily_semi'),
+    path('plan/quality/', planning.quality_fulfillment, name='quality_fulfillment'),
+    path('plan/simulation/', planning.simulation_compare, name='simulation_compare'),
+    path('plan/simulation/run/', planning.simulation_run, name='simulation_run'),
+    path('plan/workspace/', planning.scenario_workspace, name='scenario_workspace'),
+    path('plan/workspace/apply/', planning.scenario_workspace_apply, name='scenario_workspace_apply'),
+    path('plan/workspace/recompute/', planning.scenario_workspace_recompute, name='scenario_workspace_recompute'),
+    path('plan/workspace/copy/', planning.scenario_copy, name='scenario_copy'),
+    path('plan/runs/<int:pk>/export.xlsx', planning.run_export, name='run_export'),
+    path('plan/adjust/', planning.plan_adjust, name='plan_adjust'),
+    path('plan/adjust/submit/', planning.plan_adjust_submit, name='plan_adjust_submit'),
+
+    # 数据管理（具体路由先于通用 dataset 路由）
+    path('data/import/', data.import_home, name='import_home'),
+    path('data/templates/<str:code>.xlsx', data.download_template, name='template'),
+    path('data/import/preview/', data.import_preview_upload, name='import_preview_upload'),
+    path('data/import/<int:pk>/preview/', data.import_preview_view, name='import_preview_view'),
+    path('data/import/<int:pk>/confirm/', data.import_confirm, name='import_confirm'),
+    path('data/records/', data.import_records, name='import_records'),
+    path('data/records/<int:pk>/', data.import_record_detail, name='import_record'),
+    path('data/validation/', data.validation, name='validation'),
+    path('data/export/', data.export_home, name='export_home'),
+    path('data/export/<str:key>.xlsx', data.export_dataset, name='export_dataset'),
+    path('data/<str:key>/', master.dataset_list, name='dataset'),
+
+    # 主数据 CRUD
+    path('master/<str:key>/', master.crud_list, name='crud_list'),
+    path('master/<str:key>/new/', master.crud_create, name='crud_create'),
+    path('master/<str:key>/<int:pk>/edit/', master.crud_edit, name='crud_edit'),
+    path('master/<str:key>/<int:pk>/delete/', master.crud_delete, name='crud_delete'),
+]

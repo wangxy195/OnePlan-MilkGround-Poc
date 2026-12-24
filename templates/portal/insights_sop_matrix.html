@@ -1,0 +1,64 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}供需平衡{% endblock %}{% block topbar_title %}供需平衡{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>供需平衡</h1><p>以供需矩阵为主视图，按 SKU × 需求节点 × 指标展示；周期摘要、日明细与需求差异作为辅助视图。</p></div>
+</div>
+{% include 'portal/_context_strip.html' %}
+<div class="tabs" aria-label="供需平衡视图">
+  <a class="active" href="{% url 'platform:insights_sop_matrix' %}?version={{ dv.pk }}">供需矩阵</a>
+  <a href="{% url 'platform:sop_weekly' %}?version={{ dv.pk }}">周期摘要</a>
+  <a href="{% url 'platform:sop_balance' %}?version={{ dv.pk }}">日明细</a>
+  <a href="{% url 'platform:sop_diff' %}?version={{ dv.pk }}">需求差异</a>
+</div>
+<div class="card query-card"><div class="toolbar" style="margin:0"><form method="get" class="toolbar" style="margin:0"><input type="hidden" name="version" value="{{ dv.pk }}">
+  <label>计划周期</label><span class="badge">{% if dv.cycle_start %}{{ dv.cycle_start|date:"Y-m-d" }}{% elif periods %}{{ periods|first }}{% else %}—{% endif %} ~ {% if dv.cycle_end %}{{ dv.cycle_end|date:"Y-m-d" }}{% elif periods %}{{ periods|last }}{% else %}—{% endif %}</span>
+  <label>时间粒度</label><select name="granularity"><option {% if gran == '日' %}selected{% endif %}>日</option><option {% if gran == '周' %}selected{% endif %}>周</option><option {% if gran == '月' %}selected{% endif %}>月</option></select>
+  <label>SKU</label><select name="sku"><option value="">全部</option>{% for s in skus %}<option {% if sku_filter == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <label>需求节点</label><select name="node"><option value="">全部</option>{% for n in nodes %}<option {% if node_filter == n %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+  <button class="btn small" type="submit">查询</button><a class="btn secondary small" href="{% url 'platform:insights_sop_matrix' %}?version={{ dv.pk }}">重置</a>
+</form>
+{% if dv %}<form method="post" action="{% url 'platform:sop_run' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn small" type="submit">计算</button></form>{% endif %}
+{% if run and not stale %}<a class="btn secondary small" href="{% url 'platform:run_export' run.pk %}">导出</a>{% endif %}
+</div></div>
+{% if not run %}<section class="card"><div class="empty">尚无 S&amp;OP 计算结果，请点击“计算”生成供需平衡。</div></section>{% elif stale %}<div class="msg warning">当前计算批次 #{{ run.pk }} 已过期：不展示为当前结果，请重新计算。</div>{% else %}
+<div class="grid"><div class="stat"><span>总需求</span><b>{{ run.result.raw.total_demand|default:"—" }}</b></div><div class="stat"><span>已有供给覆盖</span><b>{{ run.result.raw.total_covered|default:"—" }}</b></div><div class="stat"><span>排产前净需求</span><b>{{ run.result.raw.total_gap|default:"—" }}</b></div><div class="stat"><span>排产前覆盖率</span><b>{{ coverage_rate }}%</b><div class="tip">已覆盖 {{ total_covered }} / 总需求 {{ total_demand }}</div></div></div>
+<section class="card">
+  <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">供需平衡矩阵</h2>
+    <details class="cell-detail"><summary></summary><div class="detail-body">计算批次 #{{ run.pk }} · 规则 {{ run.rule_version|rule_label }} · 输入校验标识 <span title="{{ run.input_hash }}">{{ run.input_hash|slice:":16" }}…</span> · 时间维度 {{ gran }}（Asia/Shanghai）</div></details>
+  </div>
+  <div class="table-wrap sticky-head" style="max-height:560px;overflow:auto">
+    <table class="matrix-table">
+      <thead><tr>
+        <th style="position:sticky;left:0;background:var(--thead);z-index:3;min-width:92px">SKU</th>
+        <th style="position:sticky;left:92px;background:var(--thead);z-index:3;min-width:78px">需求节点</th>
+        <th style="position:sticky;left:170px;background:var(--thead);z-index:3;min-width:200px">业务指标</th>
+        {% for p in periods %}<th class="num" style="min-width:84px">{{ p }}</th>{% endfor %}
+        <th class="num">合计/规则</th>
+      </tr></thead>
+      <tbody>
+      {% for row in rows %}
+        {% for line in row.lines %}
+        <tr>
+          {% if forloop.first %}
+          <td rowspan="{{ row.lines|length }}" style="position:sticky;left:0;background:#fff;font-weight:600;vertical-align:top">{{ row.sku }}</td>
+          <td rowspan="{{ row.lines|length }}" style="position:sticky;left:92px;background:#fff;vertical-align:top">{{ row.node }}</td>
+          {% endif %}
+          {% if line.section %}
+          <td colspan="{{ periods|length|add:1 }}" style="background:#F9FAFB;font-weight:600;color:#475467">{{ line.label }}</td>
+          {% else %}
+          <td style="position:sticky;left:170px;background:#fff;min-width:200px">{{ line.label }}</td>
+          {% for c in line.cells %}<td class="num" {% if c.flag %}style="background:#FEF3F2"{% endif %}>{% if c.flag %}<span class="pill danger">{{ c.v }}</span>{% else %}{{ c.v }}{% endif %}</td>{% endfor %}
+          <td class="num muted">{{ line.total }}</td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      {% empty %}<tr><td colspan="{{ periods|length|add:4 }}" class="empty">无符合筛选条件的需求/缺口数据。</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="toolbar" style="margin:8px 0 0;justify-content:space-between">
+    <span class="tip">口径：日/周/月需求、确认供给、冻结有效供给、新增计划、按期缺口、延期量、最终未满足可相加；期初/期末库存仅首末期作合计。排产前覆盖率 = 现有供给覆盖 / 总需求；排产前净需求缺口 = 现有供给未覆盖的按期需求；延期满足量单列，不计入按期满足；预计按期需求满足率 = 按期满足 / 总需求。库存余额为现有库存及确认供给扣除按期需求后的周度结转余额（不含 MPS 新增生产），日/月不单独推算。</span>
+    <span class="tip">行汇总：{% for row in rows %}{{ row.sku }}@{{ row.node }} 总需求 {{ row.total_demand }} / 按期缺口 {{ row.total_gap }} / 排产前覆盖率 {{ row.rate }}% / 排产后按期率 {{ row.rate_post }}% / 最终未满足 {{ row.final_unmet }}{% if not forloop.last %}；{% endif %}{% endfor %}</span>
+  </div>
+</section>
+{% endif %}{% endblock %}

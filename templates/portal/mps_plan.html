@@ -1,0 +1,60 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}主生产计划{% endblock %}
+{% block topbar_title %}主生产计划{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>主生产计划</h1><p>基于 S&amp;OP 缺口、产线资格与产能、生产日历、清洗换线、最小起做量、冻结排产与关键包材，生成跨厂/跨线主生产计划。</p></div>
+  {% if dv %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}">
+    <select name="demand_version" aria-label="指定需求版本" style="border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;font-size:12px">
+      <option value="">默认：最新已发布需求版本</option>{% for v in demand_versions %}<option value="{{ v.pk }}">{{ v.code }}（{{ v.get_status_display }}，{{ v.granularity }}）</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">生成 / 重算 MPS</button></form>{% endif %}
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。请先执行 <code>seed_dev02</code> 或导入结构化数据。</div></section>
+{% else %}
+{% if run %}
+{% include 'portal/_run_banner.html' %}
+{% if stale %}
+<p class="muted">当前 MPS 运行已过期，计划结果行不在此展示；请重新生成。</p>
+{% else %}
+<section class="card">
+  <h2>计划结果 <span class="badge">计算批次 #{{ run.pk }}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>计划日期</th><th>工厂</th><th>产线</th><th>班次</th><th>SKU</th><th class="num">计划数量</th><th>单位</th><th>状态</th><th>说明</th></tr></thead>
+      <tbody>
+        {% for r in plan_rows %}
+        <tr><td>{{ r.plan_date|date:"Y-m-d" }}</td><td>{{ r.factory.code }}</td><td>{{ r.line.code }}</td><td>{{ r.shift_code }}</td><td>{{ r.sku.code }}</td>
+          <td class="num">{{ r.quantity }}</td><td>{{ r.uom.code }}</td><td>{{ r.status }}</td><td class="small">{{ r.note }}</td></tr>
+        {% empty %}<tr><td colspan="9"><div class="empty">本次 MPS 未安排任何计划行。</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% if result.remaining_gaps %}
+<section class="card">
+  <h2>MPS 剩余缺口 <span class="badge">已写入 SupplyGap</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>节点</th><th>缺口日期</th><th class="num">剩余缺口</th><th>单位</th><th>原因</th></tr></thead>
+    <tbody>{% for g in result.remaining_gaps %}<tr><td>{{ g.sku_code }}</td><td>{{ g.node_code }}</td><td>{{ g.gap_date }}</td><td class="num"><span class="pill danger">{{ g.gap_qty }}</span></td><td>{{ g.uom }}</td><td class="small">{{ g.reason }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% include 'portal/_assumptions.html' %}
+{% else %}
+<section class="card"><div class="empty">尚未生成 MPS 主生产计划。请点击右上角“生成 / 重算 MPS”。</div></section>
+{% endif %}
+{% if history %}
+<section class="card">
+  <h2>计算历史</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计算批次</th><th>状态</th><th>规则版本</th><th>输入校验标识</th><th>生成时间</th><th>是否过期</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td>#{{ h.pk }}</td><td>{{ h.status }}</td><td>{{ h.rule_version|rule_label }}</td><td class="small">{{ h.input_hash|slice:":16" }}…</td><td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td><td>{% if h.is_stale %}<span class="pill warn">已过期</span>{% else %}<span class="pill ok">当前有效</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

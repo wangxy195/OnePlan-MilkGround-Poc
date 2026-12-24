@@ -1,0 +1,43 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}主生产计划{% endblock %}{% block topbar_title %}主生产计划{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>主生产计划</h1><p>工厂 × 产线 × SKU 新增生产计划矩阵；矩阵仅统计新增排产，冻结生产独立展示且不重复计入新增排产。计划明细、分配原因与规则参数作为辅助视图。</p></div>
+</div>
+{% include 'portal/_context_strip.html' %}
+<div class="tabs" aria-label="主生产计划视图">
+  <a class="active" href="{% url 'platform:insights_mps_matrix' %}?version={{ dv.pk }}">生产计划矩阵</a>
+  <a href="{% url 'platform:mps_plan' %}?version={{ dv.pk }}">计划明细与策略</a>
+  <a href="{% url 'platform:mps_allocation' %}?version={{ dv.pk }}">工厂分配</a>
+  <a href="{% url 'platform:mps_material' %}?version={{ dv.pk }}">物料齐套</a>
+  <a href="{% url 'platform:insights_capacity_heat' %}?version={{ dv.pk }}">产能分析</a>
+</div>
+<div class="card query-card"><div class="toolbar" style="margin:0"><form method="get" class="toolbar" style="margin:0"><input type="hidden" name="version" value="{{ dv.pk }}">
+  <label>工厂</label><select name="factory"><option value="">全部</option>{% for x in factories %}<option {% if factory_f == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  <label>产线</label><select name="line"><option value="">全部</option>{% for x in lines %}<option {% if line_f == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  <label>SKU</label><select name="sku"><option value="">全部</option>{% for x in skus %}<option {% if sku_f == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  <button class="btn small" type="submit">查询</button><a class="btn secondary small" href="{% url 'platform:insights_mps_matrix' %}?version={{ dv.pk }}">重置</a>
+</form>
+{% if dv %}<form method="post" action="{% url 'platform:mps_run' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn small" type="submit">计算</button></form>{% endif %}
+{% if run and not stale %}<a class="btn secondary small" href="{% url 'platform:run_export' run.pk %}">导出</a>{% endif %}
+</div></div>
+{% if not run %}<section class="card"><div class="empty">尚无主生产计划计算结果，请点击“计算”生成。</div></section>{% elif stale %}<div class="msg warning">当前计算批次 #{{ run.pk }} 已过期：不展示为当前计划结果，请重新计算。</div>{% else %}
+<div class="grid"><div class="stat"><span>计划周期</span><b class="nowrap">{{ dates|first|date:"m-d" }} ~ {{ dates|last|date:"m-d" }}</b></div><div class="stat"><span>MPS 新增排产</span><b>{{ run.result.metrics.1.value|default:"—" }}</b></div><div class="stat"><span>MPS 未安排生产量</span><b>{{ run.result.metrics.2.value|default:"—" }}</b></div><div class="stat"><span>额外库存</span><b>{{ run.result.metrics.4.value|default:"—" }}</b></div></div>
+<section class="card">
+  <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">新增生产计划矩阵</h2>
+    <details class="cell-detail"><summary></summary><div class="detail-body">计算批次 #{{ run.pk }} · 规则 {{ run.rule_version|rule_label }} · 输入校验标识 <span title="{{ run.input_hash }}">{{ run.input_hash|slice:":16" }}…</span></div></details>
+  </div>
+  <div class="table-wrap sticky-head" style="max-height:520px;overflow:auto"><table class="matrix-table">
+    <thead><tr><th style="position:sticky;left:0;background:var(--thead);z-index:3">工厂</th><th style="position:sticky;left:64px;background:var(--thead);z-index:3">产线</th><th style="position:sticky;left:128px;background:var(--thead);z-index:3">SKU</th>{% for d in dates %}<th class="num">{{ d|date:"m-d" }}</th>{% endfor %}<th class="num">合计</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td style="position:sticky;left:0;background:#fff">{{ r.factory }}</td><td style="position:sticky;left:64px;background:#fff">{{ r.line }}</td><td style="position:sticky;left:128px;background:#fff">{{ r.sku }}</td>{% for c in r.cells %}<td class="num">{% if c.nonzero %}{{ c.v }}{% else %}<span class="muted">—</span>{% endif %}</td>{% endfor %}<td class="num"><b>{{ r.total }}</b></td></tr>{% empty %}<tr><td colspan="{{ dates|length|add:4 }}" class="empty">无排产行</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="tip" style="margin:6px 0 0">固定维度：工厂 / 产线 / SKU；横向滚动查看完整计划周期。当前矩阵仅包含新增排产；冻结生产在下方独立展示，不计入新增排产；剩余缺口与资源限制独立列示。</p>
+</section>
+<div class="two-col">
+  <section class="card"><h2>冻结生产供给</h2><div class="table-wrap"><table><thead><tr><th>SKU</th><th class="num">数量</th><th>预计放行</th><th>计入状态</th></tr></thead><tbody>
+    {% for f in frozen %}<tr><td>{{ f.sku_code }}</td><td class="num">{{ f.qty }}</td><td class="nowrap">{{ f.release_time }}</td><td class="small">{{ f.reason }}</td></tr>{% empty %}<tr><td colspan="4" class="empty">无冻结供给</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section class="card"><h2>资源限制与剩余缺口 <span class="badge">合计 {{ gap_total }} 箱</span></h2><div class="table-wrap" style="max-height:300px;overflow:auto"><table><thead><tr><th>SKU</th><th>日期</th><th class="num">缺口</th><th>原因</th></tr></thead><tbody>
+    {% for g in gaps %}<tr><td class="nowrap">{{ g.sku_code }}</td><td class="nowrap">{{ g.gap_date }}</td><td class="num"><span class="pill danger">{{ g.gap_qty }}</span></td><td class="small"><span class="reason-clip" title="{{ g.reason }}">{{ g.reason }}</span><details class="cell-detail"><summary></summary><div class="detail-body">{{ g.reason }}</div></details></td></tr>{% empty %}<tr><td colspan="4" class="empty">无剩余缺口</td></tr>{% endfor %}
+  </tbody></table></div></section>
+</div>
+{% endif %}{% endblock %}

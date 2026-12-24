@@ -1,0 +1,119 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}模拟调整{% endblock %}{% block topbar_title %}模拟调整{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>模拟调整 <span class="badge">低温供应计划</span></h1><p>标准业务方案工作区：基于当前低温方案创建模拟方案，按业务页签调整战区需求、批次供给、车辆车次、收货时窗与中转条件；保存后旧计算批次自动失效，可重新计算或确认导出。基准方案只读，不影响原方案与全局主数据。</p></div></div>
+{% include 'portal/_context_strip.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无可用低温计划版本，请先在顶部选择业务方案。</div></section>
+{% else %}
+<section class="card">
+  <div class="ws-summary">
+    <div><span>当前模拟方案</span><b>{{ dv.scenario.title|biz_title }}</b></div>
+    <div><span>来源方案</span><b>{% if source_dv %}{{ source_dv.code }} · {{ source_dv.scenario.title|biz_title }}{% else %}正式业务方案（基准/变更/调整）{% endif %}</b></div>
+    <div><span>输入修改状态</span><b><span id="dirty-state" class="pill ok">已保存</span></b>{% if editable %}<span class="pill ok" style="margin-left:4px">可编辑</span>{% else %}<span class="pill gray" style="margin-left:4px">只读</span>{% endif %}</div>
+    <div><span>最新计算状态</span><b><span class="pill {{ calc_class }}">{{ calc_text }}</span></b>{% if latest_run and latest_run.stale %}<span class="tip">输入已变化，原结果仅可历史查看</span>{% endif %}</div>
+  </div>
+  <div class="toolbar ws-actions">
+    {% include 'portal/_scenario_copy_form.html' %}
+    {% if editable %}<a class="btn secondary" href="#ws-panels">保存调整（页签内）</a>{% endif %}
+    {% if editable %}<form method="post" action="{% url 'platform:cold_workspace_recompute' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn" type="submit">重新计算</button></form>{% endif %}
+    {% if compare_url %}<a class="btn secondary" href="{{ compare_url }}">方案对比</a>{% else %}<a class="btn secondary" href="{% url 'platform:cold_compare' %}">方案对比</a>{% endif %}
+    {% if can_confirm %}<form method="post" action="{% url 'platform:cold_confirm' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="run_id" value="{{ latest_run.pk }}"><button class="btn secondary" type="submit">确认方案</button></form>{% elif latest_run and latest_run.status == '已确认' %}<span class="pill ok">方案已确认</span>{% endif %}
+    {% if can_export %}<a class="btn secondary" href="{% url 'platform:cold_run_export' latest_run.pk %}">导出</a>{% endif %}
+  </div>
+  <details class="cell-detail" style="margin-top:6px"><summary></summary>
+    <div class="detail-body" style="max-width:none">
+      {% if latest_run %}<table style="font-size:12px"><thead><tr><th>计算批次</th><th>状态</th><th>阶段</th><th>规则</th><th>输入校验标识</th><th>生成时间</th></tr></thead><tbody><tr><td>#{{ latest_run.pk }}</td><td>{{ latest_run.status|run_status }}</td><td>{{ latest_run.stage }}</td><td>{{ latest_run.rule_version|rule_label }}</td><td title="{{ latest_run.input_hash }}">{{ latest_run.input_hash|slice:":16" }}…</td><td>{{ latest_run.created_at|date:"Y-m-d H:i:s" }}</td></tr></tbody></table>{% else %}<p class="tip">尚未执行低温调拨计算。</p>{% endif %}
+      <p class="tip" style="margin:6px 0 0">保存后旧计算批次保留历史并标记过期；输入校验标识与原始规则编号仅用于计算追溯。</p>
+    </div>
+  </details>
+</section>
+{% if not editable %}<div class="msg warning">当前方案为只读，请创建模拟方案后进行调整。</div>{% endif %}
+{% if latest_run and latest_run.stale %}<div class="msg warning">计算已过期：请点击“重新计算”生成当前输入对应的结果；过期结果不用于当前方案确认或导出。</div>{% endif %}
+<style>
+.ws-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.ws-summary > div{background:#F9FAFB;border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;min-width:0}
+.ws-summary span:first-child{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.ws-summary b{font-size:13px;color:#101828;font-weight:600;display:inline}
+.ws-actions{align-items:center;border-top:1px solid var(--line-soft);padding-top:8px;margin-bottom:0}
+.ws-tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 10px}
+.ws-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:7px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.ws-tabs button.active{color:var(--primary);font-weight:600;border-bottom-color:var(--primary)}
+.ws-panel[hidden]{display:none}
+@media(max-width:1100px){.ws-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="ws-tabs" role="tablist" aria-label="模拟调整业务页签">
+  <button type="button" class="active" data-ws-tab="target">战区需求</button>
+  <button type="button" data-ws-tab="batch">批次供给</button>
+  <button type="button" data-ws-tab="trip">车辆及车次</button>
+  <button type="button" data-ws-tab="window">收货时窗</button>
+  <button type="button" data-ws-tab="transit">中转条件</button>
+</div>
+<div id="ws-panels">
+<section class="card ws-panel" data-ws-panel="target">
+  <h2>战区需求 <span class="tip">战区 / SKU 阶段目标、需求交期与优先级</span></h2>
+  <div class="table-wrap"><table><thead><tr><th>战区</th><th>SKU</th><th>日期</th><th class="num">目标</th><th>交期</th><th class="num">优先级</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead><tbody>
+  {% for t in targets %}<tr><td>{{ t.zone.code }}</td><td>{{ t.sku.code }}</td><td class="nowrap">{{ t.demand_date|date:"Y-m-d" }}</td><td class="num">{{ t.target_qty }}</td><td class="small nowrap">{{ t.due_time|date:"Y-m-d H:i" }}</td><td class="num">{{ t.priority }}</td>
+  {% if editable %}<td><form method="post" action="{% url 'platform:cold_workspace_apply' %}" class="delete-row">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="target_edit"><input type="hidden" name="target_id" value="{{ t.pk }}">
+  <input type="text" name="target_qty" value="{{ t.target_qty }}" style="width:70px" aria-label="阶段目标"><input type="text" name="due_time" value="{{ t.due_time|date:'Y-m-d H:i' }}" style="width:145px" aria-label="交期"><input type="text" name="priority" value="{{ t.priority }}" style="width:50px" aria-label="优先级"><button class="btn small" type="submit">保存目标</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card ws-panel" data-ws-panel="batch" hidden>
+  <h2>批次供给 <span class="tip">批次账面量、预占/冻结与放行状态/放行时间</span></h2>
+  <div class="table-wrap"><table><thead><tr><th>节点</th><th>SKU</th><th>批次</th><th class="num">账面</th><th class="num">预占</th><th class="num">冻结</th><th class="num">净可分</th><th>放行状态</th><th>预计放行</th><th>实际放行</th>{% if editable %}<th style="min-width:360px">调整</th>{% endif %}</tr></thead><tbody>
+  {% for b in batches %}<tr><td>{{ b.node.code }}</td><td>{{ b.sku.code }}</td><td>{{ b.batch_no }}</td><td class="num">{{ b.qty }}</td><td class="num">{{ b.reserved_qty }}</td><td class="num">{{ b.frozen_qty }}</td><td class="num">{{ b.net_available }}</td><td>{{ b.release_status }}</td><td class="small nowrap">{{ b.expected_release_time|date:"Y-m-d H:i"|default:"—" }}</td><td class="small nowrap">{{ b.actual_release_time|date:"Y-m-d H:i"|default:"—" }}</td>
+  {% if editable %}<td><form method="post" action="{% url 'platform:cold_workspace_apply' %}" class="delete-row" style="flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="batch_edit"><input type="hidden" name="batch_id" value="{{ b.pk }}">
+  <input type="text" name="qty" value="{{ b.qty }}" style="width:55px" aria-label="账面量"><input type="text" name="reserved_qty" value="{{ b.reserved_qty }}" style="width:50px" aria-label="预占"><input type="text" name="frozen_qty" value="{{ b.frozen_qty }}" style="width:50px" aria-label="冻结">
+  <select name="release_status" aria-label="放行状态">{% for val,label in b.RELEASE_STATUS %}<option value="{{ val }}" {% if b.release_status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <input type="text" name="expected_release_time" value="{{ b.expected_release_time|date:'Y-m-d H:i' }}" placeholder="预计放行" style="width:130px" aria-label="预计放行"><input type="text" name="actual_release_time" value="{{ b.actual_release_time|date:'Y-m-d H:i' }}" placeholder="实际放行" style="width:130px" aria-label="实际放行"><button class="btn small" type="submit">保存批次</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card ws-panel" data-ws-panel="trip" hidden>
+  <h2>车辆及车次 <span class="tip">车次启用/状态、占用与容量；车辆场景级启用覆盖</span></h2>
+  <div class="table-wrap"><table><thead><tr><th>车次</th><th>路线</th><th>车辆</th><th>启用/状态</th><th class="num">已占kg/m³</th><th class="num">容量kg/m³</th><th>发车→到达</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead><tbody>
+  {% for t in trips %}<tr><td>{{ t.trip_code }}</td><td>{{ t.route.name|default:t.route.code|biz_route }}（{{ t.route.route_type }}）</td><td>{{ t.vehicle.code }} · {{ t.vehicle.name|biz_route }}</td><td>{{ t.enabled|yesno:"启用,停用" }} / {{ t.status }}</td><td class="num">{{ t.occupied_kg }} / {{ t.occupied_m3 }}</td><td class="num">{{ t.capacity_kg }} / {{ t.capacity_m3 }}</td><td class="small nowrap">{{ t.depart_time|date:"m-d H:i" }}→{{ t.arrival_time|date:"m-d H:i" }}</td>
+  {% if editable %}<td><form method="post" action="{% url 'platform:cold_workspace_apply' %}" class="delete-row" style="flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="trip_edit"><input type="hidden" name="trip_id" value="{{ t.pk }}">
+  <select name="enabled" aria-label="车次启用"><option value="1" {% if t.enabled %}selected{% endif %}>启用</option><option value="0" {% if not t.enabled %}selected{% endif %}>停用</option></select>
+  <select name="status" aria-label="车次状态">{% for val,label in t.STATUS %}<option value="{{ val }}" {% if t.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <input type="text" name="occupied_kg" value="{{ t.occupied_kg }}" placeholder="已占kg" style="width:65px" aria-label="已占载重"><input type="text" name="occupied_m3" value="{{ t.occupied_m3 }}" placeholder="已占m³" style="width:65px" aria-label="已占容积">
+  <input type="text" name="capacity_kg" value="{{ t.capacity_kg }}" placeholder="载重kg" style="width:70px" aria-label="载重上限"><input type="text" name="capacity_m3" value="{{ t.capacity_m3 }}" placeholder="容积m³" style="width:65px" aria-label="容积上限">
+  <button class="btn small" type="submit">保存车次</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+  <h3 style="margin-top:14px">车辆场景级启用覆盖</h3>
+  <div class="table-wrap"><table><thead><tr><th>车辆</th><th>全局启用/状态</th><th class="num">全局容量</th><th>场景覆盖</th><th>温区</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead><tbody>
+  {% for v in vehicles %}<tr><td>{{ v.code }} · {{ v.name|biz_route }}</td><td>{{ v.enabled|yesno:"启用,停用" }} / {{ v.status }}</td><td class="num">{{ v.max_weight_kg }}kg / {{ v.max_volume_m3 }}m³</td><td>{% for o in vehicle_overrides.items %}{% if o.0 == v.pk %}覆盖启用={{ o.1.enabled|yesno:"是,否" }}{% endif %}{% endfor %}</td><td>{{ v.temp_zones }}</td>
+  {% if editable %}<td><form method="post" action="{% url 'platform:cold_workspace_apply' %}" class="delete-row">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="vehicle_edit"><input type="hidden" name="vehicle_id" value="{{ v.pk }}">
+  <select name="enabled" aria-label="场景启用"><option value="1">场景启用</option><option value="0">场景停用</option></select><button class="btn small" type="submit">保存车辆覆盖</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card ws-panel" data-ws-panel="window" hidden>
+  <h2>收货时窗 <span class="tip">车次收货时间窗；到达时间需在收货时窗内</span></h2>
+  <div class="table-wrap"><table><thead><tr><th>车次</th><th>车辆</th><th>发车→到达</th><th>收货时窗</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead><tbody>
+  {% for t in trips %}<tr><td>{{ t.trip_code }}</td><td>{{ t.vehicle.code }}</td><td class="small nowrap">{{ t.depart_time|date:"Y-m-d H:i" }} → {{ t.arrival_time|date:"Y-m-d H:i" }}</td><td class="small nowrap">{{ t.receive_window_start|date:"m-d H:i" }}~{{ t.receive_window_end|date:"m-d H:i" }}</td>
+  {% if editable %}<td><form method="post" action="{% url 'platform:cold_workspace_apply' %}" class="delete-row">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="trip_edit"><input type="hidden" name="trip_id" value="{{ t.pk }}"><input type="hidden" name="enabled" value="{% if t.enabled %}1{% else %}0{% endif %}"><input type="hidden" name="status" value="{{ t.status }}">
+  <input type="text" name="receive_window_start" value="{{ t.receive_window_start|date:'Y-m-d H:i' }}" style="width:145px" aria-label="收货时窗开始"><input type="text" name="receive_window_end" value="{{ t.receive_window_end|date:'Y-m-d H:i' }}" style="width:145px" aria-label="收货时窗结束"><button class="btn small" type="submit">保存收货时窗</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card ws-panel" data-ws-panel="transit" hidden>
+  <h2>中转条件 <span class="tip">中转处理时长及发车/到达时间；两段车次需满足衔接校验</span></h2>
+  <div class="table-wrap"><table><thead><tr><th>车次</th><th>路线</th><th>发车</th><th>到达</th><th class="num">中转处理 h</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead><tbody>
+  {% for t in trips %}<tr><td>{{ t.trip_code }}</td><td>{{ t.route.name|default:t.route.code|biz_route }}</td><td class="small nowrap">{{ t.depart_time|date:"Y-m-d H:i" }}</td><td class="small nowrap">{{ t.arrival_time|date:"Y-m-d H:i" }}</td><td class="num">{{ t.transit_hours }}</td>
+  {% if editable %}<td><form method="post" action="{% url 'platform:cold_workspace_apply' %}" class="delete-row" style="flex-wrap:wrap">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="trip_edit"><input type="hidden" name="trip_id" value="{{ t.pk }}"><input type="hidden" name="enabled" value="{% if t.enabled %}1{% else %}0{% endif %}"><input type="hidden" name="status" value="{{ t.status }}">
+  <input type="text" name="depart_time" value="{{ t.depart_time|date:'Y-m-d H:i' }}" style="width:145px" aria-label="发车时间"><input type="text" name="arrival_time" value="{{ t.arrival_time|date:'Y-m-d H:i' }}" style="width:145px" aria-label="到达时间"><input type="text" name="transit_hours" value="{{ t.transit_hours }}" style="width:60px" aria-label="中转处理小时"><button class="btn small" type="submit">保存中转条件</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+</section>
+</div>
+{% if history %}<section class="card"><details><summary style="cursor:pointer;font-weight:600;font-size:13px">计算详情与历史批次</summary>
+<div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>计算批次</th><th>父批次</th><th>状态</th><th>输入校验标识</th><th>生成时间</th><th>是否过期</th></tr></thead><tbody>{% for h in history %}<tr><td>#{{ h.pk }}</td><td>{% if h.parent_run_id %}#{{ h.parent_run_id }}{% else %}—{% endif %}</td><td>{{ h.status|run_status }}</td><td class="small" title="{{ h.input_hash }}">{{ h.input_hash|slice:":16" }}…</td><td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td><td>{% if h.stale %}<span class="pill warn">已过期</span>{% else %}<span class="pill ok">有效</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+</details></section>{% endif %}
+<script>
+(function(){
+  var tabs=document.querySelectorAll('[data-ws-tab]');var panels=document.querySelectorAll('[data-ws-panel]');
+  tabs.forEach(function(btn){btn.addEventListener('click',function(){
+    var id=btn.getAttribute('data-ws-tab');
+    tabs.forEach(function(b){b.classList.toggle('active',b===btn);});
+    panels.forEach(function(p){p.hidden=p.getAttribute('data-ws-panel')!==id;});
+  });});
+  var dirty=false;
+  document.querySelectorAll('#ws-panels input:not([type=hidden]), #ws-panels select, #ws-panels textarea').forEach(function(el){
+    el.addEventListener('input',markDirty); el.addEventListener('change',markDirty);
+  });
+  function markDirty(){if(dirty)return;dirty=true;var d=document.getElementById('dirty-state');if(d){d.textContent='有未保存修改（保存后生效）';d.className='pill warn';}}
+})();
+</script>
+{% endif %}
+{% endblock %}

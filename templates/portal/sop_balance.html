@@ -1,0 +1,78 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}供需平衡{% endblock %}
+{% block topbar_title %}供需平衡{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>供需平衡</h1><p>基于已发布需求版本、成品库存及确认供给按 SKU×节点×日期净算供需缺口；结果写入计划计算批次快照并受输入校验标识过期保护。</p></div>
+  {% if dv %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}">
+    <select name="demand_version" aria-label="指定需求版本计算" style="border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;font-size:12px">
+      <option value="">默认：最新已发布需求版本</option>
+      {% for v in demand_versions %}<option value="{{ v.pk }}">{{ v.code }}（{{ v.get_status_display }}，{{ v.granularity }}，{{ v.get_demand_type_display }}）</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">生成 / 重算 S&amp;OP</button></form>{% endif %}
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。请先执行 <code>seed_dev02</code> 或导入结构化数据。</div></section>
+{% else %}
+{% if run %}
+{% include 'portal/_run_banner.html' %}
+<section class="card">
+  <h2>需求版本口径 <a class="btn secondary small" href="{% url 'platform:sop_weekly' %}{{ version_query }}">查看周度供需平衡 →</a></h2>
+  {% if result.selected_demand_version %}
+  <dl class="kv"><dt>采用版本</dt><dd>{{ result.selected_demand_version.code }} · {{ result.selected_demand_version.name }}（版本 {{ result.selected_demand_version.version_no }}，粒度 {{ result.selected_demand_version.granularity|default:"日" }}，类型 {{ result.selected_demand_version.demand_type|default:"预测" }}）</dd>
+    <dt>计算说明</dt><dd>每次运行只采用一个需求版本，不累加互斥版本；周期重叠、预测与已包含订单重复会在计算前校验。</dd></dl>
+  {% else %}<p class="muted">当前数据版本没有已发布需求版本。</p>{% endif %}
+</section>
+{% if result.weekly_rows %}
+<section class="card">
+  <h2>周度净算摘要 <span class="badge">库存跨周结转</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>周</th><th>SKU</th><th>节点</th><th class="num">期初库存</th><th class="num">需求</th><th class="num">确认供给</th><th class="num">期末库存</th><th class="num">净需求</th><th class="num">按期满足</th><th class="num">按期缺口</th><th class="num">满足率(%)</th></tr></thead>
+    <tbody>{% for w in result.weekly_rows %}<tr><td>{{ w.week_start }}~{{ w.week_end }}</td><td>{{ w.sku_code }}</td><td>{{ w.node_code }}</td><td class="num">{{ w.opening_inventory }}</td><td class="num">{{ w.demand_qty }}</td><td class="num">{{ w.confirmed_supply }}</td><td class="num">{{ w.ending_inventory }}</td><td class="num">{{ w.net_requirement }}</td><td class="num">{{ w.on_time_satisfied }}</td><td class="num">{{ w.on_time_gap }}</td><td class="num">{{ w.satisfaction_rate }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+<section class="card">
+  <h2>供需平衡明细</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>SKU</th><th>节点</th><th>日期</th><th class="num">需求数量</th><th class="num">按期覆盖</th><th class="num">缺口</th><th>单位</th></tr></thead>
+      <tbody>
+        {% for r in result.balance_rows %}
+        <tr><td>{{ r.sku_code }}</td><td>{{ r.node_code }}</td><td>{{ r.gap_date }}</td>
+          <td class="num">{{ r.demand_qty }}</td><td class="num">{{ r.covered_qty }}</td>
+          <td class="num">{% if r.gap_qty != '0' %}<span class="pill danger">{{ r.gap_qty }}</span>{% else %}0{% endif %}</td><td>{{ r.uom }}</td></tr>
+        {% empty %}<tr><td colspan="7"><div class="empty">暂无需求或供给数据。</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="card">
+  <h2>供需缺口 <span class="badge">已写入 SupplyGap</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>SKU</th><th>节点</th><th>缺口日期</th><th class="num">缺口数量</th><th>单位</th><th>原因</th></tr></thead>
+      <tbody>
+        {% for g in result.gap_rows %}
+        <tr><td>{{ g.sku_code }}</td><td>{{ g.node_code }}</td><td>{{ g.gap_date }}</td><td class="num"><span class="pill danger">{{ g.gap_qty }}</span></td><td>{{ g.uom }}</td><td class="small">{{ g.reason }}</td></tr>
+        {% empty %}<tr><td colspan="6"><div class="empty">无缺口。</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% include 'portal/_assumptions.html' %}
+{% else %}
+<section class="card"><div class="empty">尚未生成 S&amp;OP 供需平衡运行。点击右上角“生成 / 重算 S&amp;OP”读取当前数据版本的结构化数据计算。</div></section>
+{% endif %}
+{% if history %}
+<section class="card">
+  <h2>计算历史</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计算批次</th><th>状态</th><th>规则版本</th><th>输入校验标识</th><th>生成时间</th><th>是否过期</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td>#{{ h.pk }}</td><td>{{ h.status }}</td><td>{{ h.rule_version|rule_label }}</td><td class="small">{{ h.input_hash|slice:":16" }}…</td><td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td><td>{% if h.is_stale %}<span class="pill warn">已过期</span>{% else %}<span class="pill ok">当前有效</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

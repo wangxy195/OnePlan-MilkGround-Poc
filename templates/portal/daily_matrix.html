@@ -1,0 +1,27 @@
+{% extends 'portal/base.html' %}
+{% block title %}产线日期排产矩阵{% endblock %}
+{% block topbar_title %}产线排产矩阵{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>产线日期排产矩阵</h1><p>按产线×日期×班次展示日计划行（冻结锁定/建议/调整/取消）及半成品组批占用，读取最新有效日计划计算批次结果。</p></div>
+  <a class="btn secondary" href="{% url 'platform:daily_plan' %}{{ version_query }}">日计划建议</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not run %}
+<section class="card"><div class="empty">尚无工厂日计划计算批次。</div></section>
+{% elif stale %}
+<div class="msg warning">日计划计算批次 #{{ run.pk }} 已过期，不展示为当前排产矩阵。</div>
+{% else %}
+<section class="card">
+  <h2>产线 × 日期/班次 <span class="badge">计算批次 #{{ run.pk }}</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>产线</th>{% for d, s in slots %}<th>{{ d|date:"m-d" }} {{ s }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in line_rows %}
+      <tr><td>{{ row.line_code }}</td>{% for c in row.cells %}<td class="small">{{ c.text }}</td>{% endfor %}</tr>
+      {% empty %}<tr><td colspan="{{ slots|length|add:1 }}"><div class="empty">无排产行。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% load ux %}{% if run.assumptions %}
+<section class="card">
+  <h2>计划策略 <span class="badge">规则版本 {{ run.rule_version|rule_label }}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>规则编号</th><th>规则名称</th><th>参数值</th><th>单位</th><th>约束类型</th><th>确认状态</th><th>假设标识</th></tr></thead>
+      <tbody>
+        {% for a in run.assumptions %}
+        <tr>
+          <td>{{ a.code }}</td><td>{{ a.name }}</td><td>{{ a.param }}</td><td>{{ a.unit }}</td>
+          <td>{{ a.constraint_type }}</td><td>{{ a.status }}</td>
+          <td>{% if a.is_assumption %}<span class="pill warn">样例规则（待确认）</span>{% else %}<span class="pill ok">已确认</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if run.warnings %}
+  <h3 style="margin-top:14px">提示与跳过项</h3>
+  <ul class="small muted">{% for w in run.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  {% endif %}
+</section>
+{% endif %}

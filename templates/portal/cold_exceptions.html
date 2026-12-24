@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}动态改派及异常原因{% endblock %}{% block topbar_title %}动态改派及异常原因{% endblock %}
+{% block content %}<div class="page-head"><div><h1>动态改派及异常原因</h1><p>淘汰原因码、影响对象、业务数量与方案调整建议；输入变化后重新计算并给出替代方案。</p></div></div>
+{% include 'portal/cold/_bar.html' %}{% include 'portal/cold/_run.html' %}
+{% if exceptions_rows %}<section class="card"><h2>异常与淘汰原因</h2><div class="table-wrap"><table>
+<thead><tr><th>异常编码</th><th>异常说明</th><th>影响对象</th><th class="num">业务数量</th><th>车次</th><th>方案调整建议</th><th>严重度</th></tr></thead>
+<tbody>{% for e in exceptions_rows %}<tr><td>{{ e.reason_code }}</td><td class="small">{{ e.reason_text }}</td><td class="small">{{ e.object_type }}:{{ e.object_key }}</td><td class="num">{{ e.business_qty }}</td><td>{{ e.trip_code }}</td><td class="small">{{ e.adjustment_action }}</td><td>{{ e.severity }}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% endblock %}

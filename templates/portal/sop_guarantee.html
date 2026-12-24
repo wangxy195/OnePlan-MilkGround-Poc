@@ -1,0 +1,35 @@
+{% extends 'portal/base.html' %}
+{% block title %}保供分析{% endblock %}
+{% block topbar_title %}保供分析{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>保供分析</h1><p>读取现行有效 S&amp;OP 运行的缺口快照，结合最新有效 MPS 剩余缺口给出分级保供建议；不生成虚假覆盖或固定结论。</p></div>
+  <a class="btn secondary" href="{% url 'platform:sop_balance' %}{{ version_query }}">前往供需平衡</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。</div></section>
+{% elif not run %}
+<section class="card"><div class="empty">尚无 S&amp;OP 运行结果。请先在“供需平衡”生成计算。</div></section>
+{% else %}
+{% if stale %}<div class="msg warning">当前显示的 S&amp;OP 计算批次 #{{ run.pk }} 已过期，请重新生成供需平衡后再依据本页决策。</div>{% endif %}
+<section class="card">
+  <h2>保供缺口分级 <span class="badge">来自 S&amp;OP 计算批次 #{{ run.pk }}</span></h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>SKU</th><th>节点</th><th>缺口日期</th><th class="num">需求</th><th class="num">覆盖</th><th class="num">缺口</th><th class="num">缺口率(%)</th><th>等级</th><th>保供建议</th></tr></thead>
+      <tbody>
+        {% for r in guarantee_rows %}
+        <tr>
+          <td>{{ r.sku_code }}</td><td>{{ r.node_code }}</td><td>{{ r.gap_date }}</td>
+          <td class="num">{{ r.demand_qty }}</td><td class="num">{{ r.covered_qty }}</td><td class="num"><span class="pill danger">{{ r.gap_qty }}</span></td>
+          <td class="num">{{ r.gap_ratio }}</td><td><span class="pill {{ r.badge }}">{{ r.level }}</span></td><td class="small">{{ r.advice }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="9"><div class="empty">现行 S&amp;OP 结果无缺口。</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small muted" style="margin-top:10px">分级口径：缺口率 ≥50% 为高、≥25% 为中、其余为低（样例规则，可由业务规则配置扩展）。</p>
+</section>
+{% endif %}
+{% endblock %}

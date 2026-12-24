@@ -1,0 +1,19 @@
+{% extends 'portal/base.html' %}
+{% block title %}{{ title }} · 待开发{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ title }}</h1><p>本轮未实现的高级业务功能</p></div></div>
+<section class="card">
+  <div class="pending-box">
+    <span class="pill warn">待开发 · 未实现</span>
+    <h2>{{ title }}</h2>
+    <p style="max-width:720px;margin:8px auto 0">{{ desc }}</p>
+    <p class="small muted" style="margin-top:14px">平台不会以虚假计算或固定结果冒充已实现功能；相关结构化数据模型与 Excel 导入已就绪。</p>
+    <div style="margin-top:16px">
+      <a class="btn secondary" href="{% url 'platform:import_home' %}">前往数据导入</a>
+      <a class="btn secondary" href="{% url 'platform:export_home' %}">查看已建数据集</a>
+      <a class="btn secondary" href="/">返回工作台</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

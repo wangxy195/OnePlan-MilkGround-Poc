@@ -1,0 +1,25 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}异常模拟{% endblock %}
+{% block topbar_title %}异常模拟{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>异常模拟</h1><p>查看历史基线与模拟场景的异常条件及覆盖结果；正式业务演示请使用结构化计划页面。</p></div></div>
+<section class="card">
+  <h2>异常模拟场景</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>链路</th><th>异常场景</th><th>修订</th><th>当前计算批次</th><th>指标摘要</th><th>操作</th></tr>
+    {% for item in items %}
+    <tr>
+      <td>{{ item.scenario.get_chain_display }}</td>
+      <td><a href="{% url 'page' item.scenario.pk %}">{{ item.scenario.title|biz_title }}</a></td>
+      <td>v{{ item.scenario.revision }}</td>
+      <td>{% if item.run %}计算批次 #{{ item.run.pk }}{% else %}<span class="pill warn">未计算</span>{% endif %}</td>
+      <td class="small">{% if item.run %}{% for k, v in item.run.result.metrics.items %}{{ k }}：{{ v }} 箱{% if not forloop.last %}；{% endif %}{% endfor %}{% else %}—{% endif %}</td>
+      <td><a class="btn secondary small" href="{% url 'page' item.scenario.pk %}">进入模拟</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="6"><div class="empty">暂无异常模拟场景。</div></td></tr>{% endfor %}
+  </table>
+  </div>
+  <p class="small muted">规则说明：以上为历史基准模型结果，规则以“样例规则/待确认”标注；人工结果对照可在 <a href="{% url 'platform:dataset' 'manual-results' %}">人工结果对照</a> 查看。</p>
+</section>
+{% endblock %}

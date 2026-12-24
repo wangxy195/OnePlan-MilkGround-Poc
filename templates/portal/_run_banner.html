@@ -1,0 +1,21 @@
+{% load ux %}
+{% if stale %}
+<div class="msg warning" style="margin-bottom:8px">输入数据或上游计划已变化，本次计算批次 <b>#{{ run.pk }}</b> 已过期：仅供历史查看，不允许确认、调整或导出为当前方案。请重新计算。</div>
+{% endif %}
+<section class="card">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <span class="pill {% if run.status == '已确认' %}ok{% else %}gray{% endif %}">计算批次 #{{ run.pk }} · {{ run.status|run_status }}</span>
+    <span class="tip">规则 {{ run.rule_version|rule_label }}</span>
+    <span class="tip">生成 {{ run.created_at|date:"Y-m-d H:i" }}</span>
+    {% if run.confirmed_at %}<span class="tip">确认 {{ run.confirmed_at|date:"Y-m-d H:i" }}</span>{% endif %}
+    <span class="tip" title="{{ run.input_hash }}">输入快照 {{ run.input_hash|slice:":12" }}…</span>
+    {% if not stale %}<a class="btn secondary small" href="{% url 'platform:run_export' run.pk %}">导出 Excel</a>{% endif %}
+  </div>
+  {% if result.metrics %}
+  <div class="grid" style="margin-top:10px;margin-bottom:0!important">
+    {% for m in result.metrics %}
+    <div class="metric"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>

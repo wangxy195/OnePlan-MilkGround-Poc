@@ -1,0 +1,70 @@
+{% extends 'portal/base.html' %}
+{% block title %}日计划建议{% endblock %}
+{% block topbar_title %}日计划建议{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>日计划建议</h1><p>结合冻结排产（锁定）、最新有效 MPS 计划行与生产日历生成工厂日计划；人工调整在“计划调整”页记录并校验班次产能上限。</p></div>
+  <div>
+    {% if dv %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn" type="submit">生成 / 重算日计划</button></form>{% endif %}
+    {% if run and not stale %}<a class="btn secondary" href="{% url 'platform:plan_adjust' %}?version={{ dv.pk }}&run={{ run.pk }}">计划调整</a>
+    <a class="btn secondary" href="{% url 'platform:quality_fulfillment' %}?version={{ dv.pk }}">质量放行及保供</a>
+    <a class="btn secondary" href="{% url 'platform:daily_matrix' %}?version={{ dv.pk }}">产线排产矩阵</a>{% endif %}
+  </div>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。请先执行 <code>seed_dev02</code> 或导入结构化数据。</div></section>
+{% else %}
+{% if not mps_run %}
+<section class="card"><div class="empty">尚无 MPS 主生产计划。请先在“主生产计划”生成计算，再生成日计划。</div></section>
+{% endif %}
+{% if run %}
+{% include 'portal/_run_banner.html' %}
+{% if run.status == '草稿' and not stale %}
+<form method="post" class="inline-form" style="margin-bottom:12px">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="run_id" value="{{ run.pk }}"><button class="btn" type="submit">确认本次日计划</button></form>
+{% endif %}
+{% if stale %}
+<p class="muted">当前日计划计算批次已过期，计划行不在此展示；请重新生成。</p>
+{% else %}
+<section class="card">
+  <h2>日计划行 <span class="badge">上游 MPS #{{ run.source_run_id }} · 页面与导出口径一致</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计划日期</th><th>工厂</th><th>产线</th><th>班次</th><th>SKU</th><th>组批编号</th><th class="num">计划数量</th><th>单位</th><th>状态</th><th>生产完成</th><th>预计放行</th><th>说明</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.plan_date|date:"Y-m-d" }}</td><td>{{ r.factory.code }}</td><td>{{ r.line.code }}</td><td>{{ r.shift_code }}</td><td>{{ r.sku.code }}</td><td class="small">{{ r.batch_code }}</td><td class="num">{{ r.quantity }}</td><td>{{ r.uom.code }}</td><td>{% if r.status == '冻结锁定' %}<span class="pill gray">冻结锁定</span>{% elif r.status == '已调整' %}<span class="pill warn">已调整</span>{% elif r.status == '已取消' %}<span class="pill danger">已取消</span>{% else %}<span class="pill">日计划建议</span>{% endif %}</td><td class="small">{{ r.completion_time|date:"m-d H:i" }}</td><td class="small">{{ r.expected_release_time|date:"m-d H:i"|default:"未确认" }}</td><td class="small">{{ r.note }}</td></tr>
+    {% empty %}<tr><td colspan="12"><div class="empty">日计划无计划行。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if result.slot_checks %}
+<section class="card">
+  <h2>班次产能校验 <span class="badge">R-D-002</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>产线</th><th>日期</th><th>班次</th><th>日历</th><th class="num">可用工时</th><th class="num">负荷工时</th><th class="num">负荷率(%)</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>{% for c in result.slot_checks %}<tr><td>{{ c.line_code }}</td><td>{{ c.plan_date }}</td><td>{{ c.shift_code }}</td><td>{{ c.calendar_type }}</td><td class="num">{{ c.available_hours }}</td><td class="num">{{ c.load_hours }}</td><td class="num">{{ c.load_pct }}</td><td>{{ c.status }}</td><td class="small">{{ c.detail }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% if result.release_params %}
+<section class="card">
+  <h2>质量放行参数 <span class="badge">R-D-003：仅“已确认”作为硬约束</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>参数名称</th><th>参数值</th><th>单位</th><th>确认状态</th><th>是否作为硬约束</th></tr></thead>
+    <tbody>{% for p in result.release_params %}<tr><td>{{ p.sku }}</td><td>{{ p.param_name }}</td><td>{{ p.param_value }}</td><td>{{ p.unit }}</td><td>{{ p.confirmation_status }}</td><td>{% if p.applied_as_hard_constraint %}<span class="pill ok">是</span>{% else %}<span class="pill warn">否（仅提示）</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% include 'portal/_assumptions.html' %}
+{% else %}
+<section class="card"><div class="empty">尚未生成工厂日计划。点击右上角“生成 / 重算日计划”。</div></section>
+{% endif %}
+{% if history %}
+<section class="card">
+  <h2>日计划历史</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计算批次</th><th>状态</th><th>上游 MPS</th><th>输入校验标识</th><th>生成时间</th><th>是否过期</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td>#{{ h.pk }}</td><td>{{ h.status }}</td><td>#{{ h.source_run_id }}</td><td class="small">{{ h.input_hash|slice:":16" }}…</td><td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td><td>{% if h.is_stale %}<span class="pill warn">已过期</span>{% else %}<span class="pill ok">当前有效</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

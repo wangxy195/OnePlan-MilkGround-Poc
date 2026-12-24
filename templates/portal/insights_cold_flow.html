@@ -1,0 +1,61 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}运输计划{% endblock %}{% block topbar_title %}运输计划{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>运输计划 <span class="badge">低温供应计划</span></h1><p>推荐运输计划、车次配载、运输分段、备选方案与异常原因分区呈现；直发与两段中转明确区分。以下结果为模拟建议，确认不构成实际发运指令。</p></div></div>
+{% include 'portal/_context_strip.html' %}
+{% if not run %}<section class="card"><div class="empty">暂无低温调拨计算结果，请先执行低温调拨计算。</div></section>{% elif stale %}<div class="msg warning">当前计算批次 #{{ run.pk }} 已过期，请重新计算。</div>{% else %}
+{% if transport_kpis %}<div class="transport-kpis">{% for k in transport_kpis %}<div class="stat"><span>{{ k.label }}</span><b>{{ k.value }}</b><small>{{ k.sub }}</small></div>{% endfor %}</div>{% endif %}
+<style>
+.transport-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.transport-kpis .stat{padding:8px 10px;min-width:0}.transport-kpis .stat span{font-size:11px}.transport-kpis .stat b{font-size:18px}.transport-kpis .stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-node{display:inline-flex;align-items:center;border:1px solid #D0D5DD;background:#F9FAFB;border-radius:2px;padding:2px 6px;margin:1px 0;font-size:11.5px;color:#344054;line-height:1.5}
+.flow-node.transit{border-color:#B2DDFF;background:#EFF8FF;color:#175CD3}
+.flow-node.target{border-color:#ABEFC6;background:#ECFDF3;color:#067647}
+.flow-arrow{color:#667085;margin:0 3px;font-size:11px}
+.loadbar{height:8px;background:#EAECF0;border-radius:2px;overflow:hidden;width:110px;display:inline-block;vertical-align:middle}
+.loadbar>span{display:block;height:8px;background:#0052FF}
+.loadbar.vol>span{background:#0E7490}
+.load-pair{display:flex;flex-direction:column;gap:4px;min-width:165px}
+.load-line{display:flex;align-items:center;gap:6px;font-size:11.5px;white-space:nowrap}
+.load-line em{font-style:normal;color:#667085;width:28px}
+.load-line b{font-weight:600;color:#101828;font-variant-numeric:tabular-nums}
+.plan-tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 10px}
+.plan-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:7px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.plan-tabs button.active{color:var(--primary);font-weight:600;border-bottom-color:var(--primary)}
+.plan-panel[hidden]{display:none}
+@media(max-width:1280px){.transport-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.transport-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="plan-tabs" role="tablist" aria-label="运输计划业务页签">
+  <button type="button" class="active" data-plan-tab="plan">推荐运输计划</button>
+  <button type="button" data-plan-tab="load">车次配载</button>
+  <button type="button" data-plan-tab="leg">运输分段</button>
+  <button type="button" data-plan-tab="alt">备选方案</button>
+  <button type="button" data-plan-tab="exc">异常原因</button>
+</div>
+<section class="card plan-panel" data-plan-panel="plan"><h2>推荐运输计划 <span class="badge">模拟建议，需求满足量只计一次</span></h2>
+<div class="table-wrap"><table><thead><tr><th>战区</th><th>SKU</th><th>批次</th><th>运输路径</th><th>车次（第一/第二段）</th><th class="num">数量</th><th>到达</th><th>按期</th><th>供给性质</th><th class="num">重量kg</th><th class="num">容积m³</th><th>说明</th></tr></thead><tbody>
+{% for s in suggestions %}<tr><td>{{ s.zone.code }}</td><td>{{ s.sku.code }}</td><td>{{ s.batch_no }}</td>
+<td class="nowrap"><span class="flow-node">{{ s.source_node.name|default:s.source_node.code|biz_node }}</span>{% if s.route.route_type == '中转' %}<span class="flow-arrow">→</span><span class="flow-node transit">中转接驳仓</span>{% else %}<span class="flow-arrow">→</span>{% endif %}<span class="flow-arrow">→</span><span class="flow-node target">{{ s.target_node.name|default:s.target_node.code|biz_node }}</span><div class="small muted">{{ s.business_flow|biz_route }}</div></td>
+<td class="small nowrap">{{ s.trip.trip_code }}{% if s.second_trip %} → {{ s.second_trip.trip_code }}{% endif %}<br><span class="badge">{{ s.route.route_type }}</span></td><td class="num">{{ s.qty }}</td><td class="small nowrap">{{ s.arrival_time|date:"m-d H:i" }}</td><td>{% if s.is_on_time %}<span class="pill ok">按期</span>{% else %}<span class="pill warn">延期</span>{% endif %}</td><td>{{ s.supply_status }}</td><td class="num">{{ s.weight_kg }}</td><td class="num">{{ s.volume_m3 }}</td><td class="small"><span class="reason-clip" title="{{ s.reason }}">{{ s.reason }}</span></td></tr>
+{% empty %}<tr><td colspan="12" class="empty">无调拨建议</td></tr>{% endfor %}</tbody></table></div>
+<p class="tip" style="margin:6px 0 0">候选方案与推荐方案分开展示；推荐运输计划为模拟建议，确认不代表真实下单、锁库或发运。</p></section>
+<section class="card plan-panel" data-plan-panel="load" hidden><h2>车次配载 <span class="tip">车次装载汇总 · 新增占用 / 既有占用 / 合计占用 / 剩余容量</span></h2>
+<div class="table-wrap"><table><thead><tr><th>车次</th><th>路线类型</th><th>发车 → 到达</th><th>装载明细</th><th class="num">新增占用 kg/m³</th><th class="num">既有占用 kg/m³</th><th class="num">合计占用 kg/m³</th><th>重量占用</th><th>容积占用</th><th class="num">剩余容量 kg/m³</th></tr></thead><tbody>
+{% for t in trip_summary %}<tr><td><b>{{ t.trip_code }}</b></td><td>{{ t.route_type }}</td><td class="small nowrap">{{ t.depart }} → {{ t.arrival }}</td><td class="small">{% for i in t.items %}{{ i }}{% if not forloop.last %}；{% endif %}{% endfor %}</td><td class="num">{{ t.new_kg }}/{{ t.new_m3 }}</td><td class="num">{{ t.existing_kg }}/{{ t.existing_m3 }}</td><td class="num"><b>{{ t.total_kg }}/{{ t.total_m3 }}</b></td>
+<td><div class="load-pair"><div class="load-line"><em>重量</em><span class="loadbar"><span style="width:{{ t.w_pct }}%"></span></span><b>{{ t.w_pct }}%</b></div><div class="small muted">{{ t.total_kg }}/{{ t.cap_kg }}kg</div></div></td>
+<td><div class="load-pair"><div class="load-line"><em>容积</em><span class="loadbar vol"><span style="width:{{ t.v_pct }}%"></span></span><b>{{ t.v_pct }}%</b></div><div class="small muted">{{ t.total_m3 }}/{{ t.cap_m3 }}m³</div></div></td>
+<td class="num">{{ t.remaining_kg }}kg / {{ t.remaining_m3 }}m³</td></tr>{% empty %}<tr><td colspan="10" class="empty">无车次装载数据</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card plan-panel" data-plan-panel="leg" hidden><h2>运输分段 <span class="tip">两段独立车次分别记录发车、到达与数量；中转衔接满足处理时长约束</span></h2><div class="table-wrap"><table><thead><tr><th>分段</th><th>车次</th><th>路线</th><th>起点 → 终点</th><th>发车</th><th>到达</th><th class="num">数量</th><th class="num">载重kg</th><th class="num">容积m³</th></tr></thead><tbody>
+{% for g in segments %}<tr><td>{{ g.leg_no }}</td><td>{{ g.trip_code }}</td><td>{{ g.route_code }}</td><td>{{ g.from_node|biz_node }} → {{ g.to_node|biz_node }}</td><td class="nowrap">{{ g.depart }}</td><td class="nowrap">{{ g.arrival }}</td><td class="num">{{ g.qty }}</td><td class="num">{{ g.weight_kg }}</td><td class="num">{{ g.volume_m3 }}</td></tr>{% empty %}<tr><td colspan="9" class="empty">无运输分段</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card plan-panel" data-plan-panel="alt" hidden><h2>备选方案 <span class="tip">独立资源快照，互斥候选不与推荐运输计划相加</span></h2><div class="table-wrap"><table><thead><tr><th>方案</th><th class="num">按期</th><th class="num">延期</th><th class="num">未满足</th><th>路线类型</th></tr></thead><tbody>{% for a in alternatives %}<tr><td>{{ a.name }}</td><td class="num">{{ a.ontime }}</td><td class="num">{{ a.delayed }}</td><td class="num">{{ a.unmet }}</td><td class="small">{{ a.by_route_text }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">无备选方案</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card plan-panel" data-plan-panel="exc" hidden><h2>异常原因 <span class="tip">按业务原因分组，原始原因码保留追溯</span></h2><div class="table-wrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>原因码</th><th>分组与明细</th></tr></thead><tbody>{% for e in exceptions %}<tr><td class="nowrap"><b>{{ e.code }}</b><br><span class="tip">{{ e.count }} 条</span></td><td class="small"><div style="font-weight:500;margin-bottom:2px">{{ e.label }}</div>{% for i in e.items %}<div>{{ i.trip_code }} {{ i.object_key }}：{{ i.reason_text }}（{{ i.adjustment_action }}）</div>{% endfor %}</td></tr>{% empty %}<tr><td colspan="2" class="empty">无异常</td></tr>{% endfor %}</tbody></table></div></section>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('[data-plan-tab]');var panels=document.querySelectorAll('[data-plan-panel]');
+  tabs.forEach(function(btn){btn.addEventListener('click',function(){
+    var id=btn.getAttribute('data-plan-tab');
+    tabs.forEach(function(b){b.classList.toggle('active',b===btn);});
+    panels.forEach(function(p){p.hidden=p.getAttribute('data-plan-panel')!==id;});
+  });});
+})();
+</script>
+{% endif %}{% endblock %}

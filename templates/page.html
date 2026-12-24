@@ -1,0 +1,81 @@
+{% extends 'portal/base.html' %}
+{% block title %}{{ s.get_chain_display }} · {{ s.title }} | OnePlan{% endblock %}
+{% block topbar_title %}旧演示计算 · DEMO-0.1{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ s.get_chain_display }} · {{ s.title }} #{{ s.pk }}</h1>
+    <p>旧演示计算链路（DEMO-0.1，演示假设规则），与 DEV-01 结构化数据底座相互独立；结构化数据接入计划见 DEV-02。</p>
+  </div>
+  <div>
+    <span class="pill warn">演示假设 · 非客户确认规则</span>
+    <span class="pill">当前修订 v{{ s.revision }}</span>
+    {% if s.baseline %}<span class="pill gray">基准只读</span>{% endif %}
+    <a class="btn secondary" href="/">← 返回工作台</a>
+  </div>
+</div>
+
+<section class="card">
+  <div class="bar" style="display:flex;gap:10px;flex-wrap:wrap">
+    <form method="post" action="{% url 'action' s.pk 'copy' %}">{% csrf_token %}<button class="btn secondary">复制为演练场景</button></form>
+    <form method="post" action="{% url 'action' s.pk 'run' %}">{% csrf_token %}<input type="hidden" name="revision" value="{{ s.revision }}"><button class="btn">重算已保存输入</button></form>
+    <a class="btn secondary" href="{% url 'platform:compare' %}">方案对比</a>
+  </div>
+
+  <h2>输入 · 2026-12-07 至 12-13</h2>
+  <form method="post">{% csrf_token %}{{ f.revision }}{{ f.non_field_errors }}
+    <fieldset {% if s.baseline %}disabled{% endif %} style="border:0;padding:0;margin:0">
+      <div class="form-grid">
+        {% for field in f.visible_fields %}
+        <div class="field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+      </div>
+      {% if not s.baseline %}<div class="form-actions"><button class="btn">保存输入</button></div>{% endif %}
+    </fieldset>
+  </form>
+</section>
+
+<section id="results" class="card">
+  <h2>计算结果 <span class="badge">旧演示计算 DEMO-0.1</span></h2>
+  {% if x %}
+  <p>Run #{{ x.pk }} · 输入 v{{ x.revision }} · {{ x.rule_version }}
+    {% if old %}<span class="pill danger">历史结果 · 非当前方案</span>{% elif x.confirmed %}<span class="pill ok">演示已确认</span>{% else %}<span class="pill">演示草稿</span>{% endif %}
+  </p>
+  <div class="grid" style="margin-bottom:14px">
+    {% for k,v in x.result.metrics.items %}<div class="metric"><span>{{ k }}</span><b>{{ v }} 箱</b></div>{% endfor %}
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    {% if not old %}
+      <a class="btn" href="{% url 'export' x.pk %}">导出本次结果 Excel</a>
+      {% if not x.confirmed %}
+      <form method="post" action="{% url 'action' s.pk 'confirm' %}">{% csrf_token %}<input type="hidden" name="run" value="{{ x.pk }}"><button class="btn secondary">确认本次方案</button></form>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="table-wrap">
+  <table>
+    <tr><th>对象</th><th>资源或路径</th><th class="num">数量（箱）</th><th>关键时间</th><th>原因</th></tr>
+    {% for row in x.result.rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+  </div>
+  <ul>{% for n in x.result.notes %}<li class="small muted">{{ n }}</li>{% endfor %}</ul>
+  {% else %}
+  <div class="empty">当前输入尚未计算，请点击“重算已保存输入”。旧结果仍可在历史查看。</div>
+  {% endif %}
+</section>
+
+{% if comp %}
+<section class="card">
+  <h2>与基准对比 · Run #{{ br.pk }}</h2>
+  <table>
+    <tr><th>指标（箱）</th><th class="num">基准</th><th class="num">本次</th><th class="num">差值</th></tr>
+    {% for k,b,v,d in comp %}<tr><td>{{ k }}</td><td class="num">{{ b }}</td><td class="num">{{ v }}</td><td class="num">{{ d }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>计算历史</h2>
+  {% for h in history %}<a href="?run={{ h.pk }}#results">Run #{{ h.pk }} · v{{ h.revision }}</a><br>{% empty %}<p class="empty">暂无计算记录。</p>{% endfor %}
+</section>
+{% endblock %}

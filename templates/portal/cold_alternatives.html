@@ -1,0 +1,12 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}拼车/直发/中转方案对比{% endblock %}{% block topbar_title %}拼车/直发/中转方案对比{% endblock %}
+{% block content %}<div class="page-head"><div><h1>拼车、直发、中转方案对比</h1><p>候车合发 / 小车直发 / 中心仓中转等模式分别以独立资源快照评估，互斥候选不累加为供给。</p></div></div>
+{% include 'portal/cold/_bar.html' %}{% include 'portal/cold/_run.html' %}
+{% if alternatives %}<section class="card"><h2>候选策略对比</h2><div class="table-wrap"><table>
+<thead><tr><th>策略</th><th class="num">建议量</th><th class="num">按期</th><th class="num">延期</th><th class="num">未满足</th><th>使用车次</th><th>按路线类型</th></tr></thead>
+<tbody>{% for a in alternatives %}<tr><td>{{ a.name }}</td><td class="num">{{ a.suggested }}</td><td class="num">{{ a.ontime }}</td><td class="num">{{ a.delayed }}</td><td class="num">{{ a.unmet }}</td><td class="small">{{ a.trips|join:"、" }}</td><td class="small">{{ a.by_route_type|dict_text }}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% if result.segments %}<section class="card"><h2>推荐方案运输分段</h2><div class="table-wrap"><table>
+<thead><tr><th>分段</th><th>车次</th><th>路线</th><th>起点</th><th>终点</th><th>发车</th><th>到达</th><th class="num">数量</th><th class="num">载重kg</th><th class="num">容积m3</th></tr></thead>
+<tbody>{% for s in result.segments %}<tr><td>{{ s.leg_no }}</td><td>{{ s.trip_code }}</td><td>{{ s.route_code|biz_route }}</td><td>{{ s.from_node|biz_node }}</td><td>{{ s.to_node|biz_node }}</td><td class="small">{{ s.depart }}</td><td class="small">{{ s.arrival }}</td><td class="num">{{ s.qty }}</td><td class="num">{{ s.weight_kg }}</td><td class="num">{{ s.volume_m3 }}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% endblock %}

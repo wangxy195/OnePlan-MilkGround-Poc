@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}双来源分货建议{% endblock %}{% block topbar_title %}双来源分货建议{% endblock %}
+{% block content %}<div class="page-head"><div><h1>双来源分货建议</h1><p>按货源优先级、需求交期与运输可行性联合分配；主货源不可用时合法切换备选货源；无合法车次不计覆盖。</p></div></div>
+{% include 'portal/cold/_bar.html' %}{% include 'portal/cold/_run.html' %}
+{% if suggestions %}<section class="card"><h2>建议明细</h2><div class="table-wrap"><table>
+<thead><tr><th>战区</th><th>SKU</th><th>批次</th><th>来源</th><th>目标</th><th>路线</th><th>类型</th><th>车次</th><th class="num">数量</th><th class="num">载重kg</th><th class="num">容积m3</th><th>到达</th><th>按期</th><th>供给性质</th><th>说明</th></tr></thead>
+<tbody>{% for s in suggestions %}<tr><td>{{ s.zone.code }}</td><td>{{ s.sku.code }}</td><td>{{ s.batch_no }}</td><td>{{ s.source_node.code|biz_node }}</td><td>{{ s.target_node.code|biz_node }}</td><td>{{ s.route.code|biz_route }}</td><td>{{ s.route.route_type }}</td><td>{{ s.trip.trip_code }}</td><td class="num">{{ s.qty }}</td><td class="num">{{ s.weight_kg }}</td><td class="num">{{ s.volume_m3 }}</td><td class="small">{{ s.arrival_time|date:"Y-m-d H:i" }}</td><td>{% if s.is_on_time %}<span class="pill ok">是</span>{% else %}<span class="pill warn">延期</span>{% endif %}</td><td>{{ s.supply_status }}</td><td class="small">{{ s.reason }}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% endblock %}

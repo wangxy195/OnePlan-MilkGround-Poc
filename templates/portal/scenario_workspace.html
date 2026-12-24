@@ -1,0 +1,207 @@
+{% extends 'portal/base.html' %}
+{% load ux %}
+{% block title %}模拟调整{% endblock %}
+{% block topbar_title %}模拟调整{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>模拟调整 <span class="badge">集成生产计划</span></h1><p>标准业务方案工作区：基于当前选中方案创建模拟方案，按业务页签调整结构化输入；保存后旧计算批次自动失效，可重新计算或对比。基准方案只读，不影响原方案与全局主数据。</p></div>
+</div>
+{% include 'portal/_context_strip.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无可用计划版本，请先在顶部选择业务方案。</div></section>
+{% else %}
+<section class="card">
+  <div class="ws-summary">
+    <div><span>当前模拟方案</span><b>{{ dv.scenario.title|biz_title }}</b></div>
+    <div><span>来源方案</span><b>{% if source_dv %}{{ source_dv.code }} · {{ source_dv.scenario.title|biz_title }}{% else %}正式业务方案（基准/变更/调整）{% endif %}</b></div>
+    <div><span>输入修改状态</span><b><span id="dirty-state" class="pill ok">已保存</span></b>{% if editable %}<span class="pill ok" style="margin-left:4px">可编辑</span>{% else %}<span class="pill gray" style="margin-left:4px">只读</span>{% endif %}</div>
+    <div><span>最新计算状态</span><b><span class="pill {{ calc_class }}">{{ calc_text }}</span></b>{% if any_stale %}<span class="tip">输入已变化，原结果仅可历史查看</span>{% endif %}</div>
+  </div>
+  <div class="toolbar ws-actions">
+    {% include 'portal/_scenario_copy_form.html' %}
+    {% if editable %}<a class="btn secondary" href="#ws-panels">保存调整（页签内）</a>{% endif %}
+    {% if editable and any_run %}<form method="post" action="{% url 'platform:scenario_workspace_recompute' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn" type="submit">重新计算</button></form>{% endif %}
+    {% if compare_url %}<a class="btn secondary" href="{{ compare_url }}">方案对比</a>{% else %}<a class="btn secondary" href="{% url 'platform:insights_decision_compare' %}?chain=A&case=MASTER-A&drill={{ dv.pk }}">方案对比</a>{% endif %}
+    {% if can_confirm %}<form method="post" action="{% url 'platform:daily_confirm' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="run_id" value="{{ latest_daily.pk }}"><button class="btn secondary" type="submit">确认方案</button></form>{% elif latest_daily and latest_daily.status == '已确认' %}<span class="pill ok">方案已确认</span>{% endif %}
+    {% if can_export %}<a class="btn secondary" href="{% url 'platform:run_export' latest_daily.pk %}">导出</a>{% endif %}
+  </div>
+  <details class="cell-detail" style="margin-top:6px"><summary></summary>
+    <div class="detail-body" style="max-width:none">
+      <table style="font-size:12px"><thead><tr><th>计划环节</th><th>计算批次</th><th>状态</th><th>是否过期</th><th>规则</th><th>输入校验标识</th></tr></thead><tbody>
+      {% for rt, r in latest_runs.items %}<tr><td>{{ rt }}</td><td>{% if r %}#{{ r.pk }}{% else %}未计算{% endif %}</td><td>{{ r.status|run_status|default:"—" }}</td><td>{% if r %}{% if r.stale %}<span class="pill warn">已过期</span>{% else %}<span class="pill ok">当前有效</span>{% endif %}{% else %}—{% endif %}</td><td>{{ r.rule_version|rule_label|default:"—" }}</td><td title="{{ r.input_hash }}">{{ r.input_hash|default:"—"|slice:":16" }}{% if r %}…{% endif %}</td></tr>{% endfor %}
+      </tbody></table>
+      <p class="tip" style="margin:6px 0 0">保存后旧计算批次保留历史并标记过期；重新计算生成新的计算批次。输入校验标识与原始规则编号仅用于计算追溯。</p>
+    </div>
+  </details>
+</section>
+{% if not editable %}<div class="msg warning">当前方案为只读，请创建模拟方案后进行调整。</div>{% endif %}
+{% if any_run and any_stale %}<div class="msg warning">计算已过期：请点击“重新计算”生成当前输入对应的结果；过期结果不用于当前方案确认或导出。</div>{% endif %}
+<style>
+.ws-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.ws-summary > div{background:#F9FAFB;border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;min-width:0}
+.ws-summary span:first-child{display:block;font-size:11.5px;color:var(--muted);margin-bottom:2px}
+.ws-summary b{font-size:13px;color:#101828;font-weight:600;display:inline}
+.ws-actions{align-items:center;border-top:1px solid var(--line-soft);padding-top:8px;margin-bottom:0}
+.ws-tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:0 0 10px}
+.ws-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:7px 12px;font:inherit;font-size:12.5px;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.ws-tabs button.active{color:var(--primary);font-weight:600;border-bottom-color:var(--primary)}
+.ws-panel[hidden]{display:none}
+@media(max-width:1100px){.ws-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="ws-tabs" role="tablist" aria-label="模拟调整业务页签">
+  <button type="button" class="active" data-ws-tab="demand">需求调整</button>
+  <button type="button" data-ws-tab="capacity">产能调整</button>
+  <button type="button" data-ws-tab="material">物料调整</button>
+  <button type="button" data-ws-tab="semi">组批及分装</button>
+  <button type="button" data-ws-tab="release">质量放行</button>
+</div>
+<div id="ws-panels">
+<section class="card ws-panel" data-ws-panel="demand">
+  <h2>需求调整 <span class="tip">需求数量、日期、交期、调整类型；支持新增急单/需求与减少需求</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>需求版本</th><th>SKU</th><th>节点</th><th>日期</th><th>周期</th><th>需求性质</th><th>调整类型</th><th class="num">优先级</th><th class="num">数量</th><th>交期</th><th style="min-width:340px">场景调整</th><th>减少需求</th></tr></thead>
+    <tbody>
+      {% for l in demand_lines %}
+      <tr>
+        <td class="small">{{ l.demand_version.code }}（{{ l.demand_version.get_status_display }}）</td><td>{{ l.sku.code }}</td><td>{{ l.node.code }}</td>
+        <td class="nowrap">{{ l.demand_date|date:"Y-m-d" }}</td><td class="small">{{ l.granularity }}{% if l.period_end %}~{{ l.period_end|date:"Y-m-d" }}{% endif %}</td>
+        <td>{{ l.get_demand_kind_display }}</td><td>{{ l.get_adjust_type_display }}</td><td class="num">{{ l.priority }}</td><td class="num">{{ l.quantity }}</td>
+        <td class="small nowrap">{% if l.due_time %}{{ l.due_time|date:"Y-m-d H:i" }}{% else %}日终{% endif %}</td>
+        <td>{% if editable %}
+          <form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row" style="flex-wrap:wrap">
+            {% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="demand_edit"><input type="hidden" name="line_id" value="{{ l.pk }}">
+            <input type="text" name="quantity" value="{{ l.quantity }}" style="width:68px" aria-label="需求数量">
+            <input type="date" name="demand_date" value="{{ l.demand_date|date:'Y-m-d' }}" aria-label="需求日期">
+            <input type="text" name="due_time" placeholder="交期 YYYY-MM-DD HH:MM" value="{% if l.due_time %}{{ l.due_time|date:'Y-m-d H:i' }}{% endif %}" style="width:145px" aria-label="交期时间">
+            <select name="adjust_type" aria-label="调整类型">{% for val,label in l.ADJUST_TYPES %}<option value="{{ val }}" {% if l.adjust_type == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+            <button class="btn small" type="submit">保存调整</button>
+          </form>{% else %}<span class="muted small">只读</span>{% endif %}</td>
+        <td>{% if editable %}
+          <form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row">{% csrf_token %}
+            <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="demand_reduce"><input type="hidden" name="line_id" value="{{ l.pk }}">
+            <input type="text" name="new_quantity" placeholder="减少至" style="width:65px" aria-label="减少后数量"><button class="btn secondary small" type="submit">减少</button></form>{% endif %}</td>
+      </tr>
+      {% empty %}<tr><td colspan="12"><div class="empty">暂无需求行。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if editable %}
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">新增急单 / 需求</summary>
+  <form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="toolbar" style="margin-top:8px">{% csrf_token %}
+    <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="demand_add">
+    <select name="demand_version">{% for v in published_versions %}<option value="{{ v.pk }}">{{ v.code }}（已发布）</option>{% endfor %}</select>
+    <select name="sku">{% for s in skus %}<option value="{{ s.pk }}">{{ s.code }}</option>{% endfor %}</select>
+    <select name="node">{% for n in nodes %}<option value="{{ n.pk }}">{{ n.code }}</option>{% endfor %}</select>
+    <input type="date" name="demand_date" required aria-label="需求日期">
+    <input type="text" name="quantity" placeholder="数量（整箱）" required style="width:100px">
+    <select name="demand_kind"><option value="急单">急单</option><option value="预测">预测</option><option value="订单">订单</option></select>
+    <input type="text" name="priority" placeholder="优先级(1最高)" style="width:100px">
+    <input type="text" name="due_time" placeholder="交期 YYYY-MM-DD HH:MM" style="width:170px">
+    <button class="btn small" type="submit">新增需求</button>
+  </form></details>{% endif %}
+</section>
+<section class="card ws-panel" data-ws-panel="capacity" hidden>
+  <h2>产能调整 <span class="tip">产线有效工时、班次日历与停机</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>产线</th><th>工厂</th><th>日期</th><th>班次</th><th>类型</th><th>开始</th><th>结束</th><th class="num">停机分钟</th><th class="num">有效工时</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for c in calendars %}
+      <tr><td>{{ c.line.code }}</td><td>{{ c.factory.code }}</td><td class="nowrap">{{ c.plan_date|date:"Y-m-d" }}</td><td>{{ c.shift_code }}</td><td>{{ c.calendar_type }}</td>
+        <td class="small nowrap">{{ c.start_time|date:"m-d H:i" }}</td><td class="small nowrap">{{ c.end_time|date:"m-d H:i" }}</td><td class="num">{{ c.downtime_minutes }}</td><td class="num">{{ c.effective_hours }}</td>
+        {% if editable %}<td><form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row" style="flex-wrap:wrap">{% csrf_token %}
+          <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="calendar_edit"><input type="hidden" name="calendar_id" value="{{ c.pk }}">
+          <input type="text" name="downtime_minutes" value="{{ c.downtime_minutes }}" placeholder="停机分钟" style="width:75px">
+          <select name="calendar_type">{% for val,label in c.CAL_TYPES %}<option value="{{ val }}" {% if c.calendar_type == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+          <input type="text" name="start_time" value="{{ c.start_time|date:'Y-m-d H:i' }}" style="width:140px" aria-label="开始时间">
+          <input type="text" name="end_time" value="{{ c.end_time|date:'Y-m-d H:i' }}" style="width:140px" aria-label="结束时间">
+          <button class="btn small" type="submit">保存班次</button></form></td>{% endif %}</tr>
+      {% empty %}<tr><td colspan="10"><div class="empty">暂无生产日历。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if editable %}
+  <details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">新增班次</summary>
+  <form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="toolbar" style="margin-top:8px">{% csrf_token %}
+    <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="shift_add">
+    <select name="line_id">{% for l in lines %}<option value="{{ l.pk }}">{{ l.code }}（{{ l.factory.code }}）</option>{% endfor %}</select>
+    <input type="date" name="plan_date" required aria-label="计划日期">
+    <input type="text" name="shift_code" placeholder="班次编码如D2" required style="width:110px">
+    <input type="text" name="start_time" placeholder="开始 2026-12-10 16:00" required style="width:170px">
+    <input type="text" name="end_time" placeholder="结束 2026-12-11 00:00" required style="width:170px">
+    <input type="text" name="downtime_minutes" value="0" style="width:80px" aria-label="停机分钟">
+    <button class="btn small" type="submit">新增班次</button>
+  </form></details>{% endif %}
+</section>
+<section class="card ws-panel" data-ws-panel="material" hidden>
+  <h2>物料调整 <span class="tip">关键包材工厂级批次数量与可用时间</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>工厂</th><th>物料编码</th><th>物料名称</th><th>批次</th><th>单据</th><th class="num">数量</th><th>单位</th><th>可用时间</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for m in materials %}
+      <tr><td>{{ m.factory.code|default:"未指定" }}</td><td>{{ m.material_code }}</td><td>{{ m.material_name }}</td><td>{{ m.batch_no }}</td><td class="small">{{ m.doc_no }}</td><td class="num">{{ m.available_qty }}</td><td>{{ m.uom.code }}</td><td class="small nowrap">{{ m.available_at|default:m.expected_arrival|date:"Y-m-d H:i" }}</td>
+        {% if editable %}<td><form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row">{% csrf_token %}
+          <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="material_edit"><input type="hidden" name="material_id" value="{{ m.pk }}">
+          <input type="text" name="available_qty" value="{{ m.available_qty }}" style="width:75px" aria-label="包材数量">
+          <input type="text" name="available_at" value="{% if m.available_at %}{{ m.available_at|date:'Y-m-d H:i' }}{% elif m.expected_arrival %}{{ m.expected_arrival|date:'Y-m-d H:i' }}{% endif %}" placeholder="YYYY-MM-DD HH:MM" style="width:145px" aria-label="可用时间">
+          <button class="btn small" type="submit">保存包材</button></form></td>{% endif %}</tr>
+      {% empty %}<tr><td colspan="9"><div class="empty">暂无包材批次。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="card ws-panel" data-ws-panel="semi" hidden>
+  <h2>组批及分装 <span class="tip">可调分装比例按场景覆盖，不修改全局主数据</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>半成品</th><th>SKU</th><th class="num">单箱用量</th><th>可调</th><th class="num">允许下限</th><th class="num">允许上限</th><th class="num">全局标准比例</th><th class="num">本场景生效比例</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for item in semi_relations %}
+      <tr><td>{{ item.rel.semi_finished.code }}</td><td>{{ item.rel.sku.code }}</td><td class="num">{{ item.rel.qty_per_unit }}</td><td>{% if item.rel.ratio_adjustable %}是{% else %}否（固定）{% endif %}</td>
+        <td class="num">{{ item.rel.min_ratio|default:"—" }}</td><td class="num">{{ item.rel.max_ratio|default:"—" }}</td><td class="num">{{ item.rel.split_ratio }}</td>
+        <td class="num">{{ item.effective_ratio }}{% if item.overridden %} <span class="pill warn">场景覆盖</span>{% endif %}</td>
+        {% if editable %}<td>{% if item.rel.ratio_adjustable %}<form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row">{% csrf_token %}
+          <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="ratio_edit"><input type="hidden" name="relation_id" value="{{ item.rel.pk }}">
+          <input type="text" name="split_ratio" value="{{ item.effective_ratio }}" style="width:80px" aria-label="分装比例"><button class="btn small" type="submit">保存比例</button></form>{% else %}<span class="muted small">固定比例不可调</span>{% endif %}</td>{% endif %}</tr>
+      {% empty %}<tr><td colspan="9"><div class="empty">暂无启用的分装关系。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="card ws-panel" data-ws-panel="release" hidden>
+  <h2>质量放行 <span class="tip">质量放行周期参数；预计放行不等于实际到货</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>参数名称</th><th>参数值</th><th>单位</th><th>确认状态</th>{% if editable %}<th>调整</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for p in release_params %}
+      <tr><td>{{ p.sku.code|default:"全部" }}</td><td>{{ p.param_name }}</td><td>{{ p.param_value }}</td><td>{{ p.unit }}</td><td>{{ p.confirmation_status }}</td>
+        {% if editable %}<td><form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row">{% csrf_token %}
+          <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="release_edit"><input type="hidden" name="param_id" value="{{ p.pk }}">
+          <input type="text" name="param_value" value="{{ p.param_value }}" style="width:90px" aria-label="参数值"><button class="btn small" type="submit">保存放行周期</button></form></td>{% endif %}</tr>
+      {% empty %}<tr><td colspan="6"><div class="empty">暂无质量放行参数。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+</div>
+<section class="card">
+  <details><summary style="cursor:pointer;font-weight:600;font-size:13px">计算详情与历史批次</summary>
+  {% for rt, hist in history.items %}{% if hist %}
+  <h3 style="margin-top:10px">{{ rt }} 历史计算批次</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计算批次</th><th>父批次</th><th>状态</th><th>规则</th><th>输入校验标识</th><th>生成时间</th><th>是否过期</th></tr></thead>
+    <tbody>{% for h in hist %}<tr><td>#{{ h.pk }}</td><td>{% if h.parent_run_id %}#{{ h.parent_run_id }}{% else %}—{% endif %}</td><td>{{ h.status|run_status }}</td><td>{{ h.rule_version|rule_label }}</td><td class="small" title="{{ h.input_hash }}">{{ h.input_hash|slice:":16" }}…</td><td>{{ h.created_at|date:"Y-m-d H:i:s" }}</td><td>{% if h.is_stale %}<span class="pill warn">已过期</span>{% else %}<span class="pill ok">有效</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}{% endfor %}
+  </details>
+</section>
+<script>
+(function(){
+  var tabs=document.querySelectorAll('[data-ws-tab]');var panels=document.querySelectorAll('[data-ws-panel]');
+  tabs.forEach(function(btn){btn.addEventListener('click',function(){
+    var id=btn.getAttribute('data-ws-tab');
+    tabs.forEach(function(b){b.classList.toggle('active',b===btn);});
+    panels.forEach(function(p){p.hidden=p.getAttribute('data-ws-panel')!==id;});
+  });});
+  var dirty=false;
+  document.querySelectorAll('#ws-panels input:not([type=hidden]), #ws-panels select, #ws-panels textarea').forEach(function(el){
+    el.addEventListener('input',markDirty); el.addEventListener('change',markDirty);
+  });
+  function markDirty(){if(dirty)return;dirty=true;var d=document.getElementById('dirty-state');if(d){d.textContent='有未保存修改（保存后生效）';d.className='pill warn';}}
+})();
+</script>
+{% endif %}
+{% endblock %}

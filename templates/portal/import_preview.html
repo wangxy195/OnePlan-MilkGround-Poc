@@ -1,0 +1,78 @@
+{% extends 'portal/base.html' %}
+{% block title %}导入预校验 #{{ job.pk }}{% endblock %}
+{% block topbar_title %}导入预校验与预览{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>导入记录 #{{ job.pk }} · {{ job.file_name }}</h1>
+  <p>状态：
+    {% if job.status == 'preview' %}<span class="pill warn">预校验通过 · 待确认（预览未写入业务数据）</span>
+    {% elif job.status == 'invalid' %}<span class="pill danger">校验未通过 · 未写入任何业务数据</span>
+    {% elif job.status == 'imported' %}<span class="pill ok">已导入</span>
+    {% else %}<span class="pill danger">导入失败 · 已整体回滚</span>{% endif %}
+  </p></div>
+  <div><a class="btn secondary" href="{% url 'platform:import_home' %}">← 返回数据导入</a><a class="btn secondary" href="{% url 'platform:import_records' %}">导入记录</a></div>
+</div>
+
+<section class="card">
+  <dl class="kv">
+    <dt>文件指纹</dt><dd class="small">{{ job.file_hash }}</dd>
+    <dt>目标数据版本</dt><dd>{% if job.data_version %}{{ job.data_version.code }} · {{ job.data_version.name }}{% else %}未绑定（仅主数据）{% endif %}</dd>
+    <dt>工作表</dt><dd>{{ job.sheet_names|join:"、"|default:"—" }}</dd>
+    <dt>数据行数</dt><dd>{{ job.row_count }}</dd>
+    <dt>错误数</dt><dd>{{ job.error_count }}</dd>
+    <dt>上传时间</dt><dd>{{ job.created_at }}</dd>
+  </dl>
+</section>
+
+{% if job.errors %}
+<section class="card">
+  <h2>错误明细（{{ job.error_count }}）</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>工作表</th><th>行号</th><th>列</th><th>错误说明</th></tr>
+    {% for e in job.errors %}
+    <tr><td>{{ e.sheet }}</td><td>{{ e.row }}</td><td>{{ e.column }}</td><td>{{ e.message }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <p class="small muted">存在关键错误时整批不导入；请修正后重新上传。</p>
+</section>
+{% endif %}
+
+{% if job.warnings %}
+<section class="card">
+  <h2>提示信息</h2>
+  <ul>{% for w in job.warnings %}<li class="small">{{ w.sheet }} 第 {{ w.row }} 行：{{ w.message }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% if job.status == 'preview' %}
+<section class="card">
+  <h2>确认导入</h2>
+  <p>预览数据尚未写入正式业务表。点击确认后，系统将重新校验并在单个数据库事务中写入；任一异常将整体回滚。</p>
+  <form method="post" action="{% url 'platform:import_confirm' job.pk %}">
+    {% csrf_token %}
+    <button class="btn" type="submit">确认导入（事务写入）</button>
+    <a class="btn secondary" href="{% url 'platform:import_home' %}">取消</a>
+  </form>
+</section>
+{% endif %}
+
+{% for item in preview_items %}
+<section class="card">
+  <h2>{{ item.sheet }} <span class="badge">{{ item.count }} 行</span>{% if item.truncated %} <span class="badge">仅预览前 30 行</span>{% endif %}</h2>
+  {% if item.rows %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr>{% for h in item.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for row in item.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<div class="empty">该工作表没有可预览的数据行。</div>{% endif %}
+</section>
+{% empty %}
+<section class="card"><div class="empty">无可预览数据（文件解析失败或校验未通过）。</div></section>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}历史计算{% endblock %}
+{% block topbar_title %}历史计算{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>历史计算</h1><p>计算批次锁定输入校验与结果、规则版本与计算结果；输入修订变化后旧计算批次 标记为过期，不能作为当前方案确认或导出。</p></div></div>
+<section class="card">
+  <div class="table-wrap">
+  <table>
+    <tr><th>计算批次</th><th>链路</th><th>场景</th><th>输入修订</th><th>规则版本</th><th>确认状态</th><th>时间</th><th>现行性</th><th>指标摘要</th><th>操作</th></tr>
+    {% for r in runs %}
+    <tr>
+      <td>#{{ r.pk }}</td>
+      <td>{{ r.scenario.get_chain_display }}</td>
+      <td><a href="{% url 'page' r.scenario.pk %}">{{ r.scenario.title|biz_title }} · #{{ r.scenario.pk }}</a></td>
+      <td>v{{ r.revision }}</td>
+      <td>{{ r.rule_version|rule_label }}</td>
+      <td>{% if r.confirmed %}<span class="pill ok">已确认</span>{% else %}<span class="pill">草稿</span>{% endif %}</td>
+      <td class="small">{{ r.created|date:"Y-m-d H:i" }}</td>
+      <td>{% if r.is_stale %}<span class="pill danger">历史结果·非当前方案</span>{% else %}<span class="pill ok">当前修订</span>{% endif %}</td>
+      <td class="small">{% for k, v in r.result.metrics.items %}{{ k }}：{{ v }}{% if not forloop.last %}；{% endif %}{% endfor %}</td>
+      <td>
+        <a class="btn secondary small" href="{% url 'page' r.scenario.pk %}?run={{ r.pk }}#results">查看</a>
+        {% if not r.is_stale %}<a class="btn secondary small" href="{% url 'export' r.pk %}">导出</a>{% endif %}
+      </td>
+    </tr>
+    {% empty %}<tr><td colspan="10"><div class="empty">暂无计算记录。</div></td></tr>{% endfor %}
+  </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'portal/base.html' %}
+{% block title %}产能负荷{% endblock %}
+{% block topbar_title %}产能负荷{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>产能负荷</h1><p>基于生产日历班次时长、额定产能、冻结排产占用与最新有效 MPS 计划行，只读计算各班次负荷与换线占用。</p></div>
+  <a class="btn secondary" href="{% url 'platform:dataset' 'line-capacities' %}">产能基础数据</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。</div></section>
+{% else %}
+{% if error %}<div class="msg error">{{ error }}</div>{% endif %}
+<section class="card">
+  <h2>负荷概览 {% if mps_used %}<span class="badge">已计入 MPS 计算批次 #{{ mps_run.pk }}</span>{% else %}<span class="badge">仅计入冻结排产</span>{% endif %}</h2>
+  <div class="grid">
+    {% for m in load.metrics %}<div class="metric"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}
+  </div>
+  {% if not mps_used %}<p class="small muted" style="margin-top:10px">当前没有有效的 MPS 运行结果，负荷仅包含冻结排产与换线占用；生成 MPS 后自动计入计划行。</p>{% endif %}
+  {% if warnings %}<ul class="small muted" style="margin-top:10px">{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="card">
+  <h2>班次负荷表</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>产线</th><th>工厂</th><th>日期</th><th>班次</th><th>时间</th><th>日历</th><th class="num">额定工时</th><th class="num">计划停机</th><th class="num">实际可用工时</th><th step="any" class="num">额定产能</th><th class="num">实际可用产能</th><th class="num">冻结工时</th><th class="num">计划工时</th><th class="num">半成品工时</th><th class="num">换线工时</th><th class="num">负荷工时</th><th class="num">负荷率(%)</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for r in load.rows %}
+      <tr><td>{{ r.line_code }}</td><td>{{ r.factory_code }}</td><td>{{ r.plan_date }}</td><td>{{ r.shift_code }}</td><td class="small">{{ r.start }}<br>{{ r.end }}</td><td>{{ r.calendar_type }}</td>
+        <td class="num">{{ r.available_hours|add:r.downtime_hours }}</td><td class="num">{{ r.downtime_hours }}</td><td class="num">{{ r.available_hours }}</td><td class="num">{{ r.rated_capacity }}</td><td class="num">{{ r.actual_available_capacity }}</td><td class="num">{{ r.frozen_hours }}</td><td class="num">{{ r.planned_hours }}</td><td class="num">{{ r.semi_hours }}</td><td class="num">{{ r.changeover_hours }}</td><td class="num">{{ r.load_hours }}</td><td class="num">{{ r.load_pct }}</td>
+        <td>{% if r.status == '超负荷' %}<span class="pill danger">超负荷</span>{% elif r.status == '高负荷' %}<span class="pill warn">高负荷</span>{% elif r.status == '正常' %}<span class="pill ok">正常</span>{% else %}<span class="pill gray">{{ r.status }}</span>{% endif %}</td><td class="small">{{ r.detail }}</td></tr>
+      {% empty %}<tr><td colspan="19"><div class="empty">当前数据版本暂无生产日历数据。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<div class="two-col">
+  <section class="card">
+    <h2>产线与 SKU 生产资格</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>工厂</th><th>产线</th><th>SKU</th><th>具备资格</th></tr></thead>
+      <tbody>{% for q in qualifications %}<tr><td>{{ q.factory.code }}</td><td>{{ q.line.code }}</td><td>{{ q.sku.code }}</td><td>{% if q.qualified %}<span class="pill ok">是</span>{% else %}<span class="pill danger">否</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4"><div class="empty">暂无资格数据。</div></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>额定产能配置</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>产线</th><th>SKU</th><th class="num">箱/小时</th><th class="num">班次小时</th><th>生效至</th></tr></thead>
+      <tbody>{% for c in capacities %}<tr><td>{{ c.line.code }}</td><td>{{ c.sku.code|default:"通用" }}</td><td class="num">{{ c.rated_boxes_per_hour }}</td><td class="num">{{ c.shift_hours }}</td><td>{{ c.effective_from|date:"Y-m-d" }} ~ {{ c.effective_to|date:"Y-m-d" }}</td></tr>
+      {% empty %}<tr><td colspan="5"><div class="empty">暂无产能数据。</div></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}场景管理{% endblock %}
+{% block topbar_title %}场景管理{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>场景管理</h1><p>每个场景拥有独立数据版本；基准方案只读，现场调整请在场景工作区创建模拟方案，原方案与历史计算批次保持不变。</p></div>
+  <div><a class="btn secondary small" href="{% url 'platform:runs' %}">历史计算</a> <a class="btn small" href="{% url 'platform:compare' %}">旧版方案对比</a></div>
+</div>
+<section class="card">
+  <h2>业务场景</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>业务链</th><th>场景</th><th>类型</th><th>数据版本</th><th>修订</th><th>当前计算批次</th><th>计算次数</th><th>操作</th></tr></thead>
+    <tbody>{% for item in items %}
+    <tr>
+      <td>{% if item.scenario.chain == 'B' %}低温供应计划{% else %}集成生产计划{% endif %}</td>
+      <td><a href="{% url 'page' item.scenario.pk %}">{{ item.scenario.title|biz_title }}</a></td>
+      <td>{% if item.scenario.baseline %}<span class="badge">基准方案（只读）</span>{% else %}<span class="badge">模拟场景</span>{% endif %}</td>
+      <td>{% if item.version %}{{ item.version.code }}{% else %}<span class="pill gray">未绑定数据版本</span>{% endif %}</td>
+      <td>v{{ item.scenario.revision }}</td>
+      <td>{% if item.run %}计算批次 #{{ item.run.pk }} · {% if item.run.confirmed %}<span class="pill ok">方案已确认</span>{% else %}<span class="pill">草稿</span>{% endif %}{% else %}<span class="pill warn">未计算</span>{% endif %}</td>
+      <td>{{ item.run_count }}</td>
+      <td><a class="btn secondary small" href="{% url 'page' item.scenario.pk %}">打开场景</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="8"><div class="empty">暂无场景。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="small muted" style="margin:6px 0 0">在 业务场景工作区点击“创建模拟方案”时，将复制结构化业务输入与规则覆盖，不复制旧计算批次；模拟方案独立编辑，不影响原场景与正式方案。</p>
+</section>
+<section class="card">
+  <h2>数据版本</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>版本编码</th><th>名称</th><th>归属场景</th><th>类型</th><th>来源版本</th><th>说明</th></tr></thead>
+    <tbody>{% for v in versions %}
+    <tr>
+      <td>{{ v.code }}</td><td>{% if v.scenario %}{{ v.scenario.title|biz_title }}{% else %}{{ v.name|biz_title }}{% endif %}</td>
+      <td>{% if v.scenario_id %}<a href="{% url 'page' v.scenario_id %}">场景 #{{ v.scenario_id }}</a>{% else %}—{% endif %}</td>
+      <td>{% if v.is_reference %}<span class="pill warn">历史参考（不参与计算）</span>{% else %}<span class="pill">场景专属</span>{% endif %}</td>
+      <td>{% if v.source_id %}{{ v.source.code }}{% else %}—{% endif %}</td>
+      <td class="small">{{ v.notes }}</td>
+    </tr>
+    {% empty %}<tr><td colspan="6"><div class="empty">暂无数据版本。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

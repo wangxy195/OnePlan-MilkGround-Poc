@@ -1,0 +1,23 @@
+{% extends 'portal/base.html' %}{% block title %}产能分析{% endblock %}{% block topbar_title %}产能分析{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>产能分析</h1><p>产线 × 日期横向矩阵，统一工时口径（有效工时、冻结、半成品、成品、换线）；有效工时 = 0 标记不可排产。</p></div></div>
+{% include 'portal/_insight_nav.html' %}
+{% if metrics %}<div class="grid">{% for m in metrics %}<div class="metric"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>{% endif %}
+<style>
+.heat-cell{text-align:center;min-width:52px;font-variant-numeric:tabular-nums;font-size:11.5px;padding:5px 4px}
+.heat-normal{background:#EFF8FF;color:#175CD3}.heat-high{background:#FFF6ED;color:#B54708;font-weight:600}.heat-over{background:#FEF3F2;color:#B42318;font-weight:600}.heat-off{background:#F2F4F7;color:#667085}.heat-zero{background:#FAFAFA;color:#98A2B3}
+</style>
+<section class="card">
+  <div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">产线 × 日期负荷矩阵</h2>
+    <div class="legend"><span><i style="background:#EFF8FF;border:1px solid #B2DDFF"></i>正常</span><span><i style="background:#FFF6ED;border:1px solid #FEDF89"></i>高负荷</span><span><i style="background:#FEF3F2;border:1px solid #FECDCA"></i>超负荷</span><span><i style="background:#F2F4F7"></i>不可用/不可排产</span></div>
+  </div>
+  <div class="table-wrap sticky-head" style="max-height:480px;overflow:auto"><table class="matrix-table"><thead><tr><th style="position:sticky;left:0;background:var(--thead);z-index:3">工厂 / 产线</th>{% for d in heat_dates %}<th class="num">{{ d|date:"m-d" }}</th>{% endfor %}</tr></thead><tbody>
+  {% for row in rows %}<tr><td style="position:sticky;left:0;background:#fff;font-weight:600"><span class="nowrap">{{ row.factory }} / {{ row.line }}</span></td>{% for r in row.cells %}<td class="heat-cell">{% if not r %}<span class="heat-zero">—</span>{% elif r.calendar_type != '生产' %}<span class="heat-off" style="display:block;border-radius:2px">{{ r.calendar_type }}</span>{% elif r.status == '不可排产' %}<span class="heat-off" style="display:block;border-radius:2px" title="有效工时为0">不可排产</span>{% elif r.status == '超负荷' %}<span class="heat-over" style="display:block;border-radius:2px" title="剩余 {{ r.remaining_hours }}h">{{ r.load_pct }}%</span>{% elif r.status == '高负荷' %}<span class="heat-high" style="display:block;border-radius:2px" title="剩余 {{ r.remaining_hours }}h">{{ r.load_pct }}%</span>{% else %}<span class="heat-normal" style="display:block;border-radius:2px" title="剩余 {{ r.remaining_hours }}h">{{ r.load_pct }}%</span>{% endif %}</td>{% endfor %}</tr>{% empty %}<tr><td colspan="{{ heat_dates|length|add:1 }}" class="empty">暂无有效 MPS 与日历数据</td></tr>{% endfor %}</tbody></table></div>
+</section>
+<section class="card">
+  <details open><summary style="cursor:pointer;font-weight:600;font-size:13px;margin-bottom:8px">工时下钻（班次级占用明细）</summary>
+  <div class="table-wrap"><table><thead><tr><th>工厂</th><th>产线</th><th>日期</th><th>班次</th><th>日历</th><th class="num">有效工时</th><th class="num">冻结</th><th class="num">半成品</th><th class="num">成品</th><th class="num">换线</th><th class="num">剩余</th><th class="num">负荷%</th><th>状态</th></tr></thead><tbody>
+  {% for row in rows %}{% for r in row.cells %}{% if r %}<tr><td>{{ r.factory_code }}</td><td>{{ r.line_code }}</td><td class="nowrap">{{ r.plan_date }}</td><td>{{ r.shift_code }}</td><td>{{ r.calendar_type }}</td><td class="num">{{ r.available_hours }}</td><td class="num">{{ r.frozen_hours }}</td><td class="num">{{ r.semi_hours }}</td><td class="num">{{ r.planned_hours }}</td><td class="num">{{ r.changeover_hours }}</td><td class="num">{{ r.remaining_hours }}</td><td class="num">{{ r.load_pct }}</td><td>{% if r.status == '不可排产' %}<span class="pill gray">不可排产</span>{% elif r.status == '超负荷' %}<span class="pill danger">{{ r.status }}</span>{% elif r.status == '高负荷' %}<span class="pill warn">{{ r.status }}</span>{% else %}<span class="pill ok">{{ r.status }}</span>{% endif %}</td></tr>{% endif %}{% endfor %}{% empty %}<tr><td colspan="13" class="empty">暂无有效 MPS 与日历数据</td></tr>{% endfor %}</tbody></table></div>
+  </details>
+</section>
+{% endblock %}

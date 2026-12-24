@@ -1,0 +1,18 @@
+{% extends 'portal/base.html' %}
+{% block title %}场景工作台 · OnePlan{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>情景工作台</h1><p>本地单机 · 演示数据 · 不连接生产系统</p></div></div>
+<div class="grid" style="margin-bottom:16px">
+  <section class="card"><h2>A｜需求与日计划</h2><p>查看现货、冻结生产和包材对按期缺口的影响。</p></section>
+  <section class="card"><h2>B｜低温调拨</h2><p>比较双货源、直发、等车和中转，说明改派原因。</p></section>
+</div>
+<section class="card">
+  <h2>基准与演练场景</h2>
+  <table>
+    <tr><th>链路</th><th>场景</th><th>输入修订</th></tr>
+    {% for s in items %}
+    <tr><td>{{ s.get_chain_display }}</td><td><a href="{% url 'page' s.pk %}">{{ s.title }} · #{{ s.pk }}</a>{% if s.baseline %} <span class="badge">只读</span>{% endif %}</td><td>{{ s.revision }}</td></tr>
+    {% empty %}<tr><td colspan="3"><div class="empty">请运行 seed_demo 初始化。</div></td></tr>{% endfor %}
+  </table>
+</section>
+{% endblock %}

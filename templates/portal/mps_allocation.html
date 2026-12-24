@@ -1,0 +1,43 @@
+{% extends 'portal/base.html' %}
+{% block title %}工厂分配{% endblock %}
+{% block topbar_title %}工厂分配{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>工厂分配</h1><p>展示最新有效 MPS 运行中各工厂/产线的分配结果与未满足缺口；分配优先级由规则 R-M-005 驱动（资格→最早可交付班次→工厂编码）。</p></div>
+  <a class="btn secondary" href="{% url 'platform:mps_plan' %}{{ version_query }}">主生产计划</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not run %}
+<section class="card"><div class="empty">尚无 MPS 运行结果。请先在“主生产计划”生成计算。</div></section>
+{% elif stale %}
+<div class="msg warning">最新 MPS 计算批次 #{{ run.pk }} 已过期，不展示为当前工厂分配方案；请重新生成 MPS。</div>
+{% else %}
+<section class="card">
+  <h2>工厂分配汇总 <span class="badge">计算批次 #{{ run.pk }}</span></h2>
+  <div class="grid" style="margin-bottom:12px">
+    {% for f in factory_totals %}<div class="metric"><span>工厂 {{ f.factory_code }}</span><b>{{ f.quantity }}</b></div>{% endfor %}
+  </div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>工厂</th><th>SKU</th><th class="num">分配数量</th><th>单位</th></tr></thead>
+    <tbody>{% for f in factory_summary %}<tr><td>{{ f.factory_code }}</td><td>{{ f.sku_code }}</td><td class="num">{{ f.quantity }}</td><td>{{ f.uom }}</td></tr>
+    {% empty %}<tr><td colspan="4"><div class="empty">无分配结果。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>分配明细</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>工厂</th><th>产线</th><th>计划日期</th><th>班次</th><th>SKU</th><th class="num">数量</th><th>来源缺口日</th><th>换线(分钟)</th><th>说明</th></tr></thead>
+    <tbody>{% for a in allocations %}<tr><td>{{ a.factory_code }}</td><td>{{ a.line_code }}</td><td>{{ a.plan_date }}</td><td>{{ a.shift_code }}</td><td>{{ a.sku_code }}</td><td class="num">{{ a.quantity }}</td><td>{{ a.source_gap_date }}</td><td class="num">{{ a.changeover_minutes }}</td><td class="small">{{ a.note }}</td></tr>
+    {% empty %}<tr><td colspan="9"><div class="empty">无分配结果。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>未满足缺口</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>节点</th><th>缺口日期</th><th class="num">剩余缺口</th><th>单位</th><th>原因</th></tr></thead>
+    <tbody>{% for g in remaining_gaps %}<tr><td>{{ g.sku_code }}</td><td>{{ g.node_code }}</td><td>{{ g.gap_date }}</td><td class="num"><span class="pill danger">{{ g.gap_qty }}</span></td><td>{{ g.uom }}</td><td class="small">{{ g.reason }}</td></tr>
+    {% empty %}<tr><td colspan="6"><div class="empty">缺口全部覆盖。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endblock %}

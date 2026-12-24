@@ -1,0 +1,42 @@
+{% extends 'portal/base.html' %}
+{% block title %}组批与分装明细{% endblock %}
+{% block topbar_title %}组批与分装明细{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>组批与分装明细</h1><p>半成品组批计划（起做量/最大组批量/连续生产/收率守恒）与多规格分装比例校验；半成品生产与成品共享产线工时。</p></div>
+  <a class="btn secondary" href="{% url 'platform:daily_plan' %}{{ version_query }}">日计划建议</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。</div></section>
+{% elif not run and not mps_run %}
+<section class="card"><div class="empty">尚无 MPS 或日计划计算批次结果。</div></section>
+{% else %}
+{% if stale %}<div class="msg warning">最新运行已过期，不展示为当前组批与分装方案。</div>{% endif %}
+<section class="card">
+  <h2>半成品组批计划 <span class="badge">{% if run %}日计划计算批次 #{{ run.pk }}{% else %}MPS 计算批次 #{{ mps_run.pk }}{% endif %}</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>组批编号</th><th>半成品</th><th>工厂</th><th>产线</th><th>计划日期</th><th>班次</th><th>开始时间</th><th>完成时间</th><th>可用时间</th><th class="num">合格产出</th><th class="num">投料数量</th><th class="num">收率</th><th class="num">占用工时</th><th class="num">分装消耗</th><th class="num">剩余量</th><th class="num">组批余量</th><th>依赖SKU</th><th>单位</th><th>说明</th></tr></thead>
+    <tbody>
+      {% for b in batches %}
+      <tr><td>{{ b.batch_code }}</td><td>{{ b.semi_finished.code }} · {{ b.semi_finished.name }}</td><td>{{ b.factory.code }}</td><td>{{ b.line.code }}</td><td>{{ b.plan_date|date:"Y-m-d" }}</td><td>{{ b.shift_code }}</td>
+        <td class="small">{{ b.start_time|date:"Y-m-d H:i" }}</td><td class="small">{{ b.end_time|date:"Y-m-d H:i" }}</td><td class="small">{{ b.available_time|date:"Y-m-d H:i" }}</td>
+        <td class="num">{{ b.good_qty }}</td><td class="num">{{ b.raw_input_qty }}</td><td class="num">{{ b.yield_rate }}</td><td class="num">{{ b.hours_used }}</td><td class="num">{{ b.consumed_qty }}</td><td class="num">{{ b.remaining_qty }}</td><td class="num">{{ b.extra_qty }}</td><td class="small">{{ b.dependent_skus }}</td><td>{{ b.uom.code }}</td><td class="small">{{ b.note }}</td></tr>
+      {% empty %}<tr><td colspan="19"><div class="empty">当前运行未启用或未产生半成品组批计划（仅启用 batch_planning_enabled 的分装关系参与计算）。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>多规格分装比例校验</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>半成品</th><th>SKU</th><th class="num">单箱用量</th><th>用量单位</th><th class="num">计划箱数</th><th class="num">半成品需求</th><th class="num">实际比例</th><th>约束</th><th>校验</th></tr></thead>
+    <tbody>
+      {% for r in ratio_rows %}
+      <tr><td>{{ r.semi_code }}</td><td>{{ r.sku_code }}</td><td class="num">{{ r.qty_per_unit }}</td><td>{{ r.uom }}</td><td class="num">{{ r.planned_boxes }}</td><td class="num">{{ r.semi_required }}</td><td class="num">{{ r.actual_ratio }}</td><td>{{ r.rule_text }}</td><td>{% if r.ok %}<span class="pill ok">通过</span>{% else %}<span class="pill danger">超限</span>{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="9"><div class="empty">当前无启用组批/分装约束的 SKU 关系。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p class="small muted" style="margin-top:10px">数量守恒：投料数量 × 收率 ≈ 合格产出；组批范围 [有效最小起做量, 最大组批量]，连续生产小时取较大工时；发运/转序按 R-M-007/R-M-008 校验。</p>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,19 @@
+{% load ux %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无低温供应计划数据版本，请先选择计划版本。</div></section>
+{% else %}
+<div class="toolbar">
+  {% if run %}<span class="pill {% if run.status == '已确认' %}ok{% else %}gray{% endif %}">计算批次 #{{ run.pk }} · {{ run.status|run_status }}</span>
+  <span class="badge">阶段 {{ run.stage }}</span><span class="tip">规则 {{ run.rule_version|rule_label }}</span>
+  {% if run.selected_demand_version %}<span class="tip">需求版本 {{ run.selected_demand_version.code }}</span>{% endif %}
+  <span class="tip" title="{{ run.input_hash }}">输入快照 {{ run.input_hash|slice:":12" }}… · 修订 v{{ run.input_revision }}</span>
+  {% if stale %}<span class="pill danger">已过期</span>{% else %}<a class="btn secondary small" href="{% url 'platform:cold_run_export' run.pk %}">导出 Excel</a>{% endif %}{% endif %}
+  <form method="post" action="{% url 'platform:cold_run' %}" class="inline-form">{% csrf_token %}
+    <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="next" value="{{ request.path }}">
+    <input type="hidden" name="stage" value="{% if run %}{{ run.stage }}{% else %}常规{% endif %}">
+    <button class="btn small" type="submit">{% if run %}重新计算{% else %}生成调拨建议{% endif %}</button>
+  </form>
+</div>
+{% if stale %}<div class="msg warning">输入已变化，计算批次 #{{ run.pk }} 已过期，结果仅供历史查看，不允许确认/调整/导出。</div>{% endif %}
+{% if result.metrics %}<div class="grid" style="margin-bottom:8px!important">{% for m in result.metrics %}<div class="metric"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>{% endif %}
+{% endif %}

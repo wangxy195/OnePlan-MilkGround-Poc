@@ -1,0 +1,38 @@
+{% extends 'portal/base.html' %}
+{% block title %}数据校验{% endblock %}
+{% block topbar_title %}数据校验{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>数据校验</h1><p>展示导入校验失败记录与各结构化数据集当前记录数，用于核对数据完整性与数据性质。</p></div>
+  <div><a class="btn secondary" href="{% url 'platform:import_records' %}">导入记录</a><a class="btn" href="{% url 'platform:import_home' %}">数据导入</a></div></div>
+
+<section class="card">
+  <h2>最近校验结果</h2>
+  {% if latest_imported %}<p class="small muted">最近成功导入：记录 #{{ latest_imported.pk }} · {{ latest_imported.file_name }} · {{ latest_imported.confirmed_at }}</p>{% endif %}
+  <div class="table-wrap">
+  <table>
+    <tr><th>记录</th><th>文件</th><th>状态</th><th class="num">错误数</th><th>错误摘要</th><th>操作</th></tr>
+    {% for j in invalid_jobs %}
+    <tr>
+      <td>#{{ j.pk }}</td><td>{{ j.file_name }}</td>
+      <td>{% if j.status == 'failed' %}<span class="pill danger">失败已回滚</span>{% else %}<span class="pill danger">校验未通过</span>{% endif %}</td>
+      <td class="num">{{ j.error_count }}</td>
+      <td class="small">{% for e in j.errors|slice:":3" %}{{ e.sheet }} 第{{ e.row }}行 {{ e.message }}{% if not forloop.last %}；{% endif %}{% endfor %}</td>
+      <td><a class="btn secondary small" href="{% url 'platform:import_record' j.pk %}">详情</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="6"><div class="empty">暂无校验失败记录。</div></td></tr>{% endfor %}
+  </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>数据集记录数</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>数据集</th><th class="num">记录数</th><th>查看</th></tr>
+    {% for c in counts %}
+    <tr><td>{{ c.title }}</td><td class="num">{{ c.count }}</td><td><a href="{% url 'platform:dataset' c.key %}">打开 →</a></td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</section>
+{% endblock %}

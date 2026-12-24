@@ -1,0 +1,34 @@
+{% extends 'portal/base.html' %}
+{% block title %}周度供需平衡{% endblock %}
+{% block topbar_title %}周度供需平衡{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>周度供需平衡</h1><p>按 SKU×节点×周进行时间序列净算：期初库存跨周结转、确认供给按周汇总、净需求与排产后未满足缺口分别计算；计划供给读取最新有效 MPS 结果。</p></div>
+  <a class="btn secondary" href="{% url 'platform:sop_balance' %}{{ version_query }}">供需平衡明细</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。</div></section>
+{% elif not run %}
+<section class="card"><div class="empty">尚无 S&amp;OP 运行结果。请先在“供需平衡”生成计算。</div></section>
+{% else %}
+{% if stale %}<div class="msg warning">当前 S&amp;OP 计算批次 #{{ run.pk }} 已过期，周度结果不代表当前输入；请重新生成。</div>{% endif %}
+<section class="card">
+  <h2>周度时间序列 <span class="badge">S&amp;OP 计算批次 #{{ run.pk }}{% if mps_run and not mps_stale %} · 已计入 MPS 计算批次 #{{ mps_run.pk }}{% endif %}</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>周开始</th><th>周结束</th><th>SKU</th><th>节点</th><th class="num">期初库存</th><th class="num">本期需求</th><th class="num">现货供给</th><th class="num">确认供给</th><th class="num">计划供给（按期放行）</th><th class="num">预计期末库存</th><th class="num">净需求</th><th class="num">按期满足（库存）</th><th class="num">按期缺口</th><th class="num">满足率(%)</th><th class="num">排产后按期缺口</th><th class="num">延期可满足</th><th class="num">最终未满足</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.week_start }}</td><td>{{ r.week_end }}</td><td>{{ r.sku_code }}</td><td>{{ r.node_code }}</td>
+        <td class="num">{{ r.opening_inventory }}</td><td class="num">{{ r.demand_qty }}</td><td class="num">{{ r.spot_supply|default:"0" }}</td><td class="num">{{ r.confirmed_supply }}</td>
+        <td class="num">{{ r.planned_supply }}</td><td class="num">{{ r.ending_inventory }}</td><td class="num">{{ r.net_requirement }}</td>
+        <td class="num">{{ r.on_time_satisfied }}</td><td class="num">{% if r.on_time_gap != '0' %}<span class="pill danger">{{ r.on_time_gap }}</span>{% else %}0{% endif %}</td>
+        <td class="num">{{ r.satisfaction_rate }}</td><td class="num">{% if r.post_planning_gap != '0' %}<span class="pill warn">{{ r.post_planning_gap }}</span>{% else %}0{% endif %}</td>
+        <td class="num">{{ r.delayed_possible|default:"0" }}</td><td class="num">{% if r.final_unmet != '0' %}<span class="pill danger">{{ r.final_unmet }}</span>{% else %}0{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="17"><div class="empty">无周度平衡数据。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p class="small muted" style="margin-top:10px">净需求（排产前）= max(0, 本期需求 − 期初库存 − 现货供给 − 确认供给)。计划供给仅统计日计划中<b>已在交期前完成放行/可用</b>的冻结与新增产出（未放行或晚于交期的产出不冲减按期缺口，只进入延期可满足/最终未满足）；排产后按期缺口 = max(0, 按期缺口 − 按期可用计划供给)。</p>
+</section>
+{% endif %}
+{% endblock %}

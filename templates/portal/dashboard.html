@@ -1,0 +1,74 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}业务概览{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>供应链计划工作台 · 业务概览</h1>
+  <p>供应链计划数据总览 · 所有数据为样例数据，业务规则以“样例规则/待确认”标记，不代表客户确认口径。</p>
+</div>
+
+<div class="grid" style="margin-bottom:16px">
+  {% for label, count, key in stats %}
+  <div class="stat"><span>{{ label }}</span><b>{{ count }}</b><a href="{% url 'platform:crud_list' key %}">维护主数据 →</a></div>
+  {% endfor %}
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2>场景入口与现行计算</h2>
+    <div class="table-wrap">
+    <table>
+      <tr><th>链路</th><th>场景</th><th>修订</th><th>当前计算批次</th><th>现行状态</th><th>操作</th></tr>
+      {% for item in scenario_items %}
+      <tr>
+        <td>{{ item.scenario.get_chain_display }}</td>
+        <td><a href="{% url 'page' item.scenario.pk %}">{{ item.scenario.title|biz_title }} · #{{ item.scenario.pk }}</a>{% if item.scenario.baseline %} <span class="badge">只读基准</span>{% endif %}</td>
+        <td>v{{ item.scenario.revision }}</td>
+        <td>{% if item.run %}计算批次 #{{ item.run.pk }}{% else %}<span class="pill warn">未计算</span>{% endif %}</td>
+        <td>{% if item.run %}{% if item.run.confirmed %}<span class="pill ok">方案已确认</span>{% else %}<span class="pill">草稿</span>{% endif %}{% else %}<span class="pill gray">未计算</span>{% endif %}</td>
+        <td><a href="{% url 'page' item.scenario.pk %}">进入 →</a></td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6" class="empty">暂无场景，暂无场景数据。</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+    <p class="small muted" style="margin-top:10px">说明：以上为历史基准场景对照；正式演示使用结构化计划能力。</p>
+  </section>
+
+  <section class="card">
+    <h2>供需预警 <span class="badge">来自现行历史基准计算</span></h2>
+    {% if risks %}
+    <table>
+      <tr><th>链路</th><th>场景</th><th>指标</th><th class="num">数量（箱）</th></tr>
+      {% for r in risks %}
+      <tr><td>{{ r.chain }}</td><td><a href="{% url 'page' r.scenario_id %}?run={{ r.run_id }}#results">{{ r.title }}</a></td><td>{{ r.metric }}</td><td class="num"><span class="pill danger">{{ r.value }}</span></td></tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty">暂无缺口风险（或场景尚未计算）。</p>
+    {% endif %}
+    <p class="small muted">风险摘要仅读取已保存计算批次的计算结果，不进行任何写死或固定结果展示。</p>
+  </section>
+</div>
+
+<div class="two-col">
+  <section class="card">
+    <h2>结构化数据底座概况</h2>
+    <table>
+      <tr><th>数据集</th><th class="num">记录数</th><th>入口</th></tr>
+      {% for label, count, key in data_stats %}
+      <tr><td>{{ label }}</td><td class="num">{{ count }}</td><td>{% if key %}<a href="{% url 'platform:dataset' key %}">查看 →</a>{% else %}<a href="{% url 'platform:import_records' %}">导入记录 →</a>{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>数据状态</h2>
+    <dl class="kv">
+      <dt>数据性质</dt><dd><span class="pill warn">样例数据</span></dd>
+      <dt>最近成功导入</dt><dd>{% if updated %}导入 #{{ updated.pk }} · {{ updated.file_name }} · {{ updated.confirmed_at }}{% else %}暂无导入记录{% endif %}</dd>
+      <dt>数据管理</dt><dd><a href="{% url 'platform:import_home' %}">数据导入</a> · <a href="{% url 'platform:validation' %}">数据校验</a> · <a href="{% url 'platform:export_home' %}">数据导出</a></dd>
+      <dt>规则确认状态</dt><dd>业务规则区分为 已确认 / 样例规则（待确认）/ 待确认，样例规则不得当作客户正式规则。</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

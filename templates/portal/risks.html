@@ -1,0 +1,24 @@
+{% extends 'portal/base.html' %}{% load ux %}
+{% block title %}供需预警{% endblock %}
+{% block topbar_title %}供需预警{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>供需预警</h1><p>读取各业务场景当前修订已保存计算结果的缺口与覆盖指标；未计算场景不生成预警结论。</p></div></div>
+<section class="card">
+  <div class="table-wrap">
+  <table>
+    <tr><th>链路</th><th>场景</th><th>当前计算批次</th><th>指标</th><th class="num">数量（箱）</th><th>状态</th><th>操作</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.scenario.get_chain_display }}</td>
+      <td>{{ r.scenario.title|biz_title }} · #{{ r.scenario.pk }}</td>
+      <td>计算批次 #{{ r.run.pk }}（修订 v{{ r.run.revision }}）</td>
+      <td>{{ r.metric }}</td>
+      <td class="num">{{ r.value }}</td>
+      <td>{% if r.is_gap %}<span class="pill danger">缺口风险</span>{% else %}<span class="pill ok">正常</span>{% endif %}</td>
+      <td><a class="btn secondary small" href="{% url 'page' r.scenario.pk %}?run={{ r.run.pk }}#results">查看计算</a></td>
+    </tr>
+    {% empty %}<tr><td colspan="7"><div class="empty">暂无已计算结果。</div></td></tr>{% endfor %}
+  </table>
+  </div>
+</section>
+{% endblock %}

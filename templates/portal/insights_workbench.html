@@ -1,0 +1,37 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}计划工作台{% endblock %}{% block topbar_title %}计划工作台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>计划工作台 <span class="badge">{{ top_chain_label }}</span></h1><p>仅展示当前业务域与计划版本的最新计算结果。</p></div>
+  <div class="toolbar" style="margin:0">{% for label, url in quick_links %}<a class="btn secondary small" href="{{ url }}">{{ label }}</a>{% endfor %}</div>
+</div>
+{% include 'portal/_context_strip.html' %}
+{% if not dv %}<section class="card"><div class="empty">暂无计划版本，请选择业务方案或创建模拟方案。</div></section>{% else %}
+{% if not has_any_valid %}<div class="msg warning">当前版本尚未计算或计算结果已过期，以下仅显示计划进度，不展示计算结果。</div>{% endif %}
+<style>.kpi-grid-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}.kpi-grid-6 .stat b{font-size:21px}.kpi-grid-6 .stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:1280px){.kpi-grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.kpi-grid-6{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<div class="kpi-grid-6">{% for c in kpi_cards %}<div class="stat"><span>{{ c.label }}</span><b class="{% if c.risk %}text-danger{% endif %}">{{ c.value }}</b><small>{{ c.sub }}</small></div>{% endfor %}</div>
+<div class="two-col" style="margin-bottom:10px">
+  <section class="card"><h2>计划进度</h2><div class="table-wrap"><table><thead><tr><th>计划环节</th><th>状态</th><th>说明</th><th>业务入口</th></tr></thead><tbody>
+  {% if chain == 'A' %}
+  <tr><td>S&amp;OP供需平衡</td><td>{% if not sop %}<span class="pill gray">未计算</span>{% elif sop.stale %}<span class="pill warn">已过期，请重新计算</span>{% else %}<span class="pill ok">计算完成</span>{% endif %}</td><td class="small muted">{% if not sop %}尚未执行供需平衡计算{% elif sop.stale %}输入已变化，需重新计算{% else %}供需平衡结果已就绪{% endif %}</td><td><a href="{% url 'platform:insights_sop_matrix' %}?version={{ dv.pk }}">供需平衡</a></td></tr>
+  <tr><td>主生产计划</td><td>{% if not mps %}<span class="pill gray">未计算</span>{% elif mps.stale %}<span class="pill warn">已过期，请重新计算</span>{% else %}<span class="pill ok">计算完成</span>{% endif %}</td><td class="small muted">{% if not mps %}尚未执行主生产计划计算{% elif mps.stale %}输入或上游计划已变化{% else %}主生产计划结果已就绪{% endif %}</td><td><a href="{% url 'platform:insights_mps_matrix' %}?version={{ dv.pk }}">主生产计划</a> · <a href="{% url 'platform:insights_capacity_heat' %}?version={{ dv.pk }}">产能分析</a></td></tr>
+  <tr><td>工厂日计划</td><td>{% if not daily %}<span class="pill gray">未计算</span>{% elif daily.stale %}<span class="pill warn">已过期，请重新计算</span>{% else %}<span class="pill ok">计算完成</span>{% endif %}</td><td class="small muted">{% if not daily %}尚未执行工厂日计划计算{% elif daily.stale %}输入或上游计划已变化{% else %}分装与放行计划已就绪{% endif %}</td><td><a href="{% url 'platform:insights_gantt' %}?version={{ dv.pk }}">工厂排产</a> · <a href="{% url 'platform:insights_material_release' %}?version={{ dv.pk }}">物料齐套与放行</a></td></tr>
+  {% else %}
+  <tr><td>低温供应计划</td><td>{% if not trun %}<span class="pill gray">未计算</span>{% elif trun.stale %}<span class="pill warn">已过期，请重新计算</span>{% else %}<span class="pill ok">计算完成</span>{% endif %}</td><td class="small muted">{% if not trun %}尚未执行低温调拨计算{% elif trun.stale %}输入已变化，需重新计算{% else %}调拨方案与运输计划已就绪{% endif %}</td><td><a href="{% url 'platform:insights_cold_matrix' %}?version={{ dv.pk }}">战区保供矩阵</a> · <a href="{% url 'platform:insights_cold_flow' %}?version={{ dv.pk }}">运输计划</a></td></tr>
+  {% endif %}
+  </tbody></table></div></section>
+  <section class="card"><h2>供需预警 <span class="badge">{{ risk_items|length }} 项</span></h2>
+    {% if risk_items %}<div class="table-wrap"><table><thead><tr><th>预警类型</th><th>实际业务异常</th></tr></thead><tbody>{% for r in risk_items %}<tr><td class="nowrap"><span class="pill warn">{{ r.category }}</span></td><td class="small">{{ r.text }}</td></tr>{% endfor %}</tbody></table></div>
+    {% elif has_any_valid %}<p class="small muted" style="margin:0">当前有效计算结果未识别到实际业务异常。</p>
+    {% else %}<p class="small muted" style="margin:0">尚无有效计算结果，无法生成预警；请先完成计划计算。</p>{% endif %}
+    {% if risks %}<div class="tip" style="margin-top:6px">{% for r in risks %}<div>· {{ r }}</div>{% endfor %}</div>{% endif %}
+  </section>
+</div>
+<section class="card"><div class="toolbar" style="justify-content:space-between"><h2 style="margin:0">当前方案概览（基准 / 变更 / 调整）</h2><a class="btn secondary small" href="{% url 'platform:insights_decision_compare' %}?chain={{ compare_chain }}&case={{ compare_case }}">进入方案对比</a></div>
+  <div class="grid" style="margin-bottom:0!important">{% for e in scheme_overview %}
+    <div class="metric"><span>{{ e.version|biz_version }}（{{ e.version }}） · {{ e.dv.code }}</span><b>{% if chain == 'A' %}总需求 {{ e.demand }} 箱 / 按期 {{ e.ontime }} 箱 / 未满足 <span class="{% if e.risk %}text-danger{% endif %}">{{ e.unmet }} 箱</span>{% else %}目标 {{ e.demand }} 箱 / 按期 {{ e.ontime }} 箱 / 未满足 <span class="{% if e.risk %}text-danger{% endif %}">{{ e.unmet }} 箱</span>{% endif %}</b><span class="tip">预计按期保供率 {{ e.rate }} · <span class="pill {{ e.status_class }}">{{ e.status }}</span> <a href="{% url 'platform:insights_workbench' %}?version={{ e.dv.pk }}">查看</a></span></div>
+  {% empty %}<div class="empty">当前没有正式方案版本。</div>{% endfor %}</div>
+</section>
+<section class="card"><h2>计划方案管理</h2><div class="table-wrap"><table><thead><tr><th>业务域</th><th>方案版本</th><th>数据版本</th><th>操作</th></tr></thead><tbody>
+{% for m in formal_versions %}<tr><td>{% if m.simulation_code == 'MASTER-A' or m.code == 'SCN-0040' or m.code == 'SCN-0041' or m.code == 'SCN-0042' %}集成生产计划{% else %}低温供应计划{% endif %}</td><td>{{ m.simulation_version|biz_version }} {{ m.simulation_version }}</td><td class="small">{{ m.code }}</td><td><a href="{% url 'platform:insights_workbench' %}?version={{ m.pk }}">打开工作台</a> · <a href="{% url 'platform:insights_decision_compare' %}?chain={% if m.code in 'SCN-0040 SCN-0041 SCN-0042' %}A{% else %}B{% endif %}&case={{ m.simulation_code }}">方案对比</a></td></tr>{% empty %}<tr><td colspan="4" class="empty">当前环境暂无正式业务样例方案；历史/测试方案通过方案管理页面访问。</td></tr>{% endfor %}
+</tbody></table></div><p class="tip" style="margin:6px 0 0">正式业务样例仅显示当前版本组；历史版本与单项测试案例请从“模拟调整 / 方案管理”或内部维护入口访问。</p></section>
+{% endif %}{% endblock %}

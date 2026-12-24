@@ -1,0 +1,42 @@
+{% extends 'portal/base.html' %}
+{% block title %}物料齐套{% endblock %}
+{% block topbar_title %}物料齐套{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>物料齐套</h1><p>关键包材单耗与库存可用量；冻结排产优先占用包材，MPS 新增计划按齐套量限制并输出结余。</p></div>
+  <a class="btn secondary" href="{% url 'platform:dataset' 'material-usages' %}">关键物料数据</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。</div></section>
+{% else %}
+<section class="card">
+  <h2>包材齐套与占用 <span class="badge">{% if run and not stale %}来自 MPS 计算批次 #{{ run.pk }}{% else %}尚无有效 MPS 运行{% endif %}</span></h2>
+  {% if run and stale %}<div class="msg warning">最新 MPS 计算批次 #{{ run.pk }} 已过期，以下占用结果不代表当前数据。</div>{% endif %}
+  {% if material_summary %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>工厂</th><th>物料编码</th><th>物料名称</th><th>单位</th><th class="num">可用量</th><th class="num">冻结占用</th><th class="num">MPS 计划占用</th><th class="num">结余</th><th>批次与可用时间</th></tr></thead>
+    <tbody>{% for m in material_summary %}<tr><td>{{ m.factory_code }}</td><td>{{ m.material_code }}</td><td>{{ m.material_name }}</td><td>{{ m.uom }}</td><td class="num">{{ m.available }}</td><td class="num">{{ m.frozen_used }}</td><td class="num">{{ m.planned_used }}</td><td class="num">{% if m.remaining == '0' %}<span class="pill warn">0</span>{% else %}{{ m.remaining }}{% endif %}</td><td class="small">{% for b in m.batches %}{{ b.batch_no }}/{{ b.doc_no }}：{{ b.available_at }} 可用 {{ b.available }}（剩余 {{ b.remaining }}）；<br>{% endfor %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty">尚未生成 MPS 运行，暂无包材占用结果。下方为当前结构化基础数据。</div>{% endif %}
+</section>
+<div class="two-col">
+  <section class="card">
+    <h2>关键物料单耗</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>SKU</th><th>物料编码</th><th>物料名称</th><th class="num">单耗</th><th>单位</th></tr></thead>
+      <tbody>{% for u in usage_rows %}<tr><td>{{ u.sku.code }}</td><td>{{ u.material_code }}</td><td>{{ u.material_name }}</td><td class="num">{{ u.qty_per_unit }}</td><td>{{ u.uom.code }}</td></tr>
+      {% empty %}<tr><td colspan="5"><div class="empty">暂无物料用量数据。</div></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>物料库存及预计到货</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>工厂</th><th>物料编码</th><th>批次/单据</th><th class="num">数量</th><th>单位</th><th>可用时间</th></tr></thead>
+      <tbody>{% for m in inventory_rows %}<tr><td>{{ m.factory.code|default:"未指定" }}</td><td>{{ m.material_code }}</td><td class="small">{{ m.batch_no }} / {{ m.doc_no }}</td><td class="num">{{ m.available_qty }}</td><td>{{ m.uom.code }}</td><td>{{ m.available_at|default:m.expected_arrival|date:"Y-m-d H:i" }}</td></tr>
+      {% empty %}<tr><td colspan="5"><div class="empty">暂无物料库存数据。</div></td></tr>{% endfor %}</tbody>
+    </table></div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

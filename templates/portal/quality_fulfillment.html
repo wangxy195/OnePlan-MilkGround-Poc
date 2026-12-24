@@ -1,0 +1,68 @@
+{% extends 'portal/base.html' %}
+{% block title %}质量放行及按期保供明细{% endblock %}
+{% block topbar_title %}质量放行及保供明细{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>质量放行及按期保供明细</h1><p>区分生产完成时间、预计放行时间、可用供给时间与需求交期；未放行产出不得提前覆盖需求；冻结产出与确认供给同单去重。</p></div>
+  <a class="btn secondary" href="{% url 'platform:daily_plan' %}{{ version_query }}">日计划建议</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not run %}
+<section class="card"><div class="empty">尚无工厂日计划计算批次。请先生成日计划。</div></section>
+{% elif stale %}
+<div class="msg warning">日计划计算批次 #{{ run.pk }} 已过期，不展示为当前质量放行/保供结果。</div>
+{% else %}
+<section class="card">
+  <h2>全需求口径保供 <span class="badge">总需求 = 按期满足 + 延期满足 + 最终未满足</span></h2>
+  <div class="grid" style="margin-bottom:12px">{% for m in gross_metrics %}<div class="metric"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>
+  {% if reconciliation.demand_scope.equation_ok %}<p class="small muted">数量守恒校验：通过（{{ reconciliation.demand_scope.total_demand }} = {{ reconciliation.demand_scope.on_time_satisfied }} + {{ reconciliation.demand_scope.delayed_satisfied }} + {{ reconciliation.demand_scope.final_unmet }}）</p>{% endif %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>节点</th><th>需求日期</th><th>需求交期</th><th class="num">总需求</th><th class="num">按期满足量</th><th class="num">延期满足量</th><th class="num">最终未满足量</th><th>按期来源</th><th>延期来源</th><th>说明</th></tr></thead>
+    <tbody>{% for f in gross_fulfillment %}<tr><td>{{ f.sku_code }}</td><td>{{ f.node_code }}</td><td>{{ f.demand_date }}</td><td>{{ f.due_time }}</td><td class="num">{{ f.demand_qty }}</td><td class="num"><span class="pill ok">{{ f.on_time_qty }}</span></td><td class="num">{{ f.delayed_qty }}</td><td class="num">{% if f.unmet_qty != '0' %}<span class="pill danger">{{ f.unmet_qty }}</span>{% else %}0{% endif %}</td><td class="small">{{ f.on_time_sources }}</td><td class="small">{{ f.delayed_sources }}</td><td class="small">{{ f.reason }}</td></tr>
+    {% empty %}<tr><td colspan="11"><div class="empty">无全需求明细。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% if reconciliation.mps_reconciliation %}
+  <h3 style="margin-top:14px">MPS 供需对账</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>指标</th><th class="num">数量</th></tr></thead>
+    <tbody>
+      <tr><td>总需求</td><td class="num">{{ reconciliation.mps_reconciliation.total_demand }}</td></tr>
+      <tr><td>－ 现货按期覆盖</td><td class="num">{{ reconciliation.mps_reconciliation.spot_covered_on_time }}</td></tr>
+      <tr><td>－ 确认供给按期覆盖</td><td class="num">{{ reconciliation.mps_reconciliation.confirmed_covered_on_time }}</td></tr>
+      <tr><td>= 排产前净需求（S&amp;OP 缺口）</td><td class="num"><b>{{ reconciliation.mps_reconciliation.pre_production_net_requirement }}</b></td></tr>
+      <tr><td>－ 去重后冻结产出抵减</td><td class="num">{{ reconciliation.mps_reconciliation.frozen_applied_to_requirement }}（有效冻结供给 {{ reconciliation.mps_reconciliation.frozen_counted_supply }}）</td></tr>
+      <tr><td>= 待安排生产需求</td><td class="num"><b>{{ reconciliation.mps_reconciliation.requirement_after_frozen }}</b></td></tr>
+      <tr><td>新增排产量 / 未安排生产量 / 额外库存</td><td class="num">{{ reconciliation.mps_reconciliation.new_planned_total }} / {{ reconciliation.mps_reconciliation.mps_remaining_unplanned }} / {{ reconciliation.mps_reconciliation.extra_production_inventory }}</td></tr>
+    </tbody>
+  </table></div>
+  {% endif %}
+</section>
+<section class="card">
+  <h2>净需求口径保供 <span class="badge">排产前净需求缺口 vs 冻结/新增生产产出</span></h2>
+  <div class="grid" style="margin-bottom:12px">{% for m in fulfillment_metrics %}<div class="metric"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>节点</th><th>缺口日期</th><th>需求交期</th><th class="num">排产前净需求缺口</th><th class="num">按期满足（生产）</th><th class="num">延期可满足</th><th class="num">最终未满足</th><th>缺口原因</th></tr></thead>
+    <tbody>{% for f in fulfillment %}<tr><td>{{ f.sku_code }}</td><td>{{ f.node_code }}</td><td>{{ f.gap_date }}</td><td>{{ f.due_time }}</td><td class="num">{{ f.demand_gap }}</td><td class="num"><span class="pill ok">{{ f.on_time_qty }}</span></td><td class="num">{{ f.delayed_qty }}</td><td class="num">{% if f.unmet_qty != '0' %}<span class="pill danger">{{ f.unmet_qty }}</span>{% else %}0{% endif %}</td><td class="small">{{ f.reason }}</td></tr>
+    {% empty %}<tr><td colspan="9"><div class="empty">无 S&amp;OP 缺口保供明细。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>产出放行时间</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计划日期</th><th>产线</th><th>班次</th><th>SKU</th><th>组批编号</th><th class="num">数量</th><th>状态</th><th>生产开始</th><th>生产完成</th><th>预计放行</th><th>可用供给时间</th><th>放行状态</th><th>说明</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.plan_date|date:"Y-m-d" }}</td><td>{{ r.line.code }}</td><td>{{ r.shift_code }}</td><td>{{ r.sku.code }}</td><td class="small">{{ r.batch_code }}</td><td class="num">{{ r.quantity }}</td><td>{{ r.status }}</td>
+      <td class="small">{{ r.start_time|date:"m-d H:i" }}</td><td>{{ r.completion_time|date:"Y-m-d H:i" }}</td><td>{{ r.expected_release_time|date:"Y-m-d H:i" }}</td><td>{{ r.available_time|date:"Y-m-d H:i" }}</td><td>{{ r.release_status }}</td><td class="small">{{ r.note }}</td></tr>
+    {% empty %}<tr><td colspan="13"><div class="empty">无产出行。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% if release_params %}
+<section class="card">
+  <h2>质量放行参数状态 <span class="badge">R-D-003</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>SKU</th><th>参数名称</th><th>参数值</th><th>单位</th><th>确认状态</th><th>本次计算生效</th><th>是否硬约束</th></tr></thead>
+    <tbody>{% for p in release_params %}<tr><td>{{ p.sku }}</td><td>{{ p.param_name }}</td><td>{{ p.param_value }}</td><td>{{ p.unit }}</td><td>{{ p.confirmation_status }}</td><td>{% if p.active_in_calc %}<span class="pill ok">生效</span>{% else %}<span class="pill gray">未生效</span>{% endif %}</td><td>{% if p.applied_as_hard_constraint %}是{% else %}否{% endif %}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

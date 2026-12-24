@@ -1,0 +1,62 @@
+{% extends 'portal/base.html' %}
+{% block title %}计划调整{% endblock %}
+{% block topbar_title %}计划调整{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>计划调整</h1><p>对工厂日计划进行人工数量调整/取消/恢复：冻结行锁定、需填写原因、受班次产能上限 R-D-002 约束，全部调整留痕；已确认或已过期运行不可调整。</p></div>
+  <a class="btn secondary" href="{% url 'platform:daily_plan' %}{{ version_query }}">日计划建议</a>
+</div>
+{% include 'portal/_version_bar.html' %}
+{% if not dv %}
+<section class="card"><div class="empty">暂无场景专属数据版本。</div></section>
+{% else %}
+{% if daily_runs %}
+<div class="tabs">
+  {% for r in daily_runs %}<a class="{% if run and run.pk == r.pk %}active{% endif %}" href="?version={{ dv.pk }}&run={{ r.pk }}">计算批次 #{{ r.pk }}（{{ r.status }}）</a>{% endfor %}
+</div>
+{% endif %}
+{% if not run %}
+<section class="card"><div class="empty">尚无工厂日计划计算批次。请先在“日计划建议”生成。</div></section>
+{% else %}
+{% if stale %}<div class="msg warning">日计划计算批次 #{{ run.pk }} 已过期，不允许调整；请重新生成日计划。</div>{% endif %}
+{% if run.status == '已确认' %}<div class="msg info">日计划计算批次 #{{ run.pk }} 已确认，结果已冻结，不允许再调整。</div>{% endif %}
+<section class="card">
+  <h2>计划行 <span class="badge">计算批次 #{{ run.pk }} · {{ run.status }}</span></h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>计划日期</th><th>产线</th><th>班次</th><th>SKU</th><th class="num">当前数量</th><th>单位</th><th>状态</th><th>说明</th><th>调整</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.plan_date|date:"Y-m-d" }}</td><td>{{ r.line.code }}</td><td>{{ r.shift_code }}</td><td>{{ r.sku.code }}</td><td class="num">{{ r.quantity }}</td><td>{{ r.uom.code }}</td><td>{{ r.status }}</td><td class="small">{{ r.note }}</td>
+        <td>
+          {% if r.status == '冻结锁定' %}
+            <span class="pill gray">冻结锁定</span>
+          {% elif stale or run.status == '已确认' %}
+            <span class="muted small">不可调整</span>
+          {% else %}
+          <form method="post" action="{% url 'platform:plan_adjust_submit' %}" class="delete-row" style="flex-wrap:wrap">
+            {% csrf_token %}
+            <input type="hidden" name="version" value="{{ dv.pk }}">
+            <input type="hidden" name="run_id" value="{{ run.pk }}">
+            <input type="hidden" name="row_id" value="{{ r.pk }}">
+            <select name="action" aria-label="调整类型"><option value="调整数量">调整数量</option><option value="取消计划">取消计划</option><option value="恢复建议">恢复建议</option></select>
+            <input type="text" name="new_qty" placeholder="新数量" style="width:80px;border:1px solid var(--line);border-radius:5px;padding:4px 6px" aria-label="新数量">
+            <input type="text" name="reason" placeholder="调整原因（必填）" style="width:140px;border:1px solid var(--line);border-radius:5px;padding:4px 6px" aria-label="调整原因">
+            <button class="btn small" type="submit">提交</button>
+          </form>
+          {% endif %}
+        </td></tr>
+      {% empty %}<tr><td colspan="9"><div class="empty">该运行没有可展示的计划行。</div></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="card">
+  <h2>调整记录</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>编号</th><th>计划日期</th><th>产线</th><th>班次</th><th>SKU</th><th>类型</th><th class="num">调整前</th><th class="num">调整后</th><th>原因</th><th>操作人</th><th>时间</th></tr></thead>
+    <tbody>{% for a in adjustments %}<tr><td>#{{ a.pk }}</td><td>{{ a.plan_result.plan_date|date:"Y-m-d" }}</td><td>{{ a.plan_result.line.code }}</td><td>{{ a.plan_result.shift_code }}</td><td>{{ a.plan_result.sku.code }}</td><td>{{ a.action }}</td><td class="num">{{ a.before_qty }}</td><td class="num">{{ a.after_qty }}</td><td class="small">{{ a.reason }}</td><td>{{ a.created_by }}</td><td class="small">{{ a.created_at|date:"Y-m-d H:i" }}</td></tr>
+    {% empty %}<tr><td colspan="11"><div class="empty">暂无调整记录。</div></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

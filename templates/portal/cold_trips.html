@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}路线及车次装载分析{% endblock %}{% block topbar_title %}路线及车次装载分析{% endblock %}
+{% block content %}<div class="page-head"><div><h1>路线及车次装载分析</h1><p>同一车次容量由所有分货任务共享：单箱毛重×箱数≤剩余载重，单箱体积×箱数≤剩余容积。</p></div></div>
+{% include 'portal/cold/_bar.html' %}{% include 'portal/cold/_run.html' %}
+{% if trip_loads %}<section class="card"><h2>车次装载</h2><div class="table-wrap"><table>
+<thead><tr><th>车次</th><th>路线</th><th>类型</th><th>车辆</th><th>发车</th><th>到达</th><th class="num">载重上限</th><th class="num">容积上限</th><th class="num">已占载重</th><th class="num">已占容积</th><th class="num">本方案载重</th><th class="num">本方案容积</th><th class="num">剩余载重</th><th class="num">剩余容积</th><th class="num">负荷%</th><th>任务</th></tr></thead>
+<tbody>{% for t in trip_loads %}<tr><td>{{ t.trip_code }}</td><td>{{ t.route_code|biz_route }}</td><td>{{ t.route_type }}</td><td>{{ t.vehicle_code }}</td><td class="small">{{ t.depart }}</td><td class="small">{{ t.arrival }}</td><td class="num">{{ t.capacity_kg }}</td><td class="num">{{ t.capacity_m3 }}</td><td class="num">{{ t.occupied_existing_kg }}</td><td class="num">{{ t.occupied_existing_m3 }}</td><td class="num">{{ t.used_kg }}</td><td class="num">{{ t.used_m3 }}</td><td class="num">{{ t.remaining_kg }}</td><td class="num">{{ t.remaining_m3 }}</td><td class="num">{{ t.weight_load_pct }}</td><td class="small">{% for x in t.tasks %}{{ x.sku_code }}×{{ x.qty }} {% endfor %}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}多战区共享库存分配明细{% endblock %}{% block topbar_title %}多战区共享库存分配明细{% endblock %}
+{% block content %}<div class="page-head"><div><h1>多战区共享库存分配明细</h1><p>同一批次库存使用统一共享余额，跨战区/跨车次不重复分配。</p></div></div>
+{% include 'portal/cold/_bar.html' %}{% include 'portal/cold/_run.html' %}
+{% if groups %}<section class="card"><h2>共享批次分配</h2><div class="table-wrap"><table>
+<thead><tr><th>来源节点</th><th>SKU</th><th>批次</th><th class="num">本方案合计</th><th>分配明细</th></tr></thead>
+<tbody>{% for g in groups %}<tr><td>{{ g.source }}</td><td>{{ g.sku }}</td><td>{{ g.batch_no }}</td><td class="num">{{ g.total }}</td><td class="small">{% for s in g.rows %}{{ s.zone.code }}:{{ s.qty }}（{{ s.trip.trip_code }}）{% if not forloop.last %}；{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% endif %}
+{% endblock %}

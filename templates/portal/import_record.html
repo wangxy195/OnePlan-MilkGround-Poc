@@ -1,0 +1,45 @@
+{% extends 'portal/base.html' %}
+{% block title %}导入记录 #{{ job.pk }}{% endblock %}
+{% block topbar_title %}导入记录详情{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>导入记录 #{{ job.pk }} · {{ job.file_name }}</h1>
+  <p>状态：
+    {% if job.status == 'imported' %}<span class="pill ok">已导入</span>
+    {% elif job.status == 'preview' %}<span class="pill warn">待确认</span>
+    {% elif job.status == 'failed' %}<span class="pill danger">失败已回滚</span>
+    {% else %}<span class="pill danger">校验未通过</span>{% endif %}
+  </p></div>
+  <div><a class="btn secondary" href="{% url 'platform:import_records' %}">← 导入记录</a><a class="btn secondary" href="{% url 'platform:import_home' %}">继续导入</a></div>
+</div>
+<section class="card">
+  <dl class="kv">
+    <dt>文件指纹(SHA256)</dt><dd class="small">{{ job.file_hash }}</dd>
+    <dt>目标数据版本</dt><dd>{% if job.data_version %}{{ job.data_version.code }} · {{ job.data_version.name }}{% else %}未绑定（仅主数据）{% endif %}</dd>
+    <dt>工作表</dt><dd>{{ job.sheet_names|join:"、"|default:"—" }}</dd>
+    <dt>数据行数</dt><dd>{{ job.row_count }}</dd>
+    <dt>错误数</dt><dd>{{ job.error_count }}</dd>
+    <dt>上传时间</dt><dd>{{ job.created_at }}</dd>
+    <dt>确认导入时间</dt><dd>{{ job.confirmed_at|default:"—" }}</dd>
+  </dl>
+</section>
+{% if applied %}
+<section class="card">
+  <h2>实际写入汇总</h2>
+  <table><tr><th>对象</th><th class="num">写入记录数</th></tr>
+  {% for label, count in applied %}<tr><td>{{ label }}</td><td class="num">{{ count }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+{% if job.errors %}
+<section class="card">
+  <h2>错误明细（{{ job.error_count }}）</h2>
+  <table><tr><th>工作表</th><th>行号</th><th>列</th><th>错误说明</th></tr>
+  {% for e in job.errors %}<tr><td>{{ e.sheet }}</td><td>{{ e.row }}</td><td>{{ e.column }}</td><td>{{ e.message }}</td></tr>{% endfor %}
+  </table>
+</section>
+{% endif %}
+{% if job.status == 'preview' %}
+<section class="card"><a class="btn" href="{% url 'platform:import_preview_view' job.pk %}">查看预览并确认导入</a></section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'portal/base.html' %}{% load ux %}{% block title %}工厂排产{% endblock %}{% block topbar_title %}工厂排产{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>工厂排产</h1><p>统一 00:00–24:00 本地时间轴（Asia/Shanghai），按真实开始/结束时间定位；支持甘特图与任务列表视图，缺少真实时间的任务单独列为待确认时间任务。</p></div></div>
+{% include 'portal/_context_strip.html' %}
+<div class="tabs" aria-label="工厂排产视图">
+  <a class="{% if view_mode == 'gantt' %}active{% endif %}" href="{% url 'platform:insights_gantt' %}?version={{ dv.pk }}{% if selected_date %}&date={{ selected_date }}{% endif %}&view=gantt">甘特图</a>
+  <a class="{% if view_mode == 'list' %}active{% endif %}" href="{% url 'platform:insights_gantt' %}?version={{ dv.pk }}{% if selected_date %}&date={{ selected_date }}{% endif %}&view=list">任务列表</a>
+</div>
+<div class="card query-card"><form method="get" class="toolbar" style="margin:0"><input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="view" value="{{ view_mode }}">
+  <label>日期</label><select name="date"><option value="">全部日期</option>{% for d in dates %}<option value="{{ d|date:'Y-m-d' }}" {% if selected_date == d|date:'Y-m-d' %}selected{% endif %}>{{ d|date:"Y-m-d" }}</option>{% endfor %}</select>
+  <label>工厂</label><select name="factory"><option value="">全部</option>{% for x in factories %}<option {% if factory_f == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  <label>产线</label><select name="line"><option value="">全部</option>{% for x in lines %}<option {% if line_f == x %}selected{% endif %}>{{ x }}</option>{% endfor %}</select>
+  <button class="btn small" type="submit">筛选</button><a class="btn secondary small" href="{% url 'platform:insights_gantt' %}?version={{ dv.pk }}&view={{ view_mode }}">重置</a>
+</form></div>
+<style>
+.gantt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
+.gantt-inner{min-width:1080px}
+.gantt-axis{display:flex;border-bottom:1px solid var(--line);background:#FAFBFC;height:24px}
+.gantt-axis-label{width:206px;flex:0 0 206px;border-right:1px solid var(--line);font-size:11px;color:var(--muted);padding:4px 8px;line-height:1.3}
+.gantt-axis-track{position:relative;flex:1;height:24px}
+.gantt-axis-track span{position:absolute;top:4px;font-size:11px;color:var(--muted);line-height:1.2;transform:translateX(-50%);white-space:nowrap}
+.gantt-axis-track .axis-start{left:0;transform:none;padding-left:3px}
+.gantt-axis-track .axis-end{left:100%;transform:translateX(-100%);padding-right:3px}
+.gantt-axis-track i{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
+.gantt-lane{display:flex;align-items:stretch;border-bottom:1px solid var(--line-soft);min-height:38px}
+.gantt-lane:last-child{border-bottom:0}
+.gantt-label{width:206px;flex:0 0 206px;padding:5px 8px;font-size:11.5px;color:#344054;background:#FAFBFC;border-right:1px solid var(--line);line-height:1.45}
+.gantt-label b{display:block;font-size:12px;color:#101828;font-weight:600}
+.gantt-track{position:relative;flex:1;height:38px;background:repeating-linear-gradient(90deg,#fff 0,#fff 24.9%,#EEF2F6 25%,#fff 25.1%)}
+.gantt-boundary{position:absolute;top:0;bottom:0;border-left:1px dashed rgba(102,112,133,.45);pointer-events:none;z-index:1}
+.gantt-boundary span{display:none}
+.gantt-bar{position:absolute;top:8px;height:22px;border-radius:2px;color:#fff;font-size:10.5px;line-height:22px;padding:0 5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer;box-sizing:border-box;border:1px solid transparent;z-index:2}
+.gantt-bar.semi{background:#0E7490;border-color:#0E7490}
+.gantt-bar.finished{background:#0052D9;border-color:#0052D9}
+.gantt-bar.frozen{background:#475467;border-color:#344054}
+.gantt-bar.adjusted{background:#D97706;border-color:#B54708}
+.gantt-legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-size:11.5px;color:var(--muted)}
+.gantt-legend span{display:inline-flex;align-items:center;gap:4px}
+.gantt-legend i{display:inline-block;width:12px;height:10px;border-radius:2px}
+</style>
+{% if not run %}<section class="card"><div class="empty">尚无工厂日计划计算结果</div></section>{% elif stale %}<div class="msg warning">当前工厂日计划计算批次 #{{ run.pk }} 已过期，请重新计算。</div>{% else %}
+{% if view_mode == 'list' %}
+<section class="card"><h2>任务列表 <span class="tip">计算批次 #{{ run.pk }} · {{ task_list|length }} 条带时间任务</span></h2>
+<div class="table-wrap"><table><thead><tr><th>日期</th><th>资源（工厂/产线/班次）</th><th>类型</th><th>SKU / 批次</th><th class="num">数量</th><th>开始</th><th>完成</th><th>预计放行</th><th>锁定状态</th><th>说明</th></tr></thead><tbody>
+{% for t in task_list %}<tr><td class="nowrap">{{ t.date|date:"Y-m-d" }}</td><td>{{ t.resource }}</td><td>{{ t.type }}</td><td>{{ t.sku }} <span class="small muted">{{ t.batch }}</span></td><td class="num">{{ t.qty }}</td><td class="nowrap">{{ t.start_txt }}</td><td class="nowrap">{{ t.end_txt }}</td><td class="nowrap">{{ t.release_txt }}</td><td>{{ t.lock }}</td><td class="small">{{ t.note }}</td></tr>{% empty %}<tr><td colspan="10" class="empty">当前筛选条件下没有带时间的任务。</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% else %}
+<section class="card">
+  <div class="gantt-legend">
+    <span><i style="background:#0E7490"></i>半成品组批</span><span><i style="background:#0052D9"></i>成品分装</span><span><i style="background:#475467"></i>冻结生产</span><span><i style="background:#D97706"></i>已调整</span><span class="tip">虚线为班次边界 · 点击任务条查看产品或SKU、组批/批次、数量、起止时间、预计放行、锁定状态与资源/物料信息</span>
+  </div>
+  <div class="gantt-scroll"><div class="gantt-inner">
+    <div class="gantt-axis">
+      <div class="gantt-axis-label">资源 / 班次</div>
+      <div class="gantt-axis-track">
+        <i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>
+        <span class="axis-start" style="left:0">00:00</span>
+        <span style="left:25%">06:00</span>
+        <span style="left:50%">12:00</span>
+        <span style="left:75%">18:00</span>
+        <span class="axis-end" style="left:100%">24:00</span>
+      </div>
+    </div>
+    {% for lane in lanes %}<div class="gantt-lane">
+      <div class="gantt-label"><b>{{ lane.date|date:"Y-m-d" }} · {{ lane.factory }} / {{ lane.line }} / {{ lane.shift }}</b>{{ lane.tmin }} ~ {{ lane.tmax }}</div>
+      <div class="gantt-track">
+        {% for b in lane.boundaries %}<div class="gantt-boundary" style="left:{{ b.left }}%" title="班次 {{ b.label }} {{ b.text }}"></div>{% endfor %}
+        {% for t in lane.tasks %}<div class="gantt-bar {{ t.kind }}" style="left:{{ t.left }}%;width:{{ t.width }}%" title="{{ t.type }} | {{ t.sku }} | 批次 {{ t.batch }} | 数量 {{ t.qty }} | {{ t.start_txt }} → {{ t.end_txt }} | 放行 {{ t.release_txt }} | {{ t.lock }} | {{ t.resource }} | {{ t.note }}" data-detail="类型 {{ t.type }} ｜ 产品或SKU {{ t.sku }} ｜ 组批/批次 {{ t.batch }} ｜ 数量 {{ t.qty }} ｜ 开始 {{ t.start_txt }} ｜ 完成 {{ t.end_txt }} ｜ 预计放行 {{ t.release_txt }} ｜ {{ t.lock }} ｜ 资源 {{ t.resource }} ｜ 说明 {{ t.note }}" onclick="var d=this.getAttribute('data-detail');document.getElementById('gantt-detail').textContent=d;document.getElementById('gantt-detail').style.display='block'">{{ t.sku }} · {{ t.qty }}</div>{% endfor %}
+      </div></div>{% empty %}<div class="empty">当前筛选条件下没有带时间的任务。</div>{% endfor %}
+  </div></div>
+  <div id="gantt-detail" class="msg info" style="display:none;margin:8px 0 0;word-break:break-all"></div>
+</section>
+{% endif %}
+{% if untimed %}<section class="card"><h2>待确认时间任务 <span class="badge">{{ untimed|length }} 条</span></h2><p class="tip" style="margin-top:-4px">缺少真实开始/完成时间的任务单独列出，不绘制任务条，不虚构起止时间。</p>
+<div class="table-wrap"><table><thead><tr><th>日期</th><th>资源</th><th>类型</th><th>对象</th><th>批次</th><th class="num">数量</th><th>说明</th></tr></thead><tbody>
+{% for t in untimed %}<tr><td class="nowrap">{{ t.date|date:"Y-m-d" }}</td><td>{{ t.resource }}</td><td>{{ t.type }}</td><td>{{ t.sku }}</td><td class="small">{{ t.batch }}</td><td class="num">{{ t.qty }}</td><td class="small">{{ t.note }}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+{% endif %}{% endblock %}
