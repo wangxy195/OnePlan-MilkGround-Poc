@@ -1,4 +1,5 @@
 @echo off
+rem Shared profiles support --status --preview --sync --export.
 setlocal
 cd /d "%~dp0" || exit /b 1
 if defined POC_PYTHON goto custom

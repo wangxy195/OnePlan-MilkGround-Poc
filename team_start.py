@@ -59,9 +59,25 @@ def main():
     parser.add_argument('--profile', default=os.getenv('POC_PROFILE', 'team'))
     parser.add_argument('--port', type=int, default=os.getenv('POC_PORT', '18034'))
     mode = parser.add_mutually_exclusive_group()
-    for name in ('init-only', 'check', 'backup', 'test'):
+    for name in ('init-only', 'check', 'backup', 'test', 'sync', 'preview', 'export', 'status'):
         mode.add_argument('--' + name, action='store_true')
+    for name in ('scene', 'master'):
+        parser.add_argument('--' + name, action='append', default=[])
+    for name in ('package', 'promote', 'label', 'dataset', 'resolve'):
+        parser.add_argument('--' + name)
+    for name in ('approve-synthetic', 'confirm-overwrite', 'confirm-delete'):
+        parser.add_argument('--' + name, action='store_true')
     args = parser.parse_args()
+    action = next((n for n in ('preview', 'sync', 'export', 'check', 'status') if getattr(args, n)), 'startup')
+    options = []
+    for name in ('scene', 'master', 'package', 'promote', 'label', 'dataset', 'resolve'):
+        values = getattr(args, name)
+        for value in (values if isinstance(values, list) else [values]):
+            if value:
+                options.append('--' + name + '=' + value)
+    for flag in ('approve-synthetic', 'confirm-overwrite', 'confirm-delete'):
+        if getattr(args, flag.replace('-', '_')):
+            options.append('--' + flag)
     require(re.fullmatch(r'[a-z][a-z0-9_-]{0,39}', args.profile), '环境名请用小写字母开头，限字母、数字、_ 和 -。')
     require(1024 <= args.port <= 65535, '端口需为 1024–65535。')
     require(not os.getenv('POC_DB_PATH'), '请先取消外部 POC_DB_PATH，使用 --profile 指定独立环境。')
@@ -75,9 +91,18 @@ def main():
                 and marker.read_text(encoding='utf-8') == MARK, '已有非本工具管理的数据库，请换用新的 --profile。')
     if args.backup:
         return backup(db)
-    if args.check:
+    if args.status:
+        import json
+        print('SQLite', db, '共享版本', json.loads((ROOT / 'demo_data/manifest.json').read_bytes())['dataset'])
+        if db.exists():
+            from contextlib import closing
+            with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as src:
+                if src.execute("SELECT 1 FROM sqlite_master WHERE name='platform_core_sharedbaseline'").fetchone():
+                    print('本地同步记录', src.execute('SELECT version FROM platform_core_sharedbaseline').fetchall())
+        return
+    if action in ('preview', 'check', 'export'):
         require(db.is_file(), '未初始化，先运行 --init-only。')
-    if not (args.init_only or args.check or args.test):
+    if action == 'startup' and not (args.init_only or args.test):
         with socket.socket() as probe:
             probe.bind(('127.0.0.1', args.port))
     if not PY.is_file():
@@ -101,7 +126,14 @@ def main():
     if args.test:
         run('manage.py', 'dev04_master_workbooks')
         return run('manage.py', 'test', '--noinput', '-v', '2')
-    if not args.check:
+    if action == 'preview':
+        return run('manage.py', 'team_data', 'preview', *options)
+    if action in ('startup', 'sync'):
+        if db.exists():
+            from contextlib import closing
+            with closing(sqlite3.connect(db.as_uri() + '?mode=ro', uri=True)) as src:
+                if not src.execute("SELECT 1 FROM sqlite_master WHERE name='platform_core_sharedbaseline'").fetchone():
+                    backup(db)
         folder.mkdir(parents=True, exist_ok=True)
         if not marker.exists():
             with marker.open('x', encoding='utf-8') as file:
@@ -110,8 +142,8 @@ def main():
         run('manage.py', 'migrate', '--noinput')
     else:
         run('manage.py', 'migrate', '--check')
-    run('manage.py', 'seed_demo_rich', *(['--check'] if args.check else []))
-    if args.init_only or args.check:
+    run('manage.py', 'team_data', action, *options)
+    if args.init_only or action != 'startup':
         return
     print(f'OnePlan 合成演示数据 http://127.0.0.1:{args.port}/  Ctrl+C 停止', flush=True)
     run('manage.py', 'runserver', f'127.0.0.1:{args.port}', '--noreload')

@@ -1,0 +1,9 @@
+{"code":"DEMO-RICH-R00","name":"星湾冷库至星湾收货点","origin":"DEMO-RICH-O0","destination":"DEMO-RICH-N0","route_type":"等车合发","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R01","name":"星湾冷库至星岭收货点","origin":"DEMO-RICH-O0","destination":"DEMO-RICH-N1","route_type":"等车合发","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R02","name":"星湾冷库至星桥收货点","origin":"DEMO-RICH-O0","destination":"DEMO-RICH-N2","route_type":"等车合发","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R10","name":"星岭冷库至星湾收货点","origin":"DEMO-RICH-O1","destination":"DEMO-RICH-N0","route_type":"直送","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R11","name":"星岭冷库至星岭收货点","origin":"DEMO-RICH-O1","destination":"DEMO-RICH-N1","route_type":"直送","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R12","name":"星岭冷库至星桥收货点","origin":"DEMO-RICH-O1","destination":"DEMO-RICH-N2","route_type":"直送","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R20","name":"星港中心仓至星湾收货点","origin":"DEMO-RICH-C","destination":"DEMO-RICH-N0","route_type":"直送","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R21","name":"星港中心仓至星岭收货点","origin":"DEMO-RICH-C","destination":"DEMO-RICH-N1","route_type":"直送","enabled":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-R22","name":"星港中心仓至星桥收货点","origin":"DEMO-RICH-C","destination":"DEMO-RICH-N2","route_type":"直送","enabled":true,"data_nature":"合成数据"}

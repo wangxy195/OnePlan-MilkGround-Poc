@@ -6,7 +6,7 @@
 
 使用 [团队启动说明](../README.md)。首次运行 bash start-poc.sh --init-only，日常复核用 bash start-poc.sh --check。Windows 用 start-poc.bat 加相同参数。默认库为 .oneplan/team/demo.sqlite3。
 
-命令核对绝对路径、SQLite 实际连接、项目内的专用目录和文件名。首次仅接受空业务库，避免共享主数据改变其他案例快照。固定种子 1207，按业务键建立输入并校验模型字段，数据库约束、生成、真实计算、守恒与硬约束核验处于同一事务。失败全部回滚。再次执行只校验演示版本与最新有效结果，不重置用户副本、历史结果或手工调整。已有库遇到残缺或过期时报告错误。可使用新目录重新生成。生成过程不产生 Excel 导入任务。
+首版输入取自固定种子 1207 的已验证合成库。团队启动器使用 demo_data 快照和真实业务服务，执行字段、依赖和结果校验。个人副本单独保存。详见 [同步、冲突与恢复](team-sync.md)。
 
 ```sh
 POC_DB_PATH=:memory: .venv/bin/python manage.py test platform_core.tests.test_demo_rich platform_core.tests.test_compare_context platform_core.tests.test_copy_origin --noinput

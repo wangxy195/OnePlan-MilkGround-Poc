@@ -1,0 +1,9 @@
+{"version":"DEMO-RICH-A-V0","chain":"A","title":"DEMO-RICH-A-V0 月初基准（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-A-V1","chain":"A","title":"DEMO-RICH-A-V1 插单与包材延期（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-A-V2","chain":"A","title":"DEMO-RICH-A-V2 供需确认与跨厂补产（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-Q-V0","chain":"B","title":"DEMO-RICH-B-Q-V0 待放行基准（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-Q-V1","chain":"B","title":"DEMO-RICH-B-Q-V1 放行错过末班（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-Q-V2","chain":"B","title":"DEMO-RICH-B-Q-V2 放行赶上备车（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-V0","chain":"B","title":"DEMO-RICH-B-V0 拼车基准（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-V1","chain":"B","title":"DEMO-RICH-B-V1 主车停用（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-V2","chain":"B","title":"DEMO-RICH-B-V2 备车提前（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}

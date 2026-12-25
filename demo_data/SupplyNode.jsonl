@@ -1,0 +1,6 @@
+{"code":"DEMO-RICH-C","name":"星港中心仓","node_type":"中心仓","factory":null,"warehouse":"DEMO-RICH-HUB","zone":null,"active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-N0","name":"星湾收货点","node_type":"战区","factory":null,"warehouse":null,"zone":"DEMO-RICH-Z0","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-N1","name":"星岭收货点","node_type":"战区","factory":null,"warehouse":null,"zone":"DEMO-RICH-Z1","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-N2","name":"星桥收货点","node_type":"战区","factory":null,"warehouse":null,"zone":"DEMO-RICH-Z2","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-O0","name":"星湾冷库","node_type":"仓库","factory":null,"warehouse":"DEMO-RICH-W0","zone":null,"active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-O1","name":"星岭冷库","node_type":"仓库","factory":null,"warehouse":"DEMO-RICH-W1","zone":null,"active":true,"data_nature":"合成数据"}

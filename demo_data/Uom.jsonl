@@ -1,0 +1,6 @@
+{"code":"BOX","name":"箱","dimension":"数量","is_base":true,"base_uom":null,"factor":"1.000000","note":"合成主数据"}
+{"code":"HOUR","name":"小时","dimension":"时间","is_base":true,"base_uom":null,"factor":"1.000000","note":"合成主数据"}
+{"code":"KG","name":"千克","dimension":"重量","is_base":true,"base_uom":null,"factor":"1.000000","note":"合成主数据"}
+{"code":"M3","name":"立方米","dimension":"体积","is_base":true,"base_uom":null,"factor":"1.000000","note":"合成主数据"}
+{"code":"SET","name":"套","dimension":"数量","is_base":true,"base_uom":null,"factor":"1.000000","note":"合成主数据"}
+{"code":"TON","name":"吨","dimension":"重量","is_base":false,"base_uom":"KG","factor":"1000.000000","note":"合成主数据"}

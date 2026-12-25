@@ -1,0 +1,3 @@
+{"code":"DEMO-RICH-HUB","name":"星港中心仓","factory":null,"node_type":"中心仓","temp_zones":"冷藏","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-W0","name":"星湾冷库","factory":"DEMO-RICH-F0","node_type":"工厂仓","temp_zones":"冷藏","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-W1","name":"星岭冷库","factory":"DEMO-RICH-F1","node_type":"工厂仓","temp_zones":"冷藏","active":true,"data_nature":"合成数据"}

@@ -1,0 +1,2 @@
+start-poc.bat whitespace=cr-at-eol
+demo_data/* text eol=lf

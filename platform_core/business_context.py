@@ -90,7 +90,7 @@ def default_version(chain):
         if dv.code == want:
             return dv
     if group and is_rich(group[0]) and chain == 'B':
-        return group[0]
+        return next((v for v in group if v.simulation_version == 'V0'), group[0])
     if group:
         return group[-1]
     from .models import DataVersion

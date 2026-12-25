@@ -1,0 +1,9 @@
+{"from_zone":"冷冻","to_zone":"冷冻","compatible":true,"data_nature":"演示假设"}
+{"from_zone":"冷冻","to_zone":"冷藏","compatible":false,"data_nature":"演示假设"}
+{"from_zone":"冷冻","to_zone":"常温","compatible":false,"data_nature":"演示假设"}
+{"from_zone":"冷藏","to_zone":"冷冻","compatible":false,"data_nature":"演示假设"}
+{"from_zone":"冷藏","to_zone":"冷藏","compatible":true,"data_nature":"演示假设"}
+{"from_zone":"冷藏","to_zone":"常温","compatible":false,"data_nature":"演示假设"}
+{"from_zone":"常温","to_zone":"冷冻","compatible":false,"data_nature":"演示假设"}
+{"from_zone":"常温","to_zone":"冷藏","compatible":false,"data_nature":"演示假设"}
+{"from_zone":"常温","to_zone":"常温","compatible":true,"data_nature":"演示假设"}

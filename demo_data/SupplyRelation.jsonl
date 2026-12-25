@@ -1,0 +1,9 @@
+{"source":"DEMO-RICH-C","target":"DEMO-RICH-N0","supply_type":"调拨","priority":3,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-C","target":"DEMO-RICH-N1","supply_type":"调拨","priority":3,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-C","target":"DEMO-RICH-N2","supply_type":"调拨","priority":3,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-O0","target":"DEMO-RICH-N0","supply_type":"调拨","priority":1,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-O0","target":"DEMO-RICH-N1","supply_type":"调拨","priority":1,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-O0","target":"DEMO-RICH-N2","supply_type":"调拨","priority":1,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-O1","target":"DEMO-RICH-N0","supply_type":"调拨","priority":2,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-O1","target":"DEMO-RICH-N1","supply_type":"调拨","priority":2,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}
+{"source":"DEMO-RICH-O1","target":"DEMO-RICH-N2","supply_type":"调拨","priority":2,"lead_time_hours":"4.00","enabled":true,"data_nature":"合成数据"}

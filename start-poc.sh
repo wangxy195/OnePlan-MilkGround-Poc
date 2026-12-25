@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Shared profiles support --status --preview --sync --export.
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 if [[ -n "${POC_PYTHON:-}" ]]; then

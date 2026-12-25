@@ -1,0 +1,215 @@
+{
+  "DEMO-RICH-A-V0": {
+    "daily": {
+      "delayed_satisfied": "50",
+      "equation_ok": true,
+      "extra_inventory_total": "63",
+      "extra_production_inventory": "63",
+      "final_unmet": "734",
+      "leftover_by_source": {
+        "新增排产": "63"
+      },
+      "on_time_satisfied": "7686",
+      "remaining_inventory_supply": "0",
+      "total_demand": "8470"
+    },
+    "detail": "310b2ea3855c9acdeedc667c93e13349aa616a6f31497e0d8d564462424f29a8",
+    "mps": {
+      "extra_production": "63",
+      "planned_total": "7159",
+      "remaining_total": "734",
+      "requirement_after_frozen": "7830",
+      "total_gap": "7880"
+    },
+    "sop": {
+      "total_covered": "590",
+      "total_demand": "8470",
+      "total_gap": "7880"
+    },
+    "unit": "BOX"
+  },
+  "DEMO-RICH-A-V1": {
+    "daily": {
+      "delayed_satisfied": "200",
+      "equation_ok": true,
+      "extra_inventory_total": "90",
+      "extra_production_inventory": "90",
+      "final_unmet": "2414",
+      "leftover_by_source": {
+        "新增排产": "90"
+      },
+      "on_time_satisfied": "6806",
+      "remaining_inventory_supply": "0",
+      "total_demand": "9420"
+    },
+    "detail": "07fddb3ff8c79ee84244add0081e96bec62eddbee65f3b3f3f54b3b91ae75be9",
+    "mps": {
+      "extra_production": "90",
+      "planned_total": "6456",
+      "remaining_total": "2414",
+      "requirement_after_frozen": "8780",
+      "total_gap": "8830"
+    },
+    "sop": {
+      "total_covered": "590",
+      "total_demand": "9420",
+      "total_gap": "8830"
+    },
+    "unit": "BOX"
+  },
+  "DEMO-RICH-A-V2": {
+    "daily": {
+      "delayed_satisfied": "420",
+      "equation_ok": true,
+      "extra_inventory_total": "80",
+      "extra_production_inventory": "80",
+      "final_unmet": "834",
+      "leftover_by_source": {
+        "新增排产": "80"
+      },
+      "on_time_satisfied": "8146",
+      "remaining_inventory_supply": "0",
+      "total_demand": "9400"
+    },
+    "detail": "7cd1bedbe3d95149d01f2df9f067dd9d6ee464b37c9c8bd31f6e106b79c0a6d0",
+    "mps": {
+      "extra_production": "80",
+      "planned_total": "8006",
+      "remaining_total": "834",
+      "requirement_after_frozen": "8760",
+      "total_gap": "8810"
+    },
+    "sop": {
+      "total_covered": "590",
+      "total_demand": "9400",
+      "total_gap": "8810"
+    },
+    "unit": "BOX"
+  },
+  "DEMO-RICH-B-Q-V0": {
+    "detail": "bf7d72cea5cf950ee0189a35d36d13fa05d07fb1f890bb308c23d18f76a86769",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "830",
+      "existing_delayed": "0",
+      "existing_ontime": "330",
+      "final_unmet": "40",
+      "new_delayed": "0",
+      "new_ontime": "830",
+      "on_time_satisfied": "1160",
+      "pre_net_requirement": "870",
+      "satisfaction_rate": "96.67",
+      "suggested_total": "830",
+      "total_target": "1200"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-Q-V1": {
+    "detail": "87ab6c6edc4ef1453b14534d8025186ba40b32f06c8fdb97897b101c63173668",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "630",
+      "existing_delayed": "0",
+      "existing_ontime": "330",
+      "final_unmet": "240",
+      "new_delayed": "0",
+      "new_ontime": "630",
+      "on_time_satisfied": "960",
+      "pre_net_requirement": "870",
+      "satisfaction_rate": "80",
+      "suggested_total": "630",
+      "total_target": "1200"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-Q-V2": {
+    "detail": "fb4c1dbe1d07a6e21a6824259fd1b61cc012abdb6cd21fd88bd7c77b6cdd8098",
+    "transfer": {
+      "delayed_satisfied": "200",
+      "equation_ok": true,
+      "executable_total": "830",
+      "existing_delayed": "0",
+      "existing_ontime": "330",
+      "final_unmet": "40",
+      "new_delayed": "200",
+      "new_ontime": "630",
+      "on_time_satisfied": "960",
+      "pre_net_requirement": "870",
+      "satisfaction_rate": "80",
+      "suggested_total": "830",
+      "total_target": "1200"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-V0": {
+    "detail": "bf7d72cea5cf950ee0189a35d36d13fa05d07fb1f890bb308c23d18f76a86769",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "830",
+      "existing_delayed": "0",
+      "existing_ontime": "330",
+      "final_unmet": "40",
+      "new_delayed": "0",
+      "new_ontime": "830",
+      "on_time_satisfied": "1160",
+      "pre_net_requirement": "870",
+      "satisfaction_rate": "96.67",
+      "suggested_total": "830",
+      "total_target": "1200"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-V1": {
+    "detail": "f8b50152e6548f47d4fec3a18ed9de2f252c1b7aa496b581c7f338bbd8a8aaf7",
+    "transfer": {
+      "delayed_satisfied": "80",
+      "equation_ok": true,
+      "executable_total": "830",
+      "existing_delayed": "0",
+      "existing_ontime": "330",
+      "final_unmet": "40",
+      "new_delayed": "80",
+      "new_ontime": "750",
+      "on_time_satisfied": "1080",
+      "pre_net_requirement": "870",
+      "satisfaction_rate": "90",
+      "suggested_total": "830",
+      "total_target": "1200"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-V2": {
+    "detail": "7367e871abe39664051c7bb283ff0be54945abe84d10bef81584a0ecfd915610",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "830",
+      "existing_delayed": "0",
+      "existing_ontime": "330",
+      "final_unmet": "40",
+      "new_delayed": "0",
+      "new_ontime": "830",
+      "on_time_satisfied": "1160",
+      "pre_net_requirement": "870",
+      "satisfaction_rate": "96.67",
+      "suggested_total": "830",
+      "total_target": "1200"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  }
+}

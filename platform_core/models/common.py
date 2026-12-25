@@ -39,3 +39,10 @@ class DataVersion(models.Model):
 
     def __str__(self):
         return f'{self.code} · {self.name}'
+
+
+class SharedBaseline(models.Model):
+    """Last accepted per-key fingerprints, private to this local database."""
+    version = models.CharField(max_length=64)
+    checksum = models.CharField(max_length=64)
+    hashes = models.JSONField()

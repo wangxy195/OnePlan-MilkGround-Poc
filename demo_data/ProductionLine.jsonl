@@ -1,0 +1,6 @@
+{"code":"DEMO-RICH-L00","factory":"DEMO-RICH-F0","name":"星湾一线","line_type":"分装","rated_boxes_per_hour":"100.00","shift_hours":"8.00","temp_zone":"常温","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-L01","factory":"DEMO-RICH-F0","name":"星湾二线","line_type":"其他","rated_boxes_per_hour":"100.00","shift_hours":"8.00","temp_zone":"常温","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-L10","factory":"DEMO-RICH-F1","name":"星岭一线","line_type":"分装","rated_boxes_per_hour":"100.00","shift_hours":"8.00","temp_zone":"常温","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-L11","factory":"DEMO-RICH-F1","name":"星岭二线","line_type":"分装","rated_boxes_per_hour":"100.00","shift_hours":"8.00","temp_zone":"常温","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-L20","factory":"DEMO-RICH-F2","name":"星桥一线","line_type":"分装","rated_boxes_per_hour":"100.00","shift_hours":"8.00","temp_zone":"常温","active":true,"data_nature":"合成数据"}
+{"code":"DEMO-RICH-L21","factory":"DEMO-RICH-F2","name":"星桥二线","line_type":"分装","rated_boxes_per_hour":"100.00","shift_hours":"8.00","temp_zone":"常温","active":true,"data_nature":"合成数据"}
