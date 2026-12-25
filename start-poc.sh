@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared profiles support --status --preview --sync --export.
+# Shared profiles support --status --preview --sync --export --db-version --db-verify --db-clone --db-restore --db-build.
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 if [[ -n "${POC_PYTHON:-}" ]]; then

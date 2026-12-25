@@ -1,5 +1,5 @@
 @echo off
-rem Shared profiles support --status --preview --sync --export.
+rem Shared profiles support --status --preview --sync --export --db-version --db-verify --db-clone --db-restore --db-build.
 setlocal
 cd /d "%~dp0" || exit /b 1
 if defined POC_PYTHON goto custom

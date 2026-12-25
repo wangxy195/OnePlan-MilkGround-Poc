@@ -1,2 +1,5 @@
 start-poc.bat whitespace=cr-at-eol
 demo_data/* text eol=lf
+demo_database/oneplan_demo.sqlite3 binary
+demo_database/manifest.json text eol=lf
+demo_database/README.md text eol=lf

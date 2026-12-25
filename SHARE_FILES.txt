@@ -44,6 +44,10 @@ demo_data/Zone.jsonl
 demo_data/ZoneDemandTarget.jsonl
 demo_data/manifest.json
 demo_data/results.json
+demo_database.py
+demo_database/README.md
+demo_database/manifest.json
+demo_database/oneplan_demo.sqlite3
 docs/demo-acceptance.md
 docs/demo-rich.md
 docs/release/07_RELEASE_NOTES_V1.0.2.md
@@ -56,6 +60,7 @@ platform_core/context_processors.py
 platform_core/forms.py
 platform_core/management/__init__.py
 platform_core/management/commands/__init__.py
+platform_core/management/commands/demo_database.py
 platform_core/management/commands/dev04_master_workbooks.py
 platform_core/management/commands/dev04_templates.py
 platform_core/management/commands/seed_demo_rich.py
@@ -99,6 +104,7 @@ platform_core/templatetags/ux.py
 platform_core/tests/__init__.py
 platform_core/tests/test_compare_context.py
 platform_core/tests/test_copy_origin.py
+platform_core/tests/test_demo_database.py
 platform_core/tests/test_demo_rich.py
 platform_core/tests/test_dev01.py
 platform_core/tests/test_dev02.py

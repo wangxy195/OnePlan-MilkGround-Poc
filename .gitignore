@@ -52,3 +52,6 @@ Thumbs.db
 *.crt
 *.token
 *.secret
+
+# Standard reviewed SQLite demo snapshot (only this one binary is tracked)
+!demo_database/oneplan_demo.sqlite3

@@ -1,6 +1,6 @@
-# OnePlan V1.0.3 Team 代码和数据协同
+# OnePlan V1.0.4 Team 代码和数据协同
 
-代码基线为团队 main 的 v1.0.2-team。共享合成输入的首版为 1.0.0，兼容 platform_core 0007。两个版本独立维护。维护者用独立分支和 PR 审查变更，合入 main 前检查新增文件、删除、来源和计算差异。不要把个人工程的历史合入团队库。
+代码基线为团队 main 的 v1.0.4-team。共享合成输入的首版为 1.0.0，兼容 platform_core 0007。标准 SQLite 快照随 `demo_database/` 分发，与 `demo_data/` 保持同一业务输入基线。两个版本独立维护。维护者用独立分支和 PR 审查变更，合入 main 前检查新增文件、删除、来源和计算差异。不要把个人工程的历史合入团队库。
 
 ## 首次打开
 
@@ -9,11 +9,12 @@
 ```sh
 git clone https://github.com/wangxy195/OnePlan-MilkGround-Poc.git
 cd OnePlan-MilkGround-Poc
+bash start-poc.sh --db-verify
 bash start-poc.sh --status
 bash start-poc.sh --port 18036
 ```
 
-启动器准备虚拟环境、迁移本机 SQLite、按键同步首次输入，调用 S&OP、MPS、日计划和低温调拨服务。打开 http://127.0.0.1:18036/ 。每个环境使用独立的 `.oneplan/<profile>/demo.sqlite3`，默认 profile 为 team。--status 输出绝对路径、共享版本和本地处理记录。若上次中断或存在冲突，以 --preview 和 --check 为准。已有本地修改需要更新时，启动器会提示手工同步。不要并发操作同一环境。
+启动器准备虚拟环境。首次启动先校验 `demo_database/` 标准快照，再把快照复制为 `.oneplan/<profile>/demo.sqlite3`，执行迁移和共享基线检查后直接展示完整业务与计算结果；快照不可用时才按键从 `demo_data/` 重建并调用 S&OP、MPS、日计划和低温调拨服务。打开 http://127.0.0.1:18036/ 。每个环境使用独立的 `.oneplan/<profile>/demo.sqlite3`，默认 profile 为 team。--status 输出绝对路径、共享版本和本地处理记录。若上次中断或存在冲突，以 --preview 和 --check 为准。已有本地修改需要更新时，启动器会提示手工同步。不要并发操作同一环境。
 
 ## 更新
 
@@ -26,13 +27,14 @@ git switch main
 git pull --ff-only origin main
 git diff ORIG_HEAD HEAD -- demo_data
 bash start-poc.sh --status
+bash start-poc.sh --db-version
 bash start-poc.sh --preview
 bash start-poc.sh --sync
 bash start-poc.sh --check
 bash start-poc.sh --port 18036
 ```
 
---preview 在已有合成库上只读列出业务键、依赖及 add、update、delete、conflict 和 local。--sync 表示确认正常更新，对已有输入变更先做 SQLite 在线备份和完整性检查。v1.0.2-team 的受管演示库首次升级会备份并执行 0007，相同输入直接接管，本地异值按冲突处理。更早的非受管数据库单独保存，用全新 profile 启动，禁止替换 demo.sqlite3。
+已有成员 Pull 时保留本地运行数据库，不自动覆盖个人模拟方案或整个数据库；共享输入通过 --preview、--sync 更新，必要时重算。--preview 在已有合成库上只读列出业务键、依赖及 add、update、delete、conflict 和 local。--sync 表示确认正常更新，对已有输入变更先做 SQLite 在线备份和完整性检查。v1.0.2-team 的受管演示库首次升级会备份并执行 0007，相同输入直接接管，本地异值按冲突处理。更早的非受管数据库单独保存，用全新 profile 启动，禁止替换 demo.sqlite3。
 
 按上次接收的每条摘要、本地行和新包三方比较。冲突未解决时无冲突变更可先落库，命令返回非零。保留本地差异的场景不确认共享摘要。--check 严格比较输入与有效结果，存在本地差异会报错。以下处理针对本次预览的整组冲突，先确认所有键。需要混合处理时先在副本核对并人工协调。
 
@@ -61,6 +63,24 @@ git pull --ff-only origin main
 .\start-poc.bat --check
 .\start-poc.bat --port 18036
 ```
+
+## 标准 SQLite 演示数据库
+
+`demo_database/` 中的 `oneplan_demo.sqlite3`、`manifest.json`、`README.md` 是正式发布数据基线，不是成员日常直接读写的活动数据库。只有该快照文件允许进入 Git；其他 SQLite 运行库、备份、WAL、SHM 和 journal 文件继续被忽略，禁止 `git add -f`。
+
+```sh
+bash start-poc.sh --db-version                  # 查看快照版本、记录量与本地基线
+bash start-poc.sh --db-verify                   # 完整性、迁移兼容、安全范围与 demo_data 基线
+bash start-poc.sh --profile fresh01 --db-clone  # 从标准快照创建独立运行环境
+bash start-poc.sh --backup                      # 备份当前本地数据库
+bash start-poc.sh --db-restore                  # 备份、提示影响并确认后恢复标准快照
+bash start-poc.sh --db-restore --confirm-restore # 非交互环境明确确认
+bash start-poc.sh --db-build --confirm-synthetic # 由获准共享的本地数据生成新快照
+```
+
+恢复标准快照会覆盖本地个人模拟方案、手工调整、未同步输入和登录会话，必须先备份并取得确认，不得静默覆盖。生成新快照只允许从受管本地合成库执行，且要求本地共享输入与 `demo_data/` 一致；个人/临时记录和非共享场景会被排除并在输出中列出。
+
+**快照发布流程**：成员通过现有机制导出共享合成输入到 `demo_data/`，提交业务数据变更并经 PR 审查合并；由指定的数据快照维护者在最新 main 上同步共享输入后执行 `--db-build --confirm-synthetic`；校验 `--db-verify` 与回归测试后提交 `demo_database/` 三个文件。禁止通过 Git 自动合并两个成员的 SQLite 二进制文件；发现快照并行修改时，应基于已合并的共享输入和业务服务重新生成标准快照，不能选择其中一个数据库覆盖另一个。
 
 ## 提议共享
 
