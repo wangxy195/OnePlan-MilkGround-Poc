@@ -1,0 +1,151 @@
+60 objects imported automatically (use -v 2 for details).
+
+=== CASE-B01 V0 run 1 rev 1 hash 15e0031740932613 stale False viol []
+ RECON {'total_target': '260', 'existing_ontime': '100', 'existing_delayed': '0', 'pre_net_requirement': '160', 'suggested_total': '130', 'executable_total': '130', 'new_ontime': '130', 'new_delayed': '0', 'on_time_satisfied': '230', 'delayed_satisfied': '0', 'final_unmet': '30', 'satisfaction_rate': '88.46', 'equation_ok': True}
+  target Z-A SKU-125-A target 140 existing 40 pre 100 detail [('本地库存', '40')]
+  target Z-B SKU-125-A target 120 existing 60 pre 60 detail [('本地库存', '60')]
+  sug Z-A SKU-125-A B01-MAIN-V0 N-WH02 -> N-ZA R-B01-MAIN 直送 TR-B01-MAIN-A 100.00 w 250.00 v 2.000 arr 12-10 06:00 ontime True 已放行
+  sug Z-B SKU-125-A B01-MAIN-V0 N-WH02 -> N-ZB R-B01-MAINB 直送 TR-B01-MAIN-B 30.00 w 75.00 v 0.600 arr 12-10 06:30 ontime True 已放行
+  trip TR-B01-MAIN-A load 250 / 300 kg 2 / 3 m3 tasks [('SKU-125-A', '100')]
+  trip TR-B01-MAIN-B load 75 / 300 kg 0.6 / 3 m3 tasks [('SKU-125-A', '30')]
+  seg 1 TR-B01-MAIN-A N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 14:00 qty 100
+  seg 1 TR-B01-MAIN-B N-WH02 -> N-ZB 2026-12-10 09:00 ~ 2026-12-10 14:30 qty 30
+  alternatives [('推荐组合(P1+P2+P3)', '130', '0', '30', {'直送': '130'}), ('仅P1等车合发', '0', '0', '160', {}), ('仅P2小车直发', '130', '0', '30', {'直送': '130'}), ('仅P3中心仓中转', '0', '0', '160', {})]
+  exception_codes ['EX_INSUFFICIENT_SUPPLY', 'EX_ROUTE_SCOPE', 'EX_SOURCE_NO_STOCK']
+=== CASE-B01 V1 run 2 rev 1 hash e1723dbd6ef2d324 stale False viol []
+ RECON {'total_target': '260', 'existing_ontime': '100', 'existing_delayed': '0', 'pre_net_requirement': '160', 'suggested_total': '110', 'executable_total': '110', 'new_ontime': '110', 'new_delayed': '0', 'on_time_satisfied': '210', 'delayed_satisfied': '0', 'final_unmet': '50', 'satisfaction_rate': '80.77', 'equation_ok': True}
+  target Z-A SKU-125-A target 140 existing 40 pre 100 detail [('本地库存', '40')]
+  target Z-B SKU-125-A target 120 existing 60 pre 60 detail [('本地库存', '60')]
+  sug Z-A SKU-125-A B01-MAIN-V1 N-WH02 -> N-ZA R-B01-MAIN 直送 TR-B01-MAIN-A 90.00 w 225.00 v 1.800 arr 12-10 06:00 ontime True 已放行
+  sug Z-A SKU-125-A B01-BAK-V1 N-WH01 -> N-ZA R-B01-BAK 直送 TR-B01-BAK-A 10.00 w 25.00 v 0.200 arr 12-10 06:00 ontime True 已放行
+  sug Z-B SKU-125-A B01-BAK-V1 N-WH01 -> N-ZB R-B01-BAKB 直送 TR-B01-BAK-B 10.00 w 25.00 v 0.200 arr 12-10 06:30 ontime True 已放行
+  trip TR-B01-MAIN-A load 225 / 300 kg 1.8 / 3 m3 tasks [('SKU-125-A', '90')]
+  trip TR-B01-BAK-A load 25 / 300 kg 0.2 / 3 m3 tasks [('SKU-125-A', '10')]
+  trip TR-B01-BAK-B load 25 / 300 kg 0.2 / 3 m3 tasks [('SKU-125-A', '10')]
+  seg 1 TR-B01-MAIN-A N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 14:00 qty 90
+  seg 1 TR-B01-BAK-A N-WH01 -> N-ZA 2026-12-10 09:30 ~ 2026-12-10 14:00 qty 10
+  seg 1 TR-B01-BAK-B N-WH01 -> N-ZB 2026-12-10 09:30 ~ 2026-12-10 14:30 qty 10
+  alternatives [('推荐组合(P1+P2+P3)', '110', '0', '50', {'直送': '110'}), ('仅P1等车合发', '0', '0', '160', {}), ('仅P2小车直发', '110', '0', '50', {'直送': '110'}), ('仅P3中心仓中转', '0', '0', '160', {})]
+  exception_codes ['EX_INSUFFICIENT_SUPPLY', 'EX_ROUTE_SCOPE', 'EX_SOURCE_NO_STOCK']
+=== CASE-B01 V2 run 3 rev 1 hash f17dde8e1424cd6b stale False viol []
+ RECON {'total_target': '260', 'existing_ontime': '100', 'existing_delayed': '0', 'pre_net_requirement': '160', 'suggested_total': '160', 'executable_total': '160', 'new_ontime': '160', 'new_delayed': '0', 'on_time_satisfied': '260', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True}
+  target Z-A SKU-125-A target 140 existing 40 pre 100 detail [('本地库存', '40')]
+  target Z-B SKU-125-A target 120 existing 60 pre 60 detail [('本地库存', '60')]
+  sug Z-A SKU-125-A B01-MAIN-V2 N-WH02 -> N-ZA R-B01-MAIN 直送 TR-B01-MAIN-A 100.00 w 250.00 v 2.000 arr 12-10 06:00 ontime True 已放行
+  sug Z-B SKU-125-A B01-MAIN-V2 N-WH02 -> N-ZB R-B01-MAINB 直送 TR-B01-MAIN-B 30.00 w 75.00 v 0.600 arr 12-10 06:30 ontime True 已放行
+  sug Z-B SKU-125-A B01-BAK-V2 N-WH01 -> N-ZB R-B01-BAKB 直送 TR-B01-BAK-B 30.00 w 75.00 v 0.600 arr 12-10 06:30 ontime True 已放行
+  trip TR-B01-MAIN-A load 250 / 300 kg 2 / 3 m3 tasks [('SKU-125-A', '100')]
+  trip TR-B01-MAIN-B load 75 / 300 kg 0.6 / 3 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B01-BAK-B load 75 / 300 kg 0.6 / 3 m3 tasks [('SKU-125-A', '30')]
+  seg 1 TR-B01-MAIN-A N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 14:00 qty 100
+  seg 1 TR-B01-MAIN-B N-WH02 -> N-ZB 2026-12-10 09:00 ~ 2026-12-10 14:30 qty 30
+  seg 1 TR-B01-BAK-B N-WH01 -> N-ZB 2026-12-10 09:30 ~ 2026-12-10 14:30 qty 30
+  alternatives [('推荐组合(P1+P2+P3)', '160', '0', '0', {'直送': '160'}), ('仅P1等车合发', '0', '0', '160', {}), ('仅P2小车直发', '160', '0', '0', {'直送': '160'}), ('仅P3中心仓中转', '0', '0', '160', {})]
+  exception_codes ['EX_ROUTE_SCOPE']
+=== CASE-B02 V0 run 4 rev 1 hash d2db48d83e1d4ed3 stale False viol []
+ RECON {'total_target': '100', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '100', 'suggested_total': '100', 'executable_total': '100', 'new_ontime': '100', 'new_delayed': '0', 'on_time_satisfied': '100', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True}
+  target Z-A SKU-125-A target 100 existing 0 pre 100 detail []
+  sug Z-A SKU-125-A B02-MAIN-V0 N-WH02 -> N-ZA R-B02-MAIN 直送 TR-B02-MAIN 70.00 w 175.00 v 1.400 arr 12-08 07:00 ontime True 预计供给
+  sug Z-A SKU-125-A B02-BAK N-WH01 -> N-ZA R-B02-BAK 直送 TR-B02-BAK 30.00 w 75.00 v 0.600 arr 12-08 06:00 ontime True 已放行
+  trip TR-B02-BAK load 75 / 150 kg 0.6 / 1.5 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B02-MAIN load 175 / 300 kg 1.4 / 3 m3 tasks [('SKU-125-A', '70')]
+  seg 1 TR-B02-MAIN N-WH02 -> N-ZA 2026-12-08 10:00 ~ 2026-12-08 15:00 qty 70
+  seg 1 TR-B02-BAK N-WH01 -> N-ZA 2026-12-08 09:00 ~ 2026-12-08 14:00 qty 30
+  alternatives [('推荐组合(P1+P2+P3)', '100', '0', '0', {'直送': '100'}), ('仅P1等车合发', '0', '0', '100', {}), ('仅P2小车直发', '100', '0', '0', {'直送': '100'}), ('仅P3中心仓中转', '0', '0', '100', {})]
+  exception_codes ['EX_ROUTE_SCOPE', 'INFO_EXPECTED_SUPPLY']
+=== CASE-B02 V1 run 5 rev 1 hash 31ddabaa5a564f70 stale False viol []
+ RECON {'total_target': '100', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '100', 'suggested_total': '30', 'executable_total': '30', 'new_ontime': '30', 'new_delayed': '0', 'on_time_satisfied': '30', 'delayed_satisfied': '0', 'final_unmet': '70', 'satisfaction_rate': '30', 'equation_ok': True}
+  target Z-A SKU-125-A target 100 existing 0 pre 100 detail []
+  sug Z-A SKU-125-A B02-BAK N-WH01 -> N-ZA R-B02-BAK 直送 TR-B02-BAK 30.00 w 75.00 v 0.600 arr 12-08 06:00 ontime True 已放行
+  trip TR-B02-BAK load 75 / 150 kg 0.6 / 1.5 m3 tasks [('SKU-125-A', '30')]
+  seg 1 TR-B02-BAK N-WH01 -> N-ZA 2026-12-08 09:00 ~ 2026-12-08 14:00 qty 30
+  alternatives [('推荐组合(P1+P2+P3)', '30', '0', '70', {'直送': '30'}), ('仅P1等车合发', '0', '0', '100', {}), ('仅P2小车直发', '30', '0', '70', {'直送': '30'}), ('仅P3中心仓中转', '0', '0', '100', {})]
+  exception_codes ['EX_BATCH_NOT_RELEASED', 'EX_INSUFFICIENT_SUPPLY', 'EX_NO_FEASIBLE_TRIP', 'EX_ROUTE_SCOPE']
+=== CASE-B02 V2 run 6 rev 1 hash 2cc22f0d060ec4a3 stale False viol []
+ RECON {'total_target': '100', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '100', 'suggested_total': '100', 'executable_total': '100', 'new_ontime': '100', 'new_delayed': '0', 'on_time_satisfied': '100', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True}
+  target Z-A SKU-125-A target 100 existing 0 pre 100 detail []
+  sug Z-A SKU-125-A B02-MAIN-V2 N-WH02 -> N-ZA R-B02-MAIN 直送 TR-B02-MAIN 70.00 w 175.00 v 1.400 arr 12-08 07:00 ontime True 预计供给
+  sug Z-A SKU-125-A B02-BAK N-WH01 -> N-ZA R-B02-BAK 直送 TR-B02-BAK 30.00 w 75.00 v 0.600 arr 12-08 06:00 ontime True 已放行
+  trip TR-B02-BAK load 75 / 150 kg 0.6 / 1.5 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B02-MAIN load 175 / 300 kg 1.4 / 3 m3 tasks [('SKU-125-A', '70')]
+  seg 1 TR-B02-MAIN N-WH02 -> N-ZA 2026-12-08 10:00 ~ 2026-12-08 15:00 qty 70
+  seg 1 TR-B02-BAK N-WH01 -> N-ZA 2026-12-08 09:00 ~ 2026-12-08 14:00 qty 30
+  alternatives [('推荐组合(P1+P2+P3)', '100', '0', '0', {'直送': '100'}), ('仅P1等车合发', '0', '0', '100', {}), ('仅P2小车直发', '100', '0', '0', {'直送': '100'}), ('仅P3中心仓中转', '0', '0', '100', {})]
+  exception_codes ['EX_ROUTE_SCOPE', 'INFO_EXPECTED_SUPPLY']
+=== CASE-B03 V0 run 7 rev 1 hash 655ef7b7ced7057d stale False viol []
+ RECON {'total_target': '110', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '110', 'suggested_total': '110', 'executable_total': '110', 'new_ontime': '110', 'new_delayed': '0', 'on_time_satisfied': '110', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True}
+  target Z-A SKU-125-A target 60 existing 0 pre 60 detail []
+  target Z-A SKU-125-B target 50 existing 0 pre 50 detail []
+  sug Z-A SKU-125-A B03-A N-WH02 -> N-ZA R-B03-POOL 等车合发 TR-B03-POOL 60.00 w 150.00 v 1.200 arr 12-10 04:00 ontime True 已放行
+  sug Z-A SKU-125-B B03-B N-WH02 -> N-ZA R-B03-POOL 等车合发 TR-B03-POOL 10.00 w 24.00 v 0.190 arr 12-10 04:00 ontime True 已放行
+  sug Z-A SKU-125-B B03-B N-WH02 -> N-ZA R-B03-SMALL 直送 TR-B03-SMALL 31.00 w 74.40 v 0.589 arr 12-10 05:00 ontime True 已放行
+  sug Z-A SKU-125-B B03-B N-WH02 -> N-ZA R-B03-TRANSIT 中转 TR-B03-TRANSIT-OK 9.00 w 21.60 v 0.171 arr 12-10 05:00 ontime True 已放行
+  trip TR-B03-POOL load 174 / 180 kg 1.39 / 1.4 m3 tasks [('SKU-125-A', '60'), ('SKU-125-B', '10')]
+  trip TR-B03-SMALL load 74.4 / 100 kg 0.589 / 0.6 m3 tasks [('SKU-125-B', '31')]
+  trip TR-B03-TRANSIT-OK load 21.6 / 200 kg 0.171 / 1.5 m3 tasks [('SKU-125-B', '9')]
+  seg 1 TR-B03-POOL N-WH02 -> N-ZA 2026-12-10 08:00 ~ 2026-12-10 12:00 qty 60
+  seg 1 TR-B03-POOL N-WH02 -> N-ZA 2026-12-10 08:00 ~ 2026-12-10 12:00 qty 10
+  seg 1 TR-B03-SMALL N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 13:00 qty 31
+  seg 1 TR-B03-TRANSIT-OK N-WH02 -> N-WH03 2026-12-10 09:30 ~ 2026-12-10 11:00 qty 9
+  seg 2 TR-B03-TRANSIT-OK N-WH03 -> N-ZA 2026-12-10 12:00 ~ 2026-12-10 13:00 qty 9
+  alternatives [('推荐组合(P1+P2+P3)', '110', '0', '0', {'等车合发': '70', '直送': '31', '中转': '9'}), ('仅P1等车合发', '70', '0', '40', {'等车合发': '70'}), ('仅P2小车直发', '30', '0', '80', {'直送': '30'}), ('仅P3中心仓中转', '75', '0', '35', {'中转': '75'})]
+  exception_codes ['EX_TEMP_ZONE', 'EX_TRANSIT_CONNECTION']
+=== CASE-B03 V1 run 8 rev 1 hash 7a80ea5b54b39297 stale False viol []
+ RECON {'total_target': '110', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '110', 'suggested_total': '107', 'executable_total': '107', 'new_ontime': '107', 'new_delayed': '0', 'on_time_satisfied': '107', 'delayed_satisfied': '0', 'final_unmet': '3', 'satisfaction_rate': '97.27', 'equation_ok': True}
+  target Z-A SKU-125-A target 60 existing 0 pre 60 detail []
+  target Z-A SKU-125-B target 50 existing 0 pre 50 detail []
+  sug Z-A SKU-125-A B03-A N-WH02 -> N-ZA R-B03-SMALL 直送 TR-B03-SMALL 30.00 w 75.00 v 0.600 arr 12-10 05:00 ontime True 已放行
+  sug Z-A SKU-125-A B03-A N-WH02 -> N-ZA R-B03-TRANSIT 中转 TR-B03-TRANSIT-OK 30.00 w 75.00 v 0.600 arr 12-10 05:00 ontime True 已放行
+  sug Z-A SKU-125-B B03-B N-WH02 -> N-ZA R-B03-TRANSIT 中转 TR-B03-TRANSIT-OK 47.00 w 112.80 v 0.893 arr 12-10 05:00 ontime True 已放行
+  trip TR-B03-SMALL load 75 / 100 kg 0.6 / 0.6 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B03-TRANSIT-OK load 187.8 / 200 kg 1.493 / 1.5 m3 tasks [('SKU-125-A', '30'), ('SKU-125-B', '47')]
+  seg 1 TR-B03-SMALL N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 13:00 qty 30
+  seg 1 TR-B03-TRANSIT-OK N-WH02 -> N-WH03 2026-12-10 09:30 ~ 2026-12-10 11:00 qty 30
+  seg 2 TR-B03-TRANSIT-OK N-WH03 -> N-ZA 2026-12-10 12:00 ~ 2026-12-10 13:00 qty 30
+  seg 1 TR-B03-TRANSIT-OK N-WH02 -> N-WH03 2026-12-10 09:30 ~ 2026-12-10 11:00 qty 47
+  seg 2 TR-B03-TRANSIT-OK N-WH03 -> N-ZA 2026-12-10 12:00 ~ 2026-12-10 13:00 qty 47
+  alternatives [('推荐组合(P1+P2+P3)', '107', '0', '3', {'直送': '30', '中转': '77'}), ('仅P1等车合发', '0', '0', '110', {}), ('仅P2小车直发', '30', '0', '80', {'直送': '30'}), ('仅P3中心仓中转', '75', '0', '35', {'中转': '75'})]
+  exception_codes ['EX_CAPACITY', 'EX_INSUFFICIENT_SUPPLY', 'EX_TEMP_ZONE', 'EX_TRANSIT_CONNECTION', 'EX_VEHICLE_DISABLED']
+=== CASE-B03 V2 run 9 rev 1 hash 16200c0969f3436a stale False viol []
+ RECON {'total_target': '110', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '110', 'suggested_total': '110', 'executable_total': '110', 'new_ontime': '110', 'new_delayed': '0', 'on_time_satisfied': '110', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True}
+  target Z-A SKU-125-A target 60 existing 0 pre 60 detail []
+  target Z-A SKU-125-B target 50 existing 0 pre 50 detail []
+  sug Z-A SKU-125-A B03-A N-WH02 -> N-ZA R-B03-SMALL 直送 TR-B03-SMALL2 30.00 w 75.00 v 0.600 arr 12-10 04:30 ontime True 已放行
+  sug Z-A SKU-125-A B03-A N-WH02 -> N-ZA R-B03-SMALL 直送 TR-B03-SMALL 30.00 w 75.00 v 0.600 arr 12-10 05:00 ontime True 已放行
+  sug Z-A SKU-125-B B03-B N-WH02 -> N-ZA R-B03-TRANSIT 中转 TR-B03-TRANSIT-OK 50.00 w 120.00 v 0.950 arr 12-10 05:00 ontime True 已放行
+  trip TR-B03-SMALL2 load 75 / 100 kg 0.6 / 0.6 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B03-SMALL load 75 / 100 kg 0.6 / 0.6 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B03-TRANSIT-OK load 120 / 200 kg 0.95 / 1.5 m3 tasks [('SKU-125-B', '50')]
+  seg 1 TR-B03-SMALL2 N-WH02 -> N-ZA 2026-12-10 08:30 ~ 2026-12-10 12:30 qty 30
+  seg 1 TR-B03-SMALL N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 13:00 qty 30
+  seg 1 TR-B03-TRANSIT-OK N-WH02 -> N-WH03 2026-12-10 09:30 ~ 2026-12-10 11:00 qty 50
+  seg 2 TR-B03-TRANSIT-OK N-WH03 -> N-ZA 2026-12-10 12:00 ~ 2026-12-10 13:00 qty 50
+  alternatives [('推荐组合(P1+P2+P3)', '110', '0', '0', {'直送': '60', '中转': '50'}), ('仅P1等车合发', '0', '0', '110', {}), ('仅P2小车直发', '60', '0', '50', {'直送': '60'}), ('仅P3中心仓中转', '75', '0', '35', {'中转': '75'})]
+  exception_codes ['EX_CAPACITY', 'EX_TEMP_ZONE', 'EX_TRANSIT_CONNECTION', 'EX_VEHICLE_DISABLED']
+=== CASE-B04 V0 run 10 rev 1 hash 867fb9b7cf2c3ae8 stale False viol []
+ RECON {'total_target': '100', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '100', 'suggested_total': '100', 'executable_total': '100', 'new_ontime': '100', 'new_delayed': '0', 'on_time_satisfied': '100', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True}
+  target Z-A SKU-125-A target 100 existing 0 pre 100 detail []
+  sug Z-A SKU-125-A B04-MAIN N-WH02 -> N-ZA R-B04-MAIN 直送 TR-B04-MAIN 100.00 w 250.00 v 2.000 arr 12-10 04:00 ontime True 已放行
+  trip TR-B04-MAIN load 250 / 300 kg 2 / 3 m3 tasks [('SKU-125-A', '100')]
+  seg 1 TR-B04-MAIN N-WH02 -> N-ZA 2026-12-10 08:00 ~ 2026-12-10 12:00 qty 100
+  alternatives [('推荐组合(P1+P2+P3)', '100', '0', '0', {'直送': '100'}), ('仅P1等车合发', '0', '0', '100', {}), ('仅P2小车直发', '100', '0', '0', {'直送': '100'}), ('仅P3中心仓中转', '0', '0', '100', {})]
+  exception_codes []
+=== CASE-B04 V1 run 11 rev 1 hash 3f20feb4c7dfc2b2 stale False viol []
+ RECON {'total_target': '100', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '100', 'suggested_total': '60', 'executable_total': '60', 'new_ontime': '0', 'new_delayed': '60', 'on_time_satisfied': '0', 'delayed_satisfied': '60', 'final_unmet': '40', 'satisfaction_rate': '0', 'equation_ok': True}
+  target Z-A SKU-125-A target 100 existing 0 pre 100 detail []
+  sug Z-A SKU-125-A B04-MAIN N-WH02 -> N-ZA R-B04-BACKUP 直送 TR-B04-BACKUP 60.00 w 150.00 v 1.200 arr 12-10 10:00 ontime False 已放行
+  trip TR-B04-BACKUP load 150 / 150 kg 1.2 / 1.5 m3 tasks [('SKU-125-A', '60')]
+  seg 1 TR-B04-BACKUP N-WH02 -> N-ZA 2026-12-10 12:00 ~ 2026-12-10 18:00 qty 60
+  alternatives [('推荐组合(P1+P2+P3)', '0', '60', '40', {'直送': '60'}), ('仅P1等车合发', '0', '0', '100', {}), ('仅P2小车直发', '0', '60', '40', {'直送': '60'}), ('仅P3中心仓中转', '0', '0', '100', {})]
+  exception_codes ['EX_INSUFFICIENT_SUPPLY', 'EX_VEHICLE_DISABLED']
+=== CASE-B04 V2 run 12 rev 1 hash bcfb6fc8e6807735 stale False viol []
+ RECON {'total_target': '100', 'existing_ontime': '0', 'existing_delayed': '0', 'pre_net_requirement': '100', 'suggested_total': '90', 'executable_total': '90', 'new_ontime': '30', 'new_delayed': '60', 'on_time_satisfied': '30', 'delayed_satisfied': '60', 'final_unmet': '10', 'satisfaction_rate': '30', 'equation_ok': True}
+  target Z-A SKU-125-A target 100 existing 0 pre 100 detail []
+  sug Z-A SKU-125-A B04-MAIN N-WH02 -> N-ZA R-B04-RECOVER 直送 TR-B04-RECOVER 30.00 w 75.00 v 0.600 arr 12-10 07:00 ontime True 已放行
+  sug Z-A SKU-125-A B04-MAIN N-WH02 -> N-ZA R-B04-BACKUP 直送 TR-B04-BACKUP 60.00 w 150.00 v 1.200 arr 12-10 10:00 ontime False 已放行
+  trip TR-B04-RECOVER load 75 / 75 kg 0.6 / 0.75 m3 tasks [('SKU-125-A', '30')]
+  trip TR-B04-BACKUP load 150 / 150 kg 1.2 / 1.5 m3 tasks [('SKU-125-A', '60')]
+  seg 1 TR-B04-RECOVER N-WH02 -> N-ZA 2026-12-10 09:00 ~ 2026-12-10 15:00 qty 30
+  seg 1 TR-B04-BACKUP N-WH02 -> N-ZA 2026-12-10 12:00 ~ 2026-12-10 18:00 qty 60
+  alternatives [('推荐组合(P1+P2+P3)', '30', '60', '10', {'直送': '90'}), ('仅P1等车合发', '0', '0', '100', {}), ('仅P2小车直发', '30', '60', '10', {'直送': '90'}), ('仅P3中心仓中转', '0', '0', '100', {})]
+  exception_codes ['EX_INSUFFICIENT_SUPPLY', 'EX_VEHICLE_DISABLED']

@@ -1,0 +1,10 @@
+$ .venv/bin/python manage.py check
+System check identified no issues (0 silenced).
+
+$ .venv/bin/python manage.py makemigrations --check --dry-run
+No changes detected
+
+$ .venv/bin/python manage.py dev04_templates
+total 64
+-rw-r--r--@ 1 jasonwang  staff  14056 Dec 24 17:16 DEV04_标准客户回填模板_空白.xlsx
+-rw-r--r--@ 1 jasonwang  staff  14927 Dec 24 17:16 DEV04_脱敏合成样例模板.xlsx

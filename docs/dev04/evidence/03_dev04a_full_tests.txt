@@ -1,0 +1,295 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 72 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: platform_core, poc, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying poc.0001_initial... OK
+  Applying platform_core.0001_initial... OK
+  Applying platform_core.0002_dev02_plan_run_adjustment... OK
+  Applying platform_core.0003_dev02_gap_closure... OK
+  Applying platform_core.0004_final_business_fixes... OK
+  Applying platform_core.0005_dev03_cold_transfer... OK
+  Applying platform_core.0006_dev04_transit_two_trips... OK
+  Applying sessions.0001_initial...test_b04_cross_leg_and_window_validation (platform_core.tests.test_dev01.ImportTests.test_b04_cross_leg_and_window_validation) ... ok
+test_invalid_cells_blank_not_zero_and_foreign_key_errors (platform_core.tests.test_dev01.ImportTests.test_invalid_cells_blank_not_zero_and_foreign_key_errors) ... ok
+test_normal_import_all_templates_preview_then_confirm_and_duplicate_guard (platform_core.tests.test_dev01.ImportTests.test_normal_import_all_templates_preview_then_confirm_and_duplicate_guard) ... ok
+test_template_download_headers_match (platform_core.tests.test_dev01.ImportTests.test_template_download_headers_match) ... ok
+test_transaction_rollback_on_failure (platform_core.tests.test_dev01.ImportTests.test_transaction_rollback_on_failure) ... ok
+test_master_crud_search_filter_pagination_and_reference_protection (platform_core.tests.test_dev01.MasterDataTests.test_master_crud_search_filter_pagination_and_reference_protection) ... ok
+test_rule_confirmation_status_distinct (platform_core.tests.test_dev01.MasterDataTests.test_rule_confirmation_status_distinct) ... ok
+test_dashboard_menu_all_sections_and_pages (platform_core.tests.test_dev01.PageAndExportTests.test_dashboard_menu_all_sections_and_pages) ... ok
+test_export_all_datasets_and_import_records_pages (platform_core.tests.test_dev01.PageAndExportTests.test_export_all_datasets_and_import_records_pages) ... ok
+test_page_table_and_excel_export_consistency (platform_core.tests.test_dev01.PageAndExportTests.test_page_table_and_excel_export_consistency) ... ok
+test_structured_data_pages_show_imported_rows_and_filter_by_version (platform_core.tests.test_dev01.PageAndExportTests.test_structured_data_pages_show_imported_rows_and_filter_by_version) ... ok
+test_long_text_not_broken_and_legacy_formula_unchanged (platform_core.tests.test_dev01.ScenarioAndVersionTests.test_long_text_not_broken_and_legacy_formula_unchanged) ... ok
+test_scenario_data_isolation_clone_and_reference_exclusion (platform_core.tests.test_dev01.ScenarioAndVersionTests.test_scenario_data_isolation_clone_and_reference_exclusion) ... ok
+test_snapshot_immutability_stale_control_and_export_consistency (platform_core.tests.test_dev01.ScenarioAndVersionTests.test_snapshot_immutability_stale_control_and_export_consistency) ... ok
+test_daily_plan_frozen_locked_capacity_and_adjustments (platform_core.tests.test_dev02.MpsDailyTests.test_daily_plan_frozen_locked_capacity_and_adjustments) ... ok
+test_mps_allocation_capacity_material_changeover_frozen_and_idempotent (platform_core.tests.test_dev02.MpsDailyTests.test_mps_allocation_capacity_material_changeover_frozen_and_idempotent) ... ok
+test_pages_work_with_dev02_data_and_post_flows (platform_core.tests.test_dev02.MpsDailyTests.test_pages_work_with_dev02_data_and_post_flows) ... ok
+test_reference_demand_cannot_influence_scenario_plan (platform_core.tests.test_dev02.MpsDailyTests.test_reference_demand_cannot_influence_scenario_plan) ... ok
+test_scenario_clone_isolation (platform_core.tests.test_dev02.MpsDailyTests.test_scenario_clone_isolation) ... ok
+test_snapshot_immutable_confirm_and_page_export_consistency (platform_core.tests.test_dev02.MpsDailyTests.test_snapshot_immutable_confirm_and_page_export_consistency) ... ok
+test_missing_required_rule_fails_instead_of_hidden_default (platform_core.tests.test_dev02.RuleAndInputTests.test_missing_required_rule_fails_instead_of_hidden_default) ... ok
+test_pending_release_parameter_not_hard_constraint (platform_core.tests.test_dev02.RuleAndInputTests.test_pending_release_parameter_not_hard_constraint) ... ok
+test_reference_version_is_rejected_and_not_read (platform_core.tests.test_dev02.RuleAndInputTests.test_reference_version_is_rejected_and_not_read) ... ok
+test_rules_are_driven_by_business_rule_parameters_not_hardcoded (platform_core.tests.test_dev02.RuleAndInputTests.test_rules_are_driven_by_business_rule_parameters_not_hardcoded) ... ok
+test_seed_dev02_idempotent_and_rules_versioned_with_assumptions (platform_core.tests.test_dev02.RuleAndInputTests.test_seed_dev02_idempotent_and_rules_versioned_with_assumptions) ... ok
+test_demand_version_diff (platform_core.tests.test_dev02.SopEngineTests.test_demand_version_diff) ... ok
+test_sop_balance_from_structured_data_and_draft_excluded (platform_core.tests.test_dev02.SopEngineTests.test_sop_balance_from_structured_data_and_draft_excluded) ... ok
+test_sop_result_changes_with_structured_input_not_fixed (platform_core.tests.test_dev02.SopEngineTests.test_sop_result_changes_with_structured_input_not_fixed) ... ok
+test_adjustment_creates_traceable_version_and_history_immutable (platform_core.tests.test_dev02_final.CalculationCheckTests.test_adjustment_creates_traceable_version_and_history_immutable) ... ok
+test_calc_box_weight_kg_t_h_and_integer_monthly_split (platform_core.tests.test_dev02_final.CalculationCheckTests.test_calc_box_weight_kg_t_h_and_integer_monthly_split) ... ok
+test_f01_adjustment_child_semi_consumption_synced_and_history_unchanged (platform_core.tests.test_dev02_final.Dev02FinalFixTests.test_f01_adjustment_child_semi_consumption_synced_and_history_unchanged) ... ok
+test_f02_a04_confirmed_supply_available_time_and_release_consistency (platform_core.tests.test_dev02_final.Dev02FinalFixTests.test_f02_a04_confirmed_supply_available_time_and_release_consistency) ... ok
+test_p0_01_dedupe_uses_doc_line_batch_sku_not_doc_only (platform_core.tests.test_dev02_final.FrozenAndReconciliationTests.test_p0_01_dedupe_uses_doc_line_batch_sku_not_doc_only) ... ok
+test_p0_01_frozen_netting_and_a02_v1_full_quantity_reconciliation (platform_core.tests.test_dev02_final.FrozenAndReconciliationTests.test_p0_01_frozen_netting_and_a02_v1_full_quantity_reconciliation) ... ok
+test_p0_02_semi_batches_schedule_precedence_consumption_and_revalidation (platform_core.tests.test_dev02_final.SemiTimingAndMetricsTests.test_p0_02_semi_batches_schedule_precedence_consumption_and_revalidation) ... ok
+test_p0_03_p0_04_gross_and_net_fulfillment_and_weekly_no_unreleased_offset (platform_core.tests.test_dev02_final.SemiTimingAndMetricsTests.test_p0_03_p0_04_gross_and_net_fulfillment_and_weekly_no_unreleased_offset) ... ok
+test_p0_05_ratio_edit_scenario_scoped_with_bounds_and_recompute (platform_core.tests.test_dev02_final.WorkspaceTests.test_p0_05_ratio_edit_scenario_scoped_with_bounds_and_recompute) ... ok
+test_p0_05_workspace_edits_structured_data_staleness_recompute_and_baseline_readonly (platform_core.tests.test_dev02_final.WorkspaceTests.test_p0_05_workspace_edits_structured_data_staleness_recompute_and_baseline_readonly) ... ok
+test_05_06_16_qualification_shared_capacity_cross_factory_recovery (platform_core.tests.test_dev02_gap.CapacityMaterialTests.test_05_06_16_qualification_shared_capacity_cross_factory_recovery) ... ok
+test_07_08_09_materials_factory_isolation_batches_and_shared_balance (platform_core.tests.test_dev02_gap.CapacityMaterialTests.test_07_08_09_materials_factory_isolation_batches_and_shared_balance) ... ok
+test_15_packaging_delay_and_quality_exception_replanned_across_versions (platform_core.tests.test_dev02_gap.CapacityMaterialTests.test_15_packaging_delay_and_quality_exception_replanned_across_versions) ... ok
+test_01_02_month_week_day_no_double_count_and_explicit_split (platform_core.tests.test_dev02_gap.DemandGranularityTests.test_01_02_month_week_day_no_double_count_and_explicit_split) ... ok
+test_03_inventory_carryover_no_double_use_and_unreleased_excluded (platform_core.tests.test_dev02_gap.DemandGranularityTests.test_03_inventory_carryover_no_double_use_and_unreleased_excluded) ... ok
+test_04_frozen_confirmed_dedupe_and_release_timing (platform_core.tests.test_dev02_gap.DemandGranularityTests.test_04_frozen_confirmed_dedupe_and_release_timing) ... ok
+test_10_11_17_manual_adjustment_full_revalidation_and_confirm_reject (platform_core.tests.test_dev02_gap.SemiAndRevalidationTests.test_10_11_17_manual_adjustment_full_revalidation_and_confirm_reject) ... ok
+test_11_12_13_semi_batching_split_ratio_yield_and_conservation (platform_core.tests.test_dev02_gap.SemiAndRevalidationTests.test_11_12_13_semi_batching_split_ratio_yield_and_conservation) ... ok
+test_18_19_rules_master_change_staleness_demo_mode_isolation_and_snapshot (platform_core.tests.test_dev02_gap.StalenessAndPagesTests.test_18_19_rules_master_change_staleness_demo_mode_isolation_and_snapshot) ... ok
+test_20_pages_simulation_run_and_excel_consistency (platform_core.tests.test_dev02_gap.StalenessAndPagesTests.test_20_pages_simulation_run_and_excel_consistency) ... ok
+test_b01_shared_stock_two_zones_no_over_allocation_and_recovery (platform_core.tests.test_dev03.CaseReconciliationTests.test_b01_shared_stock_two_zones_no_over_allocation_and_recovery) ... ok
+test_b02_main_batch_release_delay_backup_and_expected_supply (platform_core.tests.test_dev03.CaseReconciliationTests.test_b02_main_batch_release_delay_backup_and_expected_supply) ... ok
+test_b03_multi_sku_pooling_direct_transit_alternatives_and_recovery (platform_core.tests.test_dev03.CaseReconciliationTests.test_b03_multi_sku_pooling_direct_transit_alternatives_and_recovery) ... ok
+test_b04_vehicle_disabled_reassignment_delay_and_partial_recovery (platform_core.tests.test_dev03.CaseReconciliationTests.test_b04_vehicle_disabled_reassignment_delay_and_partial_recovery) ... ok
+test_stage_single_demand_version_pending_rule_and_reference_rejected (platform_core.tests.test_dev03.CaseReconciliationTests.test_stage_single_demand_version_pending_rule_and_reference_rejected) ... ok
+test_inbound_stock_dedupe_direct_supply_and_decision_cutoff (platform_core.tests.test_dev03.ConstraintAndAdjustmentTests.test_inbound_stock_dedupe_direct_supply_and_decision_cutoff) ... ok
+test_manual_adjustment_versioned_hard_constraint_rejection_and_confirm (platform_core.tests.test_dev03.ConstraintAndAdjustmentTests.test_manual_adjustment_versioned_hard_constraint_rejection_and_confirm) ... ok
+test_shelf_life_receive_window_capacity_vehicle_overlap_and_no_solution_gap (platform_core.tests.test_dev03.ConstraintAndAdjustmentTests.test_shelf_life_receive_window_capacity_vehicle_overlap_and_no_solution_gap) ... ok
+test_workspace_edits_structured_data_stale_and_recompute_v0_readonly (platform_core.tests.test_dev03.ConstraintAndAdjustmentTests.test_workspace_edits_structured_data_stale_and_recompute_v0_readonly) ... ok
+test_t03_same_document_across_record_types_deduped_once (platform_core.tests.test_dev03.Dev04GapTests.test_t03_same_document_across_record_types_deduped_once) ... ok
+test_t04_b02_v2r_keeps_main_delay_and_recovers_via_new_trip_and_batch (platform_core.tests.test_dev03.Dev04GapTests.test_t04_b02_v2r_keeps_main_delay_and_recovers_via_new_trip_and_batch) ... ok
+test_t05_on_time_backup_priority_over_late_main_source (platform_core.tests.test_dev03.Dev04GapTests.test_t05_on_time_backup_priority_over_late_main_source) ... ok
+test_t01_b05_two_independent_trips_second_leg_bottleneck_and_recovery (platform_core.tests.test_dev03.IndependentTransitTests.test_t01_b05_two_independent_trips_second_leg_bottleneck_and_recovery) ... ok
+test_pages_run_excel_consistency_and_idempotency (platform_core.tests.test_dev03.PagesAndExcelTests.test_pages_run_excel_consistency_and_idempotency) ... ok
+test_master_a_excel_import_persists_extended_fields_and_drives_engine (platform_core.tests.test_dev04.Dev04MasterTests.test_master_a_excel_import_persists_extended_fields_and_drives_engine) ... ok
+test_master_b_excel_import_persists_and_drives_transfer_engine_v0_v1_v2 (platform_core.tests.test_dev04.Dev04MasterTests.test_master_b_excel_import_persists_and_drives_transfer_engine_v0_v1_v2) ... ok
+test_baseline_csrf_and_invalid (poc.tests.POC.test_baseline_csrf_and_invalid) ... ok
+test_capacity_freeze (poc.tests.POC.test_capacity_freeze) ... ok
+test_cases (poc.tests.POC.test_cases) ... ok
+test_dedup_and_transport (poc.tests.POC.test_dedup_and_transport) ... ok
+test_home_and_seed_idempotent (poc.tests.POC.test_home_and_seed_idempotent) ... ok
+test_workflow (poc.tests.POC.test_workflow) ... ok
+test_empty_database_migrate (platform_core.tests.test_dev01.MigrationTests.test_empty_database_migrate) ... ok
+test_v01_database_copy_upgrade_preserves_data (platform_core.tests.test_dev01.MigrationTests.test_v01_database_copy_upgrade_preserves_data) ... ok
+
+----------------------------------------------------------------------
+Ran 72 tests in 13.307s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+System check identified no issues (0 silenced).
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
+DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.

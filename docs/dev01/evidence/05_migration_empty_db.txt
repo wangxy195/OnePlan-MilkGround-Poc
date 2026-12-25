@@ -1,0 +1,13 @@
+=== empty database migration: tmp/verify_empty.sqlite3 ===
+Operations to perform:
+  Apply all migrations: platform_core, poc, sessions
+Running migrations:
+  Applying poc.0001_initial... OK
+  Applying platform_core.0001_initial... OK
+  Applying sessions.0001_initial... OK
+exit=0
+tables: 46
+poc tables: ['poc_run', 'poc_scenario']
+platform tables: 41
+sessions table: 1
+integrity: ok

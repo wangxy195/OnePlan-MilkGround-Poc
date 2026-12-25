@@ -1,0 +1,24 @@
+60 objects imported automatically (use -v 2 for details).
+
+cold_coverage 200 35158
+cold_batches 200 34671
+cold_sources 200 34543
+cold_shared 200 33800
+cold_trips 200 35529
+cold_alternatives 200 35412
+cold_exceptions 200 34787
+cold_workspace 200 54128
+cold_compare 200 30009
+cold_results 200 36808
+export CASE-B01 V0 1 valid 200 14575
+export CASE-B01 V1 2 valid 200 14809
+export CASE-B01 V2 3 valid 200 14584
+export CASE-B02 V0 4 valid 200 14212
+export CASE-B02 V1 5 valid 200 14286
+export CASE-B02 V2 6 valid 200 14209
+export CASE-B03 V0 7 valid 200 14875
+export CASE-B03 V1 8 valid 200 15193
+export CASE-B03 V2 9 valid 200 15017
+export CASE-B04 V0 10 valid 200 13679
+export CASE-B04 V1 11 valid 200 14017
+export CASE-B04 V2 12 valid 200 14306

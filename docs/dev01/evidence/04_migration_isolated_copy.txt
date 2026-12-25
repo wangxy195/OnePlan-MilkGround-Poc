@@ -1,0 +1,15 @@
+=== isolated copy of v0.1 backup: tmp/verify_iso.sqlite3 ===
+--- before migrate ---
+scenarios 4 runs 4 platform_tables 0
+--- migrate ---
+Operations to perform:
+  Apply all migrations: platform_core, poc, sessions
+Running migrations:
+  Applying platform_core.0001_initial... OK
+  Applying sessions.0001_initial... OK
+exit=0
+--- seed_dev01 ---
+DEV-01 synthetic master data ready. Existing data kept.
+--- after ---
+scenarios 4 runs 4 platform_tables 41 rules 10
+integrity ok

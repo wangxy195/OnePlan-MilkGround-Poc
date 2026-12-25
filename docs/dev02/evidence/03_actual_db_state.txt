@@ -1,0 +1,20 @@
+56 objects imported automatically (use -v 2 for details).
+
+scenarios 17 poc_runs 4
+data_versions 14 non_ref 13
+rules total 27 dev02 17 [('R-M-001', '演示假设'), ('R-M-002', '演示假设'), ('R-M-003', '演示假设'), ('R-M-004', '演示假设'), ('R-M-005', '演示假设'), ('R-M-006', '演示假设'), ('R-M-007', '演示假设'), ('R-M-008', '演示假设'), ('R-S-001', '演示假设'), ('R-S-002', '演示假设'), ('R-S-003', '演示假设'), ('R-S-004', '演示假设'), ('R-S-005', '演示假设'), ('R-D-001', '演示假设'), ('R-D-002', '演示假设'), ('R-D-003', '演示假设'), ('R-D-004', '待确认')]
+plan_runs total 87
+MAIN  SCN-0005 runs 49 50 51 stale? False
+CASE-A01 V0 SCN-0006 runs 52 53 54 stale? False
+CASE-A01 V1 SCN-0007 runs 55 56 57 stale? False
+CASE-A01 V2 SCN-0008 runs 58 59 60 stale? False
+CASE-A02 V0 SCN-0009 runs 61 62 63 stale? False
+CASE-A02 V1 SCN-0010 runs 64 65 66 stale? False
+CASE-A02 V2 SCN-0011 runs 67 68 69 stale? False
+CASE-A03 V0 SCN-0012 runs 70 71 72 stale? False
+CASE-A03 V1 SCN-0013 runs 73 74 75 stale? False
+CASE-A03 V2 SCN-0014 runs 76 77 78 stale? False
+CASE-A04 V0 SCN-0015 runs 79 80 81 stale? False
+CASE-A04 V1 SCN-0016 runs 82 83 84 stale? False
+CASE-A04 V2 SCN-0017 runs 85 86 87 stale? False
+versions with valid daily run 13

@@ -1,0 +1,9 @@
+backup before 0005: (17, 4, 14, 27)
+copy migrate rc= 0
+Operations to perform:
+  Apply all migrations: platform_core, poc, sessions
+Running migrations:
+  Applying platform_core.0005_dev03_cold_transfer... OK
+after migrate: (17, 4, 14, 27)
+copy seed_dev03 rc= 0 DEV-03 synthetic cold-chain cases and DEV03-1.0 rules ready. Existing data kept.
+after seed: (29, 4, 26, 37)

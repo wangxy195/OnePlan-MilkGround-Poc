@@ -1,0 +1,16 @@
+50 objects imported automatically (use -v 2 for details).
+
+/ 200 26820
+/master/skus/ 200 26748
+/master/business-rules/ 200 32653
+/data/import/ 200 30084
+/data/export/ 200 30106
+/data/validation/ 200 27772
+/data/records/ 200 23468
+/scenarios/ 200 25325
+/runs/ 200 25236
+/risks/ 200 25992
+/s/2/ 200 27604
+/s/4/ 200 29015
+/pending/mps-plan/ 200 23138
+exit=0

@@ -1,0 +1,27 @@
+60 objects imported automatically (use -v 2 for details).
+
+Quantity conservation: total_target = on_time_satisfied + delayed_satisfied + final_unmet
+CASE-B01 V0 260 = 230 + 0 + 30 ok= True
+  trip_qty_sum 130.0 suggested 130.0 segments_qty 130.0
+CASE-B01 V1 260 = 210 + 0 + 50 ok= True
+  trip_qty_sum 110.0 suggested 110.0 segments_qty 110.0
+CASE-B01 V2 260 = 260 + 0 + 0 ok= True
+  trip_qty_sum 160.0 suggested 160.0 segments_qty 160.0
+CASE-B02 V0 100 = 100 + 0 + 0 ok= True
+  trip_qty_sum 100.0 suggested 100.0 segments_qty 100.0
+CASE-B02 V1 100 = 30 + 0 + 70 ok= True
+  trip_qty_sum 30.0 suggested 30.0 segments_qty 30.0
+CASE-B02 V2 100 = 100 + 0 + 0 ok= True
+  trip_qty_sum 100.0 suggested 100.0 segments_qty 100.0
+CASE-B03 V0 110 = 110 + 0 + 0 ok= True
+  trip_qty_sum 110.0 suggested 110.0 segments_qty 119.0
+CASE-B03 V1 110 = 107 + 0 + 3 ok= True
+  trip_qty_sum 107.0 suggested 107.0 segments_qty 184.0
+CASE-B03 V2 110 = 110 + 0 + 0 ok= True
+  trip_qty_sum 110.0 suggested 110.0 segments_qty 160.0
+CASE-B04 V0 100 = 100 + 0 + 0 ok= True
+  trip_qty_sum 100.0 suggested 100.0 segments_qty 100.0
+CASE-B04 V1 100 = 0 + 60 + 40 ok= True
+  trip_qty_sum 60.0 suggested 60.0 segments_qty 60.0
+CASE-B04 V2 100 = 30 + 60 + 10 ok= True
+  trip_qty_sum 90.0 suggested 90.0 segments_qty 90.0

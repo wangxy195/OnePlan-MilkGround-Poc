@@ -1,0 +1,14 @@
+backup before final migrate: scenarios/runs/versions/rules/planruns = (17, 4, 14, 26, 48)
+isolated copy migrate rc = 0
+Operations to perform:
+  Apply all migrations: platform_core, poc, sessions
+Running migrations:
+  Applying platform_core.0004_final_business_fixes... OK
+after migrate: scenarios/runs/versions/rules/planruns = (17, 4, 14, 26, 48)
+seed_dev02 rc = 0 DEV-02 synthetic demo data, DEV02-1.0 rules and CASE-A01~A04 ready. Existing data kept.
+after seed_dev02: scenarios/runs/versions/rules/planruns = (17, 4, 14, 27, 48)
+platform_core_planrun cols: id,run_type,rule_version,input_hash,snapshot,result,assumptions,warnings,status,created_at,confirmed_at,data_version_id,input_revision,master_snapshot,source_run_id,scenario_id,selected_demand_version_id,parent_run_id
+platform_core_semibatchplan cols: id,plan_date,shift_code,batch_code,good_qty,raw_input_qty,yield_rate,hours_used,extra_qty,note,data_version_id,factory_id,line_id,plan_run_id,semi_finished_id,uom_id,available_time,consumed_qty,dependent_skus,end_time,remaining_qty,start_time
+platform_core_planresult cols: id,plan_date,quantity,rule_version,status,created_at,data_version_id,factory_id,line_id,sku_id,uom_id,note,shift_code,plan_run_id,available_time,batch_code,completion_time,expected_release_time,release_status,start_time
+platform_core_frozenproductionplan cols: id,plan_date,shift_code,frozen_qty,release_time,data_nature,data_version_id,factory_id,line_id,sku_id,uom_id,completion_time,source_doc_no,batch_no,source_line_no,supply_node_id
+platform_core_scenarioratiooverride cols: id,split_ratio,updated_at,note,data_version_id,relation_id

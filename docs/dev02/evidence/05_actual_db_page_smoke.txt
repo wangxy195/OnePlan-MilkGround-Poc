@@ -1,0 +1,59 @@
+56 objects imported automatically (use -v 2 for details).
+
+sop_diff 200 32990
+sop_weekly 200 30805
+sop_balance 200 37796
+sop_guarantee 200 31373
+mps_plan 200 36540
+mps_allocation 200 30716
+mps_capacity 200 37289
+mps_material 200 31373
+mps_matrix 200 28723
+daily_plan 200 39592
+plan_adjust 200 36403
+daily_matrix 200 28808
+daily_semi 200 30030
+quality_fulfillment 200 38992
+simulation_compare 200 37887
+scenario_workspace 200 107278
+export SCN-0005 MAIN  S&OP 49 valid 200 13329
+export SCN-0005 MAIN  MPS 50 valid 200 13184
+export SCN-0005 MAIN  日计划 51 valid 200 13428
+export SCN-0006 CASE-A01 V0 S&OP 52 valid 200 13641
+export SCN-0006 CASE-A01 V0 MPS 53 valid 200 12864
+export SCN-0006 CASE-A01 V0 日计划 54 valid 200 13097
+export SCN-0007 CASE-A01 V1 S&OP 55 valid 200 13765
+export SCN-0007 CASE-A01 V1 MPS 56 valid 200 12916
+export SCN-0007 CASE-A01 V1 日计划 57 valid 200 13278
+export SCN-0008 CASE-A01 V2 S&OP 58 valid 200 13718
+export SCN-0008 CASE-A01 V2 MPS 59 valid 200 12917
+export SCN-0008 CASE-A01 V2 日计划 60 valid 200 13202
+export SCN-0009 CASE-A02 V0 S&OP 61 valid 200 13234
+export SCN-0009 CASE-A02 V0 MPS 62 valid 200 12953
+export SCN-0009 CASE-A02 V0 日计划 63 valid 200 13111
+export SCN-0010 CASE-A02 V1 S&OP 64 valid 200 13232
+export SCN-0010 CASE-A02 V1 MPS 65 valid 200 12917
+export SCN-0010 CASE-A02 V1 日计划 66 valid 200 13082
+export SCN-0011 CASE-A02 V2 S&OP 67 valid 200 13234
+export SCN-0011 CASE-A02 V2 MPS 68 valid 200 12831
+export SCN-0011 CASE-A02 V2 日计划 69 valid 200 13000
+export SCN-0012 CASE-A03 V0 S&OP 70 valid 200 13041
+export SCN-0012 CASE-A03 V0 MPS 71 valid 200 13190
+export SCN-0012 CASE-A03 V0 日计划 72 valid 200 12969
+export SCN-0013 CASE-A03 V1 S&OP 73 valid 200 13039
+export SCN-0013 CASE-A03 V1 MPS 74 valid 200 13322
+export SCN-0013 CASE-A03 V1 日计划 75 valid 200 13049
+export SCN-0014 CASE-A03 V2 S&OP 76 valid 200 13044
+export SCN-0014 CASE-A03 V2 MPS 77 valid 200 13365
+export SCN-0014 CASE-A03 V2 日计划 78 valid 200 13150
+export SCN-0015 CASE-A04 V0 S&OP 79 valid 200 13095
+export SCN-0015 CASE-A04 V0 MPS 80 valid 200 12982
+export SCN-0015 CASE-A04 V0 日计划 81 valid 200 13134
+export SCN-0016 CASE-A04 V1 S&OP 82 valid 200 13092
+export SCN-0016 CASE-A04 V1 MPS 83 valid 200 12939
+export SCN-0016 CASE-A04 V1 日计划 84 valid 200 13052
+export SCN-0017 CASE-A04 V2 S&OP 85 valid 200 13095
+export SCN-0017 CASE-A04 V2 MPS 86 valid 200 12872
+export SCN-0017 CASE-A04 V2 日计划 87 valid 200 13081
+pending dual-source 200 True
+pending cold-pooling 200 True

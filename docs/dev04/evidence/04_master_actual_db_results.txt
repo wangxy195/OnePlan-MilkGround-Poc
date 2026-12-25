@@ -1,0 +1,20 @@
+60 objects imported automatically (use -v 2 for details).
+
+MASTER-A V0 SCN-0034 rev 1
+  S&OP 97 {'total_demand': '730', 'total_covered': '100', 'total_gap': '630'} stale False
+  MPS 98 {'total_gap': '630', 'planned_total': '50', 'remaining_total': '570', 'requirement_after_frozen': '580', 'extra_production': '40'} stale False
+  日计划 99 {'总需求': '730', '按期满足量（全需求口径）': '200', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '530', '额外库存（生产）': '0', '剩余库存供给': '0'} stale False
+MASTER-A V1 SCN-0035 rev 1
+  S&OP 100 {'total_demand': '900', 'total_covered': '100', 'total_gap': '800'} stale False
+  MPS 101 {'total_gap': '800', 'planned_total': '198', 'remaining_total': '593', 'requirement_after_frozen': '750', 'extra_production': '41'} stale False
+  日计划 102 {'总需求': '900', '按期满足量（全需求口径）': '348', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '552', '额外库存（生产）': '0', '剩余库存供给': '0'} stale False
+MASTER-A V2 SCN-0036 rev 1
+  S&OP 103 {'total_demand': '900', 'total_covered': '100', 'total_gap': '800'} stale False
+  MPS 104 {'total_gap': '800', 'planned_total': '325', 'remaining_total': '466', 'requirement_after_frozen': '750', 'extra_production': '41'} stale False
+  日计划 105 {'总需求': '900', '按期满足量（全需求口径）': '475', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '425', '额外库存（生产）': '0', '剩余库存供给': '0'} stale False
+MASTER-B V0 SCN-0037 rev 1
+  13 {'total_target': '150', 'existing_ontime': '30', 'existing_delayed': '0', 'pre_net_requirement': '120', 'suggested_total': '120', 'executable_total': '120', 'new_ontime': '120', 'new_delayed': '0', 'on_time_satisfied': '150', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True} stale False
+MASTER-B V1 SCN-0038 rev 1
+  14 {'total_target': '150', 'existing_ontime': '30', 'existing_delayed': '0', 'pre_net_requirement': '120', 'suggested_total': '70', 'executable_total': '70', 'new_ontime': '70', 'new_delayed': '0', 'on_time_satisfied': '100', 'delayed_satisfied': '0', 'final_unmet': '50', 'satisfaction_rate': '66.67', 'equation_ok': True} stale False
+MASTER-B V2 SCN-0039 rev 1
+  15 {'total_target': '150', 'existing_ontime': '30', 'existing_delayed': '0', 'pre_net_requirement': '120', 'suggested_total': '120', 'executable_total': '120', 'new_ontime': '120', 'new_delayed': '0', 'on_time_satisfied': '150', 'delayed_satisfied': '0', 'final_unmet': '0', 'satisfaction_rate': '100', 'equation_ok': True} stale False

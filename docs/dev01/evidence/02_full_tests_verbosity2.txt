@@ -1,0 +1,76 @@
+Found 22 test(s).
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Operations to perform:
+  Synchronize unmigrated apps: messages, staticfiles
+  Apply all migrations: platform_core, poc, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying poc.0001_initial... OK
+  Applying platform_core.0001_initial... OK
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+test_b04_cross_leg_and_window_validation (platform_core.tests.test_dev01.ImportTests.test_b04_cross_leg_and_window_validation) ... ok
+test_invalid_cells_blank_not_zero_and_foreign_key_errors (platform_core.tests.test_dev01.ImportTests.test_invalid_cells_blank_not_zero_and_foreign_key_errors) ... ok
+test_normal_import_all_templates_preview_then_confirm_and_duplicate_guard (platform_core.tests.test_dev01.ImportTests.test_normal_import_all_templates_preview_then_confirm_and_duplicate_guard) ... ok
+test_template_download_headers_match (platform_core.tests.test_dev01.ImportTests.test_template_download_headers_match) ... ok
+test_transaction_rollback_on_failure (platform_core.tests.test_dev01.ImportTests.test_transaction_rollback_on_failure) ... ok
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+test_master_crud_search_filter_pagination_and_reference_protection (platform_core.tests.test_dev01.MasterDataTests.test_master_crud_search_filter_pagination_and_reference_protection) ... ok
+test_rule_confirmation_status_distinct (platform_core.tests.test_dev01.MasterDataTests.test_rule_confirmation_status_distinct) ... ok
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+test_dashboard_menu_all_sections_and_pages (platform_core.tests.test_dev01.PageAndExportTests.test_dashboard_menu_all_sections_and_pages) ... System check identified no issues (0 silenced).
+ok
+test_export_all_datasets_and_import_records_pages (platform_core.tests.test_dev01.PageAndExportTests.test_export_all_datasets_and_import_records_pages) ... ok
+test_page_table_and_excel_export_consistency (platform_core.tests.test_dev01.PageAndExportTests.test_page_table_and_excel_export_consistency) ... ok
+test_structured_data_pages_show_imported_rows_and_filter_by_version (platform_core.tests.test_dev01.PageAndExportTests.test_structured_data_pages_show_imported_rows_and_filter_by_version) ... ok
++ UOM BOX
++ UOM SET
++ UOM KG
++ UOM TON
++ UOM M3
++ UOM HOUR
+DEV-01 synthetic master data ready. Existing data kept.
+Synthetic V0/V1 scenarios ready. Existing data kept.
+test_long_text_not_broken_and_legacy_formula_unchanged (platform_core.tests.test_dev01.ScenarioAndVersionTests.test_long_text_not_broken_and_legacy_formula_unchanged) ... ok
+test_scenario_data_isolation_clone_and_reference_exclusion (platform_core.tests.test_dev01.ScenarioAndVersionTests.test_scenario_data_isolation_clone_and_reference_exclusion) ... ok
+test_snapshot_immutability_stale_control_and_export_consistency (platform_core.tests.test_dev01.ScenarioAndVersionTests.test_snapshot_immutability_stale_control_and_export_consistency) ... ok
+Synthetic V0/V1 scenarios ready. Existing data kept.
+test_baseline_csrf_and_invalid (poc.tests.POC.test_baseline_csrf_and_invalid) ... ok
+test_capacity_freeze (poc.tests.POC.test_capacity_freeze) ... ok
+test_cases (poc.tests.POC.test_cases) ... ok
+test_dedup_and_transport (poc.tests.POC.test_dedup_and_transport) ... ok
+test_home_and_seed_idempotent (poc.tests.POC.test_home_and_seed_idempotent) ... Synthetic V0/V1 scenarios ready. Existing data kept.
+ok
+test_workflow (poc.tests.POC.test_workflow) ... ok
+test_empty_database_migrate (platform_core.tests.test_dev01.MigrationTests.test_empty_database_migrate) ... ok
+test_v01_database_copy_upgrade_preserves_data (platform_core.tests.test_dev01.MigrationTests.test_v01_database_copy_upgrade_preserves_data) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 1.691s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...

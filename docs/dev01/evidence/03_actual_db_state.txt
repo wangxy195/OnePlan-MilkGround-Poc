@@ -1,0 +1,9 @@
+DB path: OnePlan-MilkGround-Poc/poc.sqlite3
+integrity_check: ok
+migrations: [('platform_core', '0001_initial', '2026-12-24 07:00:43.761450'), ('poc', '0001_initial', '2026-12-24 06:30:33.628872'), ('sessions', '0001_initial', '2026-12-24 07:00:43.763836')]
+scenarios: [(1, 'A', 'V0 基准', 1, None, 1), (2, 'A', 'V1 包材延期', 0, 1, 1), (3, 'B', 'V0 基准', 1, None, 1), (4, 'B', 'V1 主批次延迟', 0, 3, 1)]
+runs: [(1, 1, 1, 'DEMO-0.1', None), (2, 2, 1, 'DEMO-0.1', None), (3, 3, 1, 'DEMO-0.1', None), (4, 4, 1, 'DEMO-0.1', None)]
+platform tables: 41
+data_versions: [('REF-BASE', '历史参考数据（不参与场景计算）', 1)]
+master counts: {'uom': 6, 'productfamily': 2, 'sku': 3, 'semifinished': 1, 'factory': 2, 'productionline': 3, 'warehouse': 3, 'zone': 2, 'supplynode': 6, 'supplyrelation': 5, 'businessrule': 10, 'tempzonecompatibility': 9}
+rule confirmation: [('待确认', 1), ('演示假设', 9)]

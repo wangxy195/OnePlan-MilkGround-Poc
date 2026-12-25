@@ -1,0 +1,93 @@
+60 objects imported automatically (use -v 2 for details).
+
+# 历史说明：本地演示库保留旧哈希运行并标记过期；本文件仅列各版本当前最新有效运行（DEV-02 FINAL+F01/F02 口径）
+=== MAIN-DEV02 - / SCN-0005 rev=1 ===
+ S&OP {'总需求': '1780', '按期覆盖': '350', '缺口合计': '1430', '缺口行数': '7', '覆盖率(%)': '19.66'}
+ MPS {'S&OP 排产前净需求': '1430', 'MPS 新增排产量': '1290', 'MPS 未安排生产量': '60', 'MPS 缺口覆盖率(%)': '90.21', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '1780', 'spot_covered_on_time': '230', 'confirmed_covered_on_time': '120', 'stock_confirmed_covered_on_time': '350', 'pre_production_net_requirement': '1430', 'frozen_counted_supply': '80', 'frozen_applied_to_requirement': '80', 'requirement_after_frozen': '1350', 'new_planned_total': '1290', 'mps_remaining_unplanned': '60', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+   remgap SKU-450-A 2026-12-12 60
+ GROSS {'总需求': '1780', '按期满足量（全需求口径）': '1270', '延期可满足量（全需求口径）': '450', '最终未满足量（全需求口径）': '60', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '920', '延期可满足量': '450', '未满足量': '60'}
+=== CASE-A01 V0 / SCN-0006 rev=1 ===
+ S&OP {'总需求': '880', '按期覆盖': '150', '缺口合计': '730', '缺口行数': '14', '覆盖率(%)': '17.05'}
+ MPS {'S&OP 排产前净需求': '730', 'MPS 新增排产量': '730', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '100', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '880', 'spot_covered_on_time': '150', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '150', 'pre_production_net_requirement': '730', 'frozen_counted_supply': '0', 'frozen_applied_to_requirement': '0', 'requirement_after_frozen': '730', 'new_planned_total': '730', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+ GROSS {'总需求': '880', '按期满足量（全需求口径）': '880', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '730', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A01 V1 / SCN-0007 rev=1 ===
+ S&OP {'总需求': '1150', '按期覆盖': '150', '缺口合计': '1000', '缺口行数': '17', '覆盖率(%)': '13.04'}
+ MPS {'S&OP 排产前净需求': '1000', 'MPS 新增排产量': '1009', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '100', '额外库存（最小起做量等）': '9'} stale? False
+   reconciliation {'total_demand': '1150', 'spot_covered_on_time': '150', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '150', 'pre_production_net_requirement': '1000', 'frozen_counted_supply': '0', 'frozen_applied_to_requirement': '0', 'requirement_after_frozen': '1000', 'new_planned_total': '1009', 'mps_remaining_unplanned': '0', 'min_batch_extra': '9', 'extra_production_inventory': '9'}
+ GROSS {'总需求': '1150', '按期满足量（全需求口径）': '1150', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '9', '剩余库存供给': '0'}
+ NET {'按期满足量': '1000', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A01 V2 / SCN-0008 rev=1 ===
+ S&OP {'总需求': '1150', '按期覆盖': '350', '缺口合计': '800', '缺口行数': '15', '覆盖率(%)': '30.43'}
+ MPS {'S&OP 排产前净需求': '800', 'MPS 新增排产量': '809', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '100', '额外库存（最小起做量等）': '9'} stale? False
+   reconciliation {'total_demand': '1150', 'spot_covered_on_time': '150', 'confirmed_covered_on_time': '200', 'stock_confirmed_covered_on_time': '350', 'pre_production_net_requirement': '800', 'frozen_counted_supply': '0', 'frozen_applied_to_requirement': '0', 'requirement_after_frozen': '800', 'new_planned_total': '809', 'mps_remaining_unplanned': '0', 'min_batch_extra': '9', 'extra_production_inventory': '9'}
+ GROSS {'总需求': '1150', '按期满足量（全需求口径）': '1150', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '9', '剩余库存供给': '0'}
+ NET {'按期满足量': '800', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A02 V0 / SCN-0009 rev=1 ===
+ S&OP {'总需求': '1400', '按期覆盖': '0', '缺口合计': '1400', '缺口行数': '8', '覆盖率(%)': '0'}
+ MPS {'S&OP 排产前净需求': '1400', 'MPS 新增排产量': '1340', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '95.71', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '1400', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '0', 'pre_production_net_requirement': '1400', 'frozen_counted_supply': '60', 'frozen_applied_to_requirement': '60', 'requirement_after_frozen': '1340', 'new_planned_total': '1340', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+ GROSS {'总需求': '1400', '按期满足量（全需求口径）': '1400', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '1400', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A02 V1 / SCN-0010 rev=1 ===
+ S&OP {'总需求': '1400', '按期覆盖': '0', '缺口合计': '1400', '缺口行数': '8', '覆盖率(%)': '0'}
+ MPS {'S&OP 排产前净需求': '1400', 'MPS 新增排产量': '1340', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '95.71', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '1400', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '0', 'pre_production_net_requirement': '1400', 'frozen_counted_supply': '60', 'frozen_applied_to_requirement': '60', 'requirement_after_frozen': '1340', 'new_planned_total': '1340', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+ GROSS {'总需求': '1400', '按期满足量（全需求口径）': '1400', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '1400', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A02 V2 / SCN-0011 rev=1 ===
+ S&OP {'总需求': '1400', '按期覆盖': '0', '缺口合计': '1400', '缺口行数': '8', '覆盖率(%)': '0'}
+ MPS {'S&OP 排产前净需求': '1400', 'MPS 新增排产量': '1340', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '95.71', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '1400', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '0', 'pre_production_net_requirement': '1400', 'frozen_counted_supply': '60', 'frozen_applied_to_requirement': '60', 'requirement_after_frozen': '1340', 'new_planned_total': '1340', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+ GROSS {'总需求': '1400', '按期满足量（全需求口径）': '1400', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '1400', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A03 V0 / SCN-0012 rev=1 ===
+ S&OP {'总需求': '400', '按期覆盖': '0', '缺口合计': '400', '缺口行数': '2', '覆盖率(%)': '0'}
+ MPS {'S&OP 排产前净需求': '400', 'MPS 新增排产量': '400', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '100', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '400', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '0', 'pre_production_net_requirement': '400', 'frozen_counted_supply': '0', 'frozen_applied_to_requirement': '0', 'requirement_after_frozen': '400', 'new_planned_total': '400', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+   semi SF-SPLIT-B001 500 2026-12-10 08:00 2026-12-10 09:15 cons 500 rem 0
+   semi SF-SPLIT-B002 300 2026-12-10 09:15 2026-12-10 10:00 cons 300 rem 0
+ GROSS {'总需求': '400', '按期满足量（全需求口径）': '400', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '400', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A03 V1 / SCN-0013 rev=1 ===
+ S&OP {'总需求': '500', '按期覆盖': '0', '缺口合计': '500', '缺口行数': '2', '覆盖率(%)': '0'}
+ MPS {'S&OP 排产前净需求': '500', 'MPS 新增排产量': '333', 'MPS 未安排生产量': '167', 'MPS 缺口覆盖率(%)': '66.6', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '500', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '0', 'pre_production_net_requirement': '500', 'frozen_counted_supply': '0', 'frozen_applied_to_requirement': '0', 'requirement_after_frozen': '500', 'new_planned_total': '333', 'mps_remaining_unplanned': '167', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+   remgap SKU-SPLIT-A 2026-12-10 167
+   semi SF-SPLIT-B001 500 2026-12-10 08:00 2026-12-10 09:15 cons 500 rem 0
+   semi SF-SPLIT-B002 200 2026-12-10 09:15 2026-12-10 09:45 cons 166 rem 34
+ GROSS {'总需求': '500', '按期满足量（全需求口径）': '333', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '167', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '333', '延期可满足量': '0', '未满足量': '167'}
+=== CASE-A03 V2 / SCN-0014 rev=1 ===
+ S&OP {'总需求': '640', '按期覆盖': '0', '缺口合计': '640', '缺口行数': '2', '覆盖率(%)': '0'}
+ MPS {'S&OP 排产前净需求': '640', 'MPS 新增排产量': '640', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '100', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '640', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '0', 'stock_confirmed_covered_on_time': '0', 'pre_production_net_requirement': '640', 'frozen_counted_supply': '0', 'frozen_applied_to_requirement': '0', 'requirement_after_frozen': '640', 'new_planned_total': '640', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+   semi SF-SPLIT-B001 500 2026-12-10 08:00 2026-12-10 09:15 cons 500 rem 0
+   semi SF-SPLIT-B002 500 2026-12-10 09:15 2026-12-10 10:30 cons 500 rem 0
+   semi SF-SPLIT-B003 280 2026-12-10 10:30 2026-12-10 11:12 cons 280 rem 0
+ GROSS {'总需求': '640', '按期满足量（全需求口径）': '640', '延期可满足量（全需求口径）': '0', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '640', '延期可满足量': '0', '未满足量': '0'}
+=== CASE-A04 V0 / SCN-0015 rev=1 ===
+ S&OP {'总需求': '500', '按期覆盖': '40', '缺口合计': '460', '缺口行数': '3', '覆盖率(%)': '8'}
+ MPS {'S&OP 排产前净需求': '460', 'MPS 新增排产量': '340', 'MPS 未安排生产量': '90', 'MPS 缺口覆盖率(%)': '73.91', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '500', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '40', 'stock_confirmed_covered_on_time': '40', 'pre_production_net_requirement': '460', 'frozen_counted_supply': '30', 'frozen_applied_to_requirement': '30', 'requirement_after_frozen': '430', 'new_planned_total': '340', 'mps_remaining_unplanned': '90', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+   remgap SKU-CASE-A 2026-12-09 90
+ GROSS {'总需求': '500', '按期满足量（全需求口径）': '310', '延期可满足量（全需求口径）': '100', '最终未满足量（全需求口径）': '90', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '270', '延期可满足量': '100', '未满足量': '90'}
+=== CASE-A04 V1 / SCN-0016 rev=1 ===
+ S&OP {'总需求': '500', '按期覆盖': '40', '缺口合计': '460', '缺口行数': '3', '覆盖率(%)': '8'}
+ MPS {'S&OP 排产前净需求': '460', 'MPS 新增排产量': '180', 'MPS 未安排生产量': '250', 'MPS 缺口覆盖率(%)': '39.13', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '500', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '40', 'stock_confirmed_covered_on_time': '40', 'pre_production_net_requirement': '460', 'frozen_counted_supply': '30', 'frozen_applied_to_requirement': '30', 'requirement_after_frozen': '430', 'new_planned_total': '180', 'mps_remaining_unplanned': '250', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+   remgap SKU-CASE-A 2026-12-09 90
+   remgap SKU-CASE-A 2026-12-10 160
+ GROSS {'总需求': '500', '按期满足量（全需求口径）': '150', '延期可满足量（全需求口径）': '100', '最终未满足量（全需求口径）': '250', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '110', '延期可满足量': '100', '未满足量': '250'}
+=== CASE-A04 V2 / SCN-0017 rev=1 ===
+ S&OP {'总需求': '500', '按期覆盖': '40', '缺口合计': '460', '缺口行数': '3', '覆盖率(%)': '8'}
+ MPS {'S&OP 排产前净需求': '460', 'MPS 新增排产量': '430', 'MPS 未安排生产量': '0', 'MPS 缺口覆盖率(%)': '93.48', '额外库存（最小起做量等）': '0'} stale? False
+   reconciliation {'total_demand': '500', 'spot_covered_on_time': '0', 'confirmed_covered_on_time': '40', 'stock_confirmed_covered_on_time': '40', 'pre_production_net_requirement': '460', 'frozen_counted_supply': '30', 'frozen_applied_to_requirement': '30', 'requirement_after_frozen': '430', 'new_planned_total': '430', 'mps_remaining_unplanned': '0', 'min_batch_extra': '0', 'extra_production_inventory': '0'}
+ GROSS {'总需求': '500', '按期满足量（全需求口径）': '400', '延期可满足量（全需求口径）': '100', '最终未满足量（全需求口径）': '0', '额外库存（生产）': '0', '剩余库存供给': '0'}
+ NET {'按期满足量': '360', '延期可满足量': '100', '未满足量': '0'}
