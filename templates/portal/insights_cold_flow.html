@@ -3,6 +3,9 @@
 <div class="page-head"><div><h1>运输计划 <span class="badge">低温供应计划</span></h1><p>推荐运输计划、车次配载、运输分段、备选方案与异常原因分区呈现；直发与两段中转明确区分。以下结果为模拟建议，确认不构成实际发运指令。</p></div></div>
 {% include 'portal/_context_strip.html' %}
 {% if not run %}<section class="card"><div class="empty">暂无低温调拨计算结果，请先执行低温调拨计算。</div></section>{% elif stale %}<div class="msg warning">当前计算批次 #{{ run.pk }} 已过期，请重新计算。</div>{% else %}
+<div class="toolbar">计算批次 #{{ run.pk }} · 数量单位为箱
+<a class="btn secondary small" href="{% url 'platform:cold_results' %}{{ version_query }}">调拨结果</a>
+<a class="btn secondary small" href="{% url 'platform:cold_run_export' run.pk %}">导出 Excel</a></div>
 {% if transport_kpis %}<div class="transport-kpis">{% for k in transport_kpis %}<div class="stat"><span>{{ k.label }}</span><b>{{ k.value }}</b><small>{{ k.sub }}</small></div>{% endfor %}</div>{% endif %}
 <style>
 .transport-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -34,7 +37,7 @@
 <section class="card plan-panel" data-plan-panel="plan"><h2>推荐运输计划 <span class="badge">模拟建议，需求满足量只计一次</span></h2>
 <div class="table-wrap"><table><thead><tr><th>战区</th><th>SKU</th><th>批次</th><th>运输路径</th><th>车次（第一/第二段）</th><th class="num">数量</th><th>到达</th><th>按期</th><th>供给性质</th><th class="num">重量kg</th><th class="num">容积m³</th><th>说明</th></tr></thead><tbody>
 {% for s in suggestions %}<tr><td>{{ s.zone.code }}</td><td>{{ s.sku.code }}</td><td>{{ s.batch_no }}</td>
-<td class="nowrap"><span class="flow-node">{{ s.source_node.name|default:s.source_node.code|biz_node }}</span>{% if s.route.route_type == '中转' %}<span class="flow-arrow">→</span><span class="flow-node transit">中转接驳仓</span>{% else %}<span class="flow-arrow">→</span>{% endif %}<span class="flow-arrow">→</span><span class="flow-node target">{{ s.target_node.name|default:s.target_node.code|biz_node }}</span><div class="small muted">{{ s.business_flow|biz_route }}</div></td>
+<td class="nowrap"><span class="flow-node">{{ s.source_node.name|default:s.source_node.code|biz_node }}</span>{% if s.route.route_type == '中转' %}<span class="flow-arrow">→</span><span class="flow-node transit">中转接驳仓</span>{% endif %}<span class="flow-arrow">→</span><span class="flow-node target">{{ s.target_node.name|default:s.target_node.code|biz_node }}</span><div class="small muted">{{ s.business_flow|biz_route }}</div></td>
 <td class="small nowrap">{{ s.trip.trip_code }}{% if s.second_trip %} → {{ s.second_trip.trip_code }}{% endif %}<br><span class="badge">{{ s.route.route_type }}</span></td><td class="num">{{ s.qty }}</td><td class="small nowrap">{{ s.arrival_time|date:"m-d H:i" }}</td><td>{% if s.is_on_time %}<span class="pill ok">按期</span>{% else %}<span class="pill warn">延期</span>{% endif %}</td><td>{{ s.supply_status }}</td><td class="num">{{ s.weight_kg }}</td><td class="num">{{ s.volume_m3 }}</td><td class="small"><span class="reason-clip" title="{{ s.reason }}">{{ s.reason }}</span></td></tr>
 {% empty %}<tr><td colspan="12" class="empty">无调拨建议</td></tr>{% endfor %}</tbody></table></div>
 <p class="tip" style="margin:6px 0 0">候选方案与推荐方案分开展示；推荐运输计划为模拟建议，确认不代表真实下单、锁库或发运。</p></section>

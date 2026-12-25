@@ -7,8 +7,19 @@ from ..navigation import PENDING
 from ..models import (DataVersion, Uom, ProductFamily, SKU, SemiFinished, Factory, ProductionLine,
                       Warehouse, Zone, SupplyNode, SupplyRelation, BusinessRule, DemandVersion,
                       DemandLine, FinishedInventorySupply, CaseScope, WarehouseBatchInventory,
-                      ImportJob)
+                      ImportJob, PlanRun, TransferRun)
 from .master import _active
+from ..business_context import is_rich
+from ..services.plan_engine import latest_run, is_stale
+from ..services.transfer_engine import latest_transfer_run, is_transfer_stale
+
+
+def _demo_run(dv):
+    if dv.scenario.chain == 'B':
+        run = latest_transfer_run(dv)
+        return run if run and not is_transfer_stale(run) else None
+    run = latest_run(dv, '日计划')
+    return run if run and not is_stale(run) else None
 
 
 def _current_runs():
@@ -83,6 +94,12 @@ def scenarios(request):
     for item in items:
         item['version'] = DataVersion.objects.filter(scenario=item['scenario']).first()
         item['run_count'] = item['scenario'].runs.count()
+        dv = item['version']
+        if is_rich(dv):
+            item['rich'] = True
+            item['run'] = _demo_run(dv)
+            model = TransferRun if dv.scenario.chain == 'B' else PlanRun
+            item['run_count'] = model.objects.filter(data_version=dv).count()
     versions = DataVersion.objects.select_related('scenario').order_by('pk')
     return render(request, 'portal/scenarios.html', {
         'items': items, 'versions': versions, 'nav_code': 'scenario-manage',
@@ -162,4 +179,16 @@ def risks(request):
             if '缺口' in name or '覆盖' in name:
                 rows.append({'scenario': item['scenario'], 'run': run, 'metric': name, 'value': value,
                              'is_gap': '缺口' in name and value > 0})
+    for dv in DataVersion.objects.filter(is_reference=False, scenario__isnull=False).select_related('scenario', 'source'):
+        if not is_rich(dv):
+            continue
+        run = _demo_run(dv)
+        if run:
+            rec = run.result['reconciliation']
+            if dv.scenario.chain == 'A':
+                rec = rec['demand_scope']
+            for key, metric in [('final_unmet', '最终缺口'), ('delayed_satisfied', '延期可满足')]:
+                value = rec[key]
+                rows.append(dict(scenario=dv.scenario, version=dv, run=run, metric=metric,
+                                 value=value, is_gap=float(value) > 0))
     return render(request, 'portal/risks.html', {'rows': rows, 'nav_code': 'risks'})

@@ -22,7 +22,7 @@ from ..services.plan_engine import (
 from ..services.plan_inputs import load_scenario_inputs, RULE_VERSION
 from ..services.plan_export import build_plan_run_xlsx
 from ..services.versioning import clone_scenario_data
-from ..business_context import resolve_version, chain_of_version, set_selected_version, current_group_versions
+from ..business_context import resolve_version, chain_of_version, set_selected_version, current_group_versions, decision_compare_url
 from poc.models import Scenario
 
 
@@ -136,15 +136,32 @@ def sop_guarantee(request):
     ctx = _base_ctx(request, dv, 'sop-guarantee', '保供分析')
     run = latest_run(dv, 'S&OP') if dv else None
     guarantee_rows = []
-    if run:
-        run.stale = is_stale(run)
+    stale = bool(run and is_stale(run))
+    if dv and not stale:
+        demand = run.selected_demand_version if run else DemandVersion.objects.filter(
+            data_version=dv, status='已发布').order_by('-version_no', '-pk').first()
+        ctx['no_input'] = not demand or not demand.lines.exists()
+    if run and not stale and not ctx.get('no_input'):
         balance = {(r['sku_id'], r['node_id'], r['gap_date']): r for r in (run.result or {}).get('balance_rows', [])}
         mps = latest_run(dv, 'MPS')
         mps_remaining = {}
-        if mps and not is_stale(mps):
+        reasons = {}
+        valid_mps = mps and mps.selected_demand_version_id == run.selected_demand_version_id and not is_stale(mps)
+        daily = latest_run(dv, '日计划')
+        if valid_mps and daily and daily.source_run_id == mps.pk and not is_stale(daily):
+            ctx['daily'] = daily
+        if valid_mps:
             for g in (mps.result or {}).get('remaining_gaps', []):
                 key = (g['sku_id'], g['node_id'], g['gap_date'])
                 mps_remaining[key] = mps_remaining.get(key, Decimal('0')) + Decimal(g['gap_qty'])
+                if g.get('reason'):
+                    reasons[(g['sku_code'], g['node_code'], g['gap_date'])] = g['reason']
+        if 'daily' in ctx:
+            ctx['fulfillment'] = [
+                dict(row, mps_reason=reasons.get((row['sku_code'], row['node_code'], row['demand_date']))
+                     if Decimal(row['unmet_qty']) > 0 else None)
+                for row in ctx['daily'].result.get('gross_fulfillment', [])
+            ]
         for gap in (run.result or {}).get('gap_rows', []):
             key = (gap['sku_id'], gap['node_id'], gap['gap_date'])
             bal = balance.get(key, {})
@@ -158,7 +175,7 @@ def sop_guarantee(request):
                 level, badge = '中', 'warn'
             else:
                 level, badge = '低', 'gray'
-            remaining = mps_remaining.get(key)
+            remaining = mps_remaining.get(key, Decimal(0)) if valid_mps else None
             if remaining is None:
                 advice = '尚未生成可用的 MPS 计划，建议先运行 MPS 评估可补产量。'
             elif remaining <= 0:
@@ -174,7 +191,7 @@ def sop_guarantee(request):
                 'level': level, 'badge': badge, 'advice': advice, 'reason': gap['reason'],
             })
         guarantee_rows.sort(key=lambda r: (-Decimal(r['gap_ratio']), r['gap_date'], r['sku_code']))
-    ctx.update({'run': run, 'stale': bool(run and is_stale(run)), 'guarantee_rows': guarantee_rows})
+    ctx.update({'run': run, 'stale': stale, 'guarantee_rows': guarantee_rows})
     return render(request, 'portal/sop_guarantee.html', ctx)
 
 
@@ -599,10 +616,10 @@ def quality_fulfillment(request):
         metrics = (run.result or {}).get('fulfillment_metrics', [])
     ctx.update({'run': run, 'stale': stale, 'rows': rows, 'fulfillment': fulfillment,
                 'fulfillment_metrics': metrics,
-                'gross_fulfillment': (run.result or {}).get('gross_fulfillment', []) if run else [],
-                'gross_metrics': (run.result or {}).get('gross_fulfillment_metrics', []) if run else [],
-                'reconciliation': (run.result or {}).get('reconciliation', {}) if run else {},
-                'release_params': (run.result or {}).get('release_params', []) if run else []})
+                'gross_fulfillment': (run.result or {}).get('gross_fulfillment', []) if run and not stale else [],
+                'gross_metrics': (run.result or {}).get('gross_fulfillment_metrics', []) if run and not stale else [],
+                'reconciliation': (run.result or {}).get('reconciliation', {}) if run and not stale else {},
+                'release_params': (run.result or {}).get('release_params', []) if run and not stale else []})
     return render(request, 'portal/quality_fulfillment.html', ctx)
 
 
@@ -677,7 +694,8 @@ def weekly_balance(request):
 # P0-05 场景在线调整工作区
 # ---------------------------------------------------------------------------
 def _workspace_editable(dv):
-    return bool(dv and dv.scenario_id and dv.demo_rules_enabled and dv.simulation_version != 'V0')
+    return bool(dv and dv.scenario_id and dv.demo_rules_enabled and dv.simulation_version != 'V0'
+                and not dv.simulation_code.startswith('DEMO-RICH-'))
 
 
 def _bump_revision(dv):
@@ -707,14 +725,6 @@ def _is_cold_domain(dv):
     if code.startswith(('CASE-A', 'MASTER-A')):
         return False
     return bool(dv.scenario and dv.scenario.chain == 'B')
-
-
-def _drill_compare_url(dv):
-    src = dv.source if dv else None
-    if not src or not src.simulation_code or not src.simulation_code.startswith('MASTER-'):
-        return None
-    chain = 'B' if _is_cold_domain(src) else 'A'
-    return reverse('platform:insights_decision_compare') + f'?chain={chain}&case={src.simulation_code}&drill={dv.pk}'
 
 
 @require_POST
@@ -766,7 +776,7 @@ def scenario_workspace(request):
         'nav_code': 'scenario-workspace', 'title': '场景调整工作区', 'dv': dv, 'all_versions': all_versions,
         'editable': _workspace_editable(dv), 'version_query': f'?version={dv.pk}' if dv else '',
         'version_options': all_versions,
-        'compare_url': _drill_compare_url(dv) if dv else None,
+        'compare_url': decision_compare_url(dv) if dv else None,
     }
     if dv:
         demand_versions = list(DemandVersion.objects.filter(data_version=dv).order_by('pk'))
@@ -835,6 +845,16 @@ def scenario_workspace_apply(request):
         return redirect(back)
     action = request.POST.get('action') or ''
     try:
+        if action in ('demand_edit', 'demand_reduce', 'demand_add'):
+            from ..business_context import is_rich
+            if is_rich(dv):
+                archived = DemandVersion.objects.filter(data_version=dv, status='已归档')
+                if action == 'demand_add':
+                    archived = archived.filter(pk=request.POST.get('demand_version') or None)
+                else:
+                    archived = archived.filter(lines__pk=request.POST.get('line_id'))
+                if archived.exists():
+                    raise ValueError('归档需求只读，请调整已发布版本。')
         if action == 'demand_edit':
             line = DemandLine.objects.select_related('demand_version', 'sku').get(pk=request.POST.get('line_id'), demand_version__data_version=dv)
             qty = Decimal((request.POST.get('quantity') or '').strip())

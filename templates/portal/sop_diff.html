@@ -4,7 +4,7 @@
 {% block content %}
 <div class="page-head">
   <div><h1>需求差异</h1><p>对比同一数据版本内两个需求版本的 SKU×节点×日期数量差异（仅分析展示，不参与正式计划计算；计算仅采用已发布版本）。</p></div>
-  <a class="btn secondary" href="{% url 'platform:dataset' 'demand-versions' %}">需求版本数据</a>
+  <a class="btn secondary" href="{% url 'platform:dataset' 'demand-versions' %}{{ version_query }}">需求版本数据</a>
 </div>
 {% include 'portal/_version_bar.html' %}
 {% if not dv %}
@@ -31,7 +31,7 @@
   <div class="table-wrap" style="margin-top:12px"><table>
     <thead><tr><th>需求版本</th><th>状态</th><th>粒度</th><th>需求类型</th><th>说明</th><th>操作</th></tr></thead>
     <tbody>{% for v in demand_versions %}<tr><td>{{ v.code }} · {{ v.name }}</td><td>{{ v.get_status_display }}</td><td>{{ v.granularity }}</td><td>{{ v.get_demand_type_display }}</td><td class="small">{{ v.notes }}</td>
-      <td><form method="post" action="{% url 'platform:demand_copy' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="demand_version" value="{{ v.pk }}"><button class="btn secondary small" type="submit">复制为新草稿</button></form></td></tr>{% endfor %}</tbody>
+      <td>{% if rich_demo %}<a href="{% url 'platform:dataset' 'demand-lines' %}?version={{ dv.pk }}&amp;demand_version={{ v.pk }}">查看明细</a>{% endif %}<form method="post" action="{% url 'platform:demand_copy' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="demand_version" value="{{ v.pk }}"><button class="btn secondary small" type="submit">复制为新草稿</button></form></td></tr>{% endfor %}</tbody>
   </table></div>
   {% endif %}
   {% if error %}<div class="msg error">{{ error }}</div>{% endif %}

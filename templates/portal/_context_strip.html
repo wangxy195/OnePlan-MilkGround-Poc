@@ -1,5 +1,5 @@
 {% load ux %}{% if dv %}<div class="ctx-strip">
-  <span>当前业务域：<b>{% if dv.simulation_code %}{{ dv.simulation_code|biz_scenario }}{% else %}{{ dv.scenario.chain|yesno:"低温供应计划,集成生产计划" }}{% endif %}</b></span>
-  <span>计划版本：<b>{{ dv.code }}</b> · {{ dv.simulation_version|biz_version }}{% if dv.simulation_version %} {{ dv.simulation_version }}{% endif %}{% if dv.source %} <span class="badge">模拟方案</span>{% endif %}</span>
+  <span>当前业务域：<b>{% if dv.simulation_code %}{{ dv.simulation_code|biz_scenario }}{% else %}{% if dv.scenario.chain == 'B' %}低温供应计划{% else %}集成生产计划{% endif %}{% endif %}</b></span>
+  <span>计划版本：<b>{{ dv.code }}</b> · {{ dv.simulation_version|biz_version }}{% if dv.simulation_version %} {{ dv.simulation_version }}{% endif %}{% if dv.source and dv.simulation_version %} <span class="badge">模拟方案</span>{% endif %}</span>
   {% if dv.scenario.chain == 'B' %}<a href="{% url 'platform:cold_workspace' %}?version={{ dv.pk }}">模拟调整</a>{% else %}<a href="{% url 'platform:scenario_workspace' %}?version={{ dv.pk }}">模拟调整</a>{% endif %}
 </div>{% endif %}

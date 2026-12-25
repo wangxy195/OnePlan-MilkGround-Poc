@@ -8,7 +8,7 @@ from ..models import DataVersion, ImportJob
 from ..registry import CRUD, DATASETS
 from ..services.exports import build_xlsx, export_title
 from ..services.importer import TEMPLATES, confirm_import, preview_upload, template_workbook
-from .master import _active
+from .master import _active, dataset_rows
 
 MAX_UPLOAD_SIZE = 5 * 1024 * 1024
 
@@ -144,7 +144,10 @@ def export_dataset(request, key):
     title = export_title(key)
     if not title:
         raise Http404('未知导出数据集')
-    data = build_xlsx(key)
+    rows, context = None, {}
+    if key in DATASETS and request.GET:
+        rows, _, _, _, context = dataset_rows(request, key, DATASETS[key])
+    data = build_xlsx(key, rows, context.get('totals'))
     resp = HttpResponse(data, content_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
     safe = key.replace('/', '_')
     resp['Content-Disposition'] = f'attachment; filename="dev01_{safe}.xlsx"'

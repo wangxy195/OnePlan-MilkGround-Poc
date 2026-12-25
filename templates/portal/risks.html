@@ -11,11 +11,11 @@
     <tr>
       <td>{{ r.scenario.get_chain_display }}</td>
       <td>{{ r.scenario.title|biz_title }} · #{{ r.scenario.pk }}</td>
-      <td>计算批次 #{{ r.run.pk }}（修订 v{{ r.run.revision }}）</td>
+      <td>计算批次 #{{ r.run.pk }}（修订 v{% if r.version %}{{ r.version.revision }}{% else %}{{ r.run.revision }}{% endif %}）</td>
       <td>{{ r.metric }}</td>
       <td class="num">{{ r.value }}</td>
-      <td>{% if r.is_gap %}<span class="pill danger">缺口风险</span>{% else %}<span class="pill ok">正常</span>{% endif %}</td>
-      <td><a class="btn secondary small" href="{% url 'page' r.scenario.pk %}?run={{ r.run.pk }}#results">查看计算</a></td>
+      <td>{% if r.is_gap %}<span class="pill danger">{{ r.metric }}风险</span>{% else %}<span class="pill ok">正常</span>{% endif %}</td>
+      <td><a class="btn secondary small" href="{% if r.version %}{% if r.scenario.chain == 'B' %}{% url 'platform:insights_cold_matrix' %}{% else %}{% url 'platform:sop_guarantee' %}{% endif %}?version={{ r.version.pk }}{% else %}{% url 'page' r.scenario.pk %}?run={{ r.run.pk }}#results{% endif %}">查看计算</a></td>
     </tr>
     {% empty %}<tr><td colspan="7"><div class="empty">暂无已计算结果。</div></td></tr>{% endfor %}
   </table>

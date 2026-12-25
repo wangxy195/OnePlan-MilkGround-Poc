@@ -13,13 +13,13 @@
     <tbody>{% for item in items %}
     <tr>
       <td>{% if item.scenario.chain == 'B' %}低温供应计划{% else %}集成生产计划{% endif %}</td>
-      <td><a href="{% url 'page' item.scenario.pk %}">{{ item.scenario.title|biz_title }}</a></td>
-      <td>{% if item.scenario.baseline %}<span class="badge">基准方案（只读）</span>{% else %}<span class="badge">模拟场景</span>{% endif %}</td>
+      <td><a href="{% if item.rich %}{% url 'platform:insights_workbench' %}?version={{ item.version.pk }}{% else %}{% url 'page' item.scenario.pk %}{% endif %}">{{ item.scenario.title|biz_title }}</a></td>
+      <td>{% if item.rich and item.version.simulation_code %}{{ item.version.simulation_version|biz_version }}{% elif item.scenario.baseline %}<span class="badge">基准方案（只读）</span>{% else %}<span class="badge">模拟场景</span>{% endif %}</td>
       <td>{% if item.version %}{{ item.version.code }}{% else %}<span class="pill gray">未绑定数据版本</span>{% endif %}</td>
-      <td>v{{ item.scenario.revision }}</td>
-      <td>{% if item.run %}计算批次 #{{ item.run.pk }} · {% if item.run.confirmed %}<span class="pill ok">方案已确认</span>{% else %}<span class="pill">草稿</span>{% endif %}{% else %}<span class="pill warn">未计算</span>{% endif %}</td>
+      <td>v{{ item.version.revision|default:item.scenario.revision }}</td>
+      <td>{% if item.run %}计算批次 #{{ item.run.pk }} · {% if item.rich %}{{ item.run.status }}{% elif item.run.confirmed %}<span class="pill ok">方案已确认</span>{% else %}<span class="pill">草稿</span>{% endif %}{% else %}<span class="pill warn">未计算</span>{% endif %}</td>
       <td>{{ item.run_count }}</td>
-      <td><a class="btn secondary small" href="{% url 'page' item.scenario.pk %}">打开场景</a></td>
+      <td><a class="btn secondary small" href="{% if item.rich %}{% url 'platform:insights_workbench' %}?version={{ item.version.pk }}{% else %}{% url 'page' item.scenario.pk %}{% endif %}">打开场景</a></td>
     </tr>
     {% empty %}<tr><td colspan="8"><div class="empty">暂无场景。</div></td></tr>{% endfor %}</tbody>
   </table></div>
@@ -32,7 +32,7 @@
     <tbody>{% for v in versions %}
     <tr>
       <td>{{ v.code }}</td><td>{% if v.scenario %}{{ v.scenario.title|biz_title }}{% else %}{{ v.name|biz_title }}{% endif %}</td>
-      <td>{% if v.scenario_id %}<a href="{% url 'page' v.scenario_id %}">场景 #{{ v.scenario_id }}</a>{% else %}—{% endif %}</td>
+      <td>{% if v.scenario_id %}<a href="{% if rich_demo %}{% url 'platform:insights_workbench' %}?version={{ v.pk }}{% else %}{% url 'page' v.scenario_id %}{% endif %}">场景 #{{ v.scenario_id }}</a>{% else %}—{% endif %}</td>
       <td>{% if v.is_reference %}<span class="pill warn">历史参考（不参与计算）</span>{% else %}<span class="pill">场景专属</span>{% endif %}</td>
       <td>{% if v.source_id %}{{ v.source.code }}{% else %}—{% endif %}</td>
       <td class="small">{{ v.notes }}</td>

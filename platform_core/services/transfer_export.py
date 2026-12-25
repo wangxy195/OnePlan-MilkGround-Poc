@@ -34,7 +34,7 @@ def build_transfer_run_xlsx(run):
     res = run.result or {}
     summary = [
         ['运行编号', f'#{run.pk}'], ['运行类型', '低温动态保供与调拨'], ['规则版本', run.rule_version],
-        ['数据版本', run.data_version.code], ['阶段', run.stage], ['状态', run.status],
+        ['方案名称', run.scenario.title if run.scenario_id else run.data_version.name], ['数量单位', '箱'], ['数据版本', run.data_version.code], ['阶段', run.stage], ['状态', run.status],
         ['输入修订', run.input_revision], ['输入快照哈希', run.input_hash],
         ['选定需求版本', run.selected_demand_version.code if run.selected_demand_version else ''],
         ['父运行', f'#{run.parent_run_id}' if run.parent_run_id else ''],
@@ -47,7 +47,7 @@ def build_transfer_run_xlsx(run):
     _sheet(wb, '运行摘要', ['项目', '值'], summary)
     snap = res.get('selected_demand_version') or {}
     ref = [
-        ['数据版本', run.data_version.code], ['输入修订', run.input_revision], ['输入快照哈希', run.input_hash],
+        ['方案名称', run.scenario.title if run.scenario_id else run.data_version.name], ['数量单位', '箱'], ['数据版本', run.data_version.code], ['输入修订', run.input_revision], ['输入快照哈希', run.input_hash],
         ['需求版本', snap.get('code', '')], ['保供阶段', run.stage],
         ['快照批次数量', len((run.snapshot or {}).get('batches', []))],
         ['快照目标数量', len((run.snapshot or {}).get('targets', []))],
@@ -68,7 +68,7 @@ def build_transfer_run_xlsx(run):
              s.route.route_type if s.route else '', s.trip.trip_code if s.trip else '', str(s.qty), str(s.weight_kg),
              str(s.volume_m3), _local_str(s.arrival_time),
              '是' if s.is_on_time else '否', s.supply_status, s.status, s.reason] for s in sugs])
-    _sheet(wb, '车次及装载', ['车次', '路线', '类型', '车辆', '发车', '到达', '载重上限', '容积上限', '已占载重', '已占容积', '本方案载重', '本方案容积', '剩余载重', '剩余容积', '载重负荷%', '任务'],
+    _sheet(wb, '车次及装载', ['车次', '路线', '类型', '车辆', '发车', '到达', '载重上限', '容积上限', '已占载重', '已占容积', '合计占用kg（含既有）', '合计占用m³（含既有）', '剩余载重', '剩余容积', '载重负荷%', '任务'],
            [[t.get('trip_code', ''), t.get('route_code', ''), t.get('route_type', ''), t.get('vehicle_code', ''),
              t.get('depart', ''), t.get('arrival', ''), t.get('capacity_kg', ''), t.get('capacity_m3', ''),
              t.get('occupied_existing_kg', ''), t.get('occupied_existing_m3', ''), t.get('used_kg', ''),

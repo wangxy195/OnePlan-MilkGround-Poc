@@ -179,9 +179,11 @@ DATASETS = {
     },
     'demand-lines': {
         'model': DemandLine, 'title': '需求明细', 'nav': 'sop-demand', 'group': 'sop',
-        'columns': [('需求版本', 'demand_version.code'), ('SKU', 'sku.code'), ('需求节点', 'node.code'), ('需求日期', 'demand_date'),
+        'columns': [('数据版本', 'demand_version.data_version.code'), ('需求版本', 'demand_version.code'), ('SKU', 'sku.code'),
+                    ('需求节点', 'node.code'), ('需求日期', 'demand_date'), ('交期', 'due_time'),
+                    ('类别', 'demand_kind'), ('预测已含', 'order_included_in_forecast'), ('调整', 'adjust_type'),
                     ('需求数量', 'quantity'), ('单位', 'uom.code'), ('数据性质', 'data_nature'), ('数据来源', 'source')],
-        'search': ['demand_version__code', 'sku__code', 'node__code'], 'select_related': ['demand_version', 'sku', 'node', 'uom'],
+        'search': ['demand_version__code', 'sku__code', 'node__code'], 'select_related': ['demand_version__data_version', 'sku', 'node', 'uom'],
         'filters': [{'param': 'data_version', 'label': '数据版本', 'related': 'demand_version__data_version'},
                     {'param': 'demand_version', 'label': '需求版本', 'fk': lambda: DemandVersion.objects.all()}],
     },

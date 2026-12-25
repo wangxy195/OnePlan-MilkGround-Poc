@@ -20,9 +20,9 @@ def export_title(key):
     return cfg['title'] if cfg else None
 
 
-def export_rows(key):
+def export_rows(key, queryset=None):
     cfg, model = get_export_config(key)
-    qs = model.objects.all()
+    qs = model.objects.all() if queryset is None else queryset
     if cfg.get('select_related'):
         qs = qs.select_related(*cfg['select_related'])
     if cfg.get('order'):
@@ -32,9 +32,9 @@ def export_rows(key):
     return headers, rows
 
 
-def build_xlsx(key):
+def build_xlsx(key, queryset=None, totals=None):
     cfg, _ = get_export_config(key)
-    headers, rows = export_rows(key)
+    headers, rows = export_rows(key, queryset)
     wb = Workbook()
     ws = wb.active
     ws.title = cfg['title'][:28]
@@ -53,6 +53,10 @@ def build_xlsx(key):
     meta.append(['导出行数', len(rows)])
     meta.append(['数据性质', 'DEV-01 平台数据导出（合成/演示数据，不代表客户确认口径）'])
     meta.append(['口径说明', '列与页面列表一致，由统一 registry 渲染'])
+    if totals is not None:
+        meta.append(['净需求口径', '预测已含的订单和急单保留明细，不重复累计'])
+        for total in totals:
+            meta.append([f"筛选后净需求（{total['uom__name']}）", total['qty']])
     stream = BytesIO()
     wb.save(stream)
     return stream.getvalue()

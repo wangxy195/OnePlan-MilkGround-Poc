@@ -1,7 +1,11 @@
 from pathlib import Path
 import os
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.environ.get('POC_SECRET_KEY','local-demo-only-not-for-network-deployment')
+from secrets import token_urlsafe
+SECRET_KEY = os.environ.get('POC_SECRET_KEY') or token_urlsafe(48)
+if os.environ.get('POC_TEAM_PORT'):
+    SESSION_COOKIE_NAME = 'oneplan_session_' + os.environ['POC_TEAM_PORT']
+    CSRF_COOKIE_NAME = 'oneplan_csrf_' + os.environ['POC_TEAM_PORT']
 DEBUG = False
 ALLOWED_HOSTS = ['127.0.0.1','localhost','testserver']
 ROOT_URLCONF='config.urls'
@@ -32,5 +36,5 @@ LANGUAGE_CODE='zh-hans'
 TIME_ZONE='Asia/Shanghai'
 USE_TZ=True
 SECURE_CONTENT_TYPE_NOSNIFF=True
-SECURE_REFERRER_POLICY='no-referrer'
+SECURE_REFERRER_POLICY='same-origin'
 MESSAGE_STORAGE='django.contrib.messages.storage.session.SessionStorage'

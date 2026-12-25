@@ -1,114 +1,37 @@
-# OnePlan · 集成供应链计划平台（V1.0.1-POC）
+# OnePlan POC V1.0.2 团队版
 
-OnePlan 是一个本地独立运行的供应链计划演示与方案验证平台（Django + SQLite + 原生 HTML/CSS/JS），覆盖集成生产计划（S&OP / MPS / 工厂排产）与低温供应计划（调拨 / 运输计划）。所有初始化数据、模板与业务规则均为**合成数据/演示假设**，不连接生产系统，不包含真实客户经营数据。
+[版本说明及旧版升级步骤](docs/release/07_RELEASE_NOTES_V1.0.2.md)
 
-## 1. 产品简介
-- 产品名称：**OnePlan · 集成供应链计划平台**
-- 业务基线：**V1.0.1-POC**；团队共享版本 Tag：**`v1.0.1-team`**（本仓库为干净独立共享历史，不含原始开发 Git 历史）
-- 定位：本地演示、方案验证与团队协同开发基础；非生产系统，不代表客户已完成正式业务验收。
-- 团队共享版本说明：`docs/release/TEAM_SHARING_RELEASE_V1.0.1.md`
-- 本版本发布说明：`docs/release/06_RELEASE_NOTES_V1.0.1.md`
-- 经审查空白 Excel 模板：`docs/templates/DEV04_标准扩展空白模板.xlsx`
+本机运行的合成演示数据，覆盖 S&OP、MPS、工厂日计划和低温调拨。代码、迁移和生成逻辑随仓库分发，数据库由每位成员在本地生成。仅供演示，未连接客户系统，不执行真实发运、锁库或下单。
 
-## 2. 产品功能及业务模块
-- **计划工作台**：按集成生产计划/低温供应计划分别展示六组 KPI、计划进度、真实供需预警、基准/变更/调整方案概览与方案对比入口、正式方案管理。
-- **集成生产计划**：S&OP 供需平衡（供需矩阵/周期摘要/日明细/需求差异）、主生产计划（新增生产计划矩阵/计划明细与策略/工厂分配/物料齐套/产能分析）、工厂排产（甘特图/任务列表/班次边界/待确认时间任务）、物料齐套与放行、模拟调整（需求/产能/物料/组批分装/质量放行）。
-- **低温供应计划**：战区保供矩阵、批次库存、运输计划（推荐运输计划/车次配载/运输分段/备选方案/异常原因）、调拨结果、模拟调整（战区需求/批次供给/车辆车次/收货时窗/中转条件）。
-- **场景模拟**：方案管理、模拟调整、方案对比。
-- **数据管理**：样例数据导入、校验、导出、导入记录。
+## 首次 Clone 与启动
 
-## 3. 项目目录说明
-```text
-oneplan-poc/
-├── config/                 # Django 配置与路由（相对路径/环境变量）
-├── platform_core/          # 计划与低温引擎、页面、API、导入导出、管理命令、测试
-├── poc/                    # 旧版兼容模块
-├── templates/              # 页面模板
-├── docs/                   # 脱敏发布说明与团队共享说明、经审查空白 Excel 模板
-├── manage.py
-├── requirements.txt        # 运行依赖（版本锁定）
-├── .env.example            # 本地环境变量模板（无真实密钥）
-├── start-poc.sh            # macOS/Linux 启动脚本
-├── start-poc.bat           # Windows 启动脚本（待 Windows 实机验证）
-└── start-poc.cmd           # 旧版 Windows 脚本（兼容保留）
-```
-- `poc.sqlite3`、`backups/`、`.venv/`、`.env`、导出的 Excel、日志及本机缓存均被 `.gitignore` 排除，不入库、不共享。
-- 本共享仓库仅包含经审查的源码、必要脱敏发布说明、空白 Excel 模板与团队运行脚本；不包含内部历史文档、数据库/备份、个人路径或客户资料。
+从获授权的私有仓库克隆后，进入有 `manage.py` 的仓库根目录。安装带 venv、pip、SQLite 的 Python，推荐 3.12，启动器允许 3.12–3.14。无需手工建库、导入 Excel 或复制 .env。路径有空格时记得加引号。
 
-## 4. Python 及运行环境要求
-- Python **3.12+**（推荐 3.12.x）；依赖见 `requirements.txt`：
-  - `Django==6.0.11`、`openpyxl==3.1.5`、`asgiref==3.13.0`、`sqlparse==0.6.1`、`et-xmlfile==2.0.0`、`tzdata==2026.6`。
-- 本地 SQLite 运行，无需 PostgreSQL、Docker 或外部服务；仅监听 `127.0.0.1:8010`。
-- 环境变量模板见 `.env.example`（`POC_SECRET_KEY`、`POC_DB_PATH`、`POC_PORT`，均为可选本地配置；禁止提交真实 `.env` 或密钥）。
+|场景|macOS 终端|Windows PowerShell|
+|---|---|---|
+|首次或日常启动| `bash start-poc.sh` | `.\start-poc.bat` |
+|仅迁移、生成或验证已有数据| `bash start-poc.sh --init-only` | `.\start-poc.bat --init-only` |
+|只检查迁移和已有预设| `bash start-poc.sh --check` | `.\start-poc.bat --check` |
+|启动其他端口| `bash start-poc.sh --port 18035` | `.\start-poc.bat --port 18035` |
+|本地备份| `bash start-poc.sh --backup` | `.\start-poc.bat --backup` |
+|安全重建到新目录| `bash start-poc.sh --profile demo2` | `.\start-poc.bat --profile demo2` |
 
-## 5. macOS 安装和启动方式
-1. 获取源码到独立目录（例如 `~/Projects/oneplan-poc`），打开终端进入该目录。
-2. 首次可直接运行启动脚本；脚本会在当前工程创建 `.venv`、按 `requirements.txt` 安装依赖，并在数据库不存在时初始化标准合成样例：
-   ```bash
-   cd ~/Projects/oneplan-poc
-   ./start-poc.sh
-   ```
-3. 如脚本提示 8010 被占用，不会停止其他服务；可确认占用归属或 `POC_PORT=8011 ./start-poc.sh`。
-4. 停止服务在终端按 `Ctrl+C`。停止前如需确认进程归属：`lsof -nP -iTCP:8010 -sTCP:LISTEN` 与 `lsof -a -p <PID> -d cwd -Fn`。
+等待控制台打印访问地址，再打开 [计划工作台](http://127.0.0.1:18034/)。Ctrl+C 停止。默认只绑定 127.0.0.1。占用时换端口，不强杀进程。新端口仍使用同一库，独立数据要换 profile。不要同时初始化同一环境。Windows 也可用 cmd 运行 start-poc.bat。若 Git 未保留执行位，直接使用表中 bash 命令。
 
-### 手动安装（可选）
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python manage.py migrate --noinput
-.venv/bin/python manage.py seed_release_sample
-.venv/bin/python manage.py runserver 127.0.0.1:8010 --noreload
-```
+启动器创建或复用本目录 .venv，缺依赖时用 pip 安装 requirements.txt 指定版本，可能需要访问包源。离线安装需自行准备可信、匹配的全套 wheel。macOS 使用 `POC_WHEELS="/path/to/wheels" bash start-poc.sh`，PowerShell 先执行 `$env:POC_WHEELS="D:\wheels"`。设置后只从该目录安装。Python 选择错误可用 POC_PYTHON 指定可执行文件路径。参考 .env.example，变量通过终端设置，启动器不会执行 .env。旧虚拟环境不兼容时先关闭服务，移走旧 .venv 再启动，勿删除任何旧库。
 
-## 6. Windows 安装和启动方式
-> 说明：`start-poc.bat` 按项目实际入口（`manage.py` / 当前工程 `.venv`）编写，但本轮在 macOS 环境完成，**未在 Windows 实机执行验证**，需团队成员首次在 Windows 实机复核。
+## 本地数据与更新
 
-1. 安装 Python 3.12+ 并勾选加入 PATH（或使用 `py -3` 启动器）。
-2. 在项目目录双击或命令行运行：
-   ```bat
-   cd /d <项目目录>\oneplan-poc
-   start-poc.bat
-   ```
-3. 脚本流程：检查端口 8010 → 检查/创建当前工程 `.venv` → 检查/安装 `requirements.txt` → 若 `poc.sqlite3` 不存在则执行迁移并加载标准合成样例；若已存在则保留现有数据、不清空不重建 → 启动 `127.0.0.1:8010`。
-4. 旧脚本 `start-poc.cmd` 保留兼容；建议使用 `start-poc.bat`。
-5. 若端口被占用，脚本会退出提示，不结束其他进程；可设置 `POC_PORT=8011`。
+- 默认数据库为项目内 `.oneplan/team/demo.sqlite3`。环境名以小写字母开头，只允许小写字母、数字、下划线和短横线，最长 40 字符。更换环境时每次都带同一 --profile，或设置 POC_PROFILE。启动器拒绝继承外部 POC_DB_PATH。运行时密钥随机生成，重启后重新打开页面选择版本，业务副本保存在 SQLite 中。
+- 启动器先执行 migrate，再调用 seed_demo_rich。空库用固定合成输入调用真实计划和调拨计算，已有预设只校验，不重置人工副本。残缺或过期会报错并停止，不能靠反复启动覆盖。--check 不迁移也不生成，首次仍可能准备 Python 依赖。
+- 从旧团队版升级时先退出旧服务，单独保存旧数据库及旧环境。**不自动迁移旧版业务数据到演示库**。本版不会读取根目录 poc.sqlite3。不要将旧数据库改名塞入新环境。
+- Pull 前停止自己的服务，对使用的每个环境执行 --backup，将生成的带时间戳备份另存到受控位置。备份采用 SQLite 在线备份接口并检查完整性。首次升级旧版尚无本启动器时，先用旧版的备份流程。确认本地修改已妥善保留后再拉取团队批准的版本。使用对应环境运行 --init-only、--check，再启动。迁移失败时保留原库和错误信息。
+- 生成逻辑变化时使用全新且未用过的 --profile 名称对照，旧环境继续保留。若需恢复，停服后将整个环境目录另存，再把备份和原 demo.version 标识复制到空的新环境目录，备份副本改名 demo.sqlite3。用与备份匹配的代码运行 --check，必要时先在这个副本迁移。不要覆盖原文件。
+- 启动后先看 [A 需求版本](http://127.0.0.1:18034/data/demand-versions/?version=3) 和 [B 战区保供](http://127.0.0.1:18034/insights/cold-matrix/?version=4)。预设编号以新空库为例。详见 [初始化说明](docs/demo-rich.md) 与 [25 分钟验收指南](docs/demo-acceptance.md)。换端口时按终端地址替换链接端口。
 
-## 7. 默认系统访问地址
-- 本地地址：`http://127.0.0.1:8010/`
-- 默认进入“计划工作台”；业务域与计划版本通过顶栏全局选择器切换。
-- 不默认监听 `0.0.0.0` 或公网地址；请勿将开发服务器暴露到局域网/公网。
+## 本地验证与发布范围
 
-## 8. 样例数据初始化方式
-- 推荐：首次运行 `./start-poc.sh` 或 `start-poc.bat`，数据库不存在时自动执行 `migrate` + `seed_release_sample`。
-- 手动/重复执行（幂等，仅补充缺失的正式样例版本，不覆盖已有业务数据）：
-  ```bash
-  .venv/bin/python manage.py seed_release_sample
-  ```
-- `seed_release_sample` 使用合成 Excel 工作簿（通过标准导入器）初始化六个正式样例版本（幂等，不影响其他已有数据）：
-  - 集成生产计划：`SCN-0040` 基准方案 V0、`SCN-0041` 变更方案 V1、`SCN-0042` 调整方案 V2；
-  - 低温供应计划：`SCN-0037` 基准方案 V0、`SCN-0038` 变更方案 V1、`SCN-0039` 调整方案 V2。
-- 样例工作簿由工程代码生成，不依赖当前运行数据库或正式备份；全部数据为合成/演示假设。
-- 不提供/不共享当前运行 `poc.sqlite3` 或正式发布备份；如需样例 SQLite 文件，须单独脱敏审批（见发布报告“待批准共享范围”）。
+用 `bash start-poc.sh --test` 或 `.\start-poc.bat --test` 在内存库跑测试。测试前会在 docs/dev04/templates 生成标准合成工作簿，请勿在该位置保存个人文件。已有首页旧文案断言失败，缺 v0.1 备份的升级用例会跳过，不能据此声称全套通过。Windows 脚本需在 Windows 上实机复核。
 
-## 9. 常见问题
-- **端口被占用**：脚本不会停止其他项目；确认归属或使用 `POC_PORT=8011 ./start-poc.sh`（Windows 设置环境变量 `POC_PORT`）。
-- **依赖安装失败**：确认 Python 3.12+ 与所在环境批准的软件包源；脚本不会修改全局 Python。
-- **已有数据库会不会被覆盖**：不会；启动脚本仅在 `poc.sqlite3` 不存在时初始化样例。请勿手动删除/覆盖数据库。
-- **如何切换业务域/方案版本**：使用顶栏“业务域”“计划版本”选择器；A/B 分别记忆当前选择；修改前请“创建模拟方案”，不直接改正式方案。
-- **如何恢复演示数据**：停止当前项目服务并人工确认后，按项目负责人的内部发布流程处理数据库备份；数据库与备份文件不随共享源码仓库分发。
-- **页面显示样例数据/待确认规则含义**：全部为合成样例；尚未确认的业务规则保持待确认标识，不能当作客户正式规则。
-- **旧版本/历史页面**：兼容路由保留；当前默认入口为 OnePlan 业务导航。
-- **运行完整测试**：部分测试使用标准合成 Excel 工作簿；如 `docs/dev04/templates/*.xlsx` 不存在，先执行 `.venv/bin/python manage.py dev04_master_workbooks` 在本地生成（生成文件已被 `.gitignore` 排除），再执行 `.venv/bin/python manage.py test platform_core.tests --verbosity 1`。
-
-## 10. Git 团队协同开发约定
-- 推荐分支模型：`main` 为稳定发布源码；`develop` 为后续团队协同开发；`feature/<topic>` 为成员独立功能分支。
-- 提交前检查：`git status`、`git diff --cached --name-only`，禁止提交 `.env`、密钥、数据库、备份、日志、客户资料、个人 IDE 配置及无关工程文件。
-- 提交信息简明说明变更目的；合入前至少执行相关业务测试，不降低既有业务断言。
-- 本仓库采用干净独立共享历史，不继承原始开发仓库历史；团队成员请从 `main`/`develop`/`feature/*` 协作，不向本仓库加入历史审计材料、个人路径或客户资料。
-- 本仓库暂未添加开源许可证；知识产权与外部共享授权由项目负责人确认，不得擅自添加 MIT/Apache 等许可证。
-
-## 11. 数据安全及保密要求
-- 仅使用合成/演示数据；不得将真实客户数据、客户原始资料、未脱敏数据库备份复制进本仓库或上传 GitHub。
-- 禁止在代码、文档、Issue/PR 或聊天中写入 API Key、Access Token、模型密钥、数据库密码、本机个人路径及身份配置。
-- `.env`、`.env.local`、`backups/`、`*.sqlite*`、`logs/`、导出文件与缓存已忽略；新增文件前先确认不包含敏感信息。
-- 本平台为本地模拟建议与方案验证工具；模拟确认不构成实际下单、锁库或发运；客户正式验收及正式数据接入需另行确认。
+共享包仅分发经审核的源文件。不要上传 .oneplan、.venv、.env、数据库、日志、密钥、备份、运行时生成的 Excel 或测试下载物。禁止公网部署、本地跨机共享数据目录或当作生产服务。

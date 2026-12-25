@@ -50,7 +50,7 @@ def build_plan_run_xlsx(run):
     metrics = result.get('metrics') or []
     summary_rows = [
         ['计划运行', f'#{run.pk}'], ['计划类型', run.get_run_type_display()], ['规则版本', run.rule_version],
-        ['数据版本', run.data_version.code], ['状态', run.status], ['输入快照哈希', run.input_hash],
+        ['方案名称', run.scenario.title if run.scenario_id else run.data_version.name], ['数据版本', run.data_version.code], ['状态', run.status], ['输入快照哈希', run.input_hash],
         ['生成时间', _local_str(run.created_at)],
         ['确认时间', _local_str(run.confirmed_at)],
         ['上游计划运行', f'#{run.source_run_id}' if run.source_run_id else ''],

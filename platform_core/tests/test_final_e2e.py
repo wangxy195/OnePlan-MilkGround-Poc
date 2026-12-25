@@ -323,7 +323,7 @@ class ScenarioCopyHttpSafetyTests(FinalE2EBase):
         # 带 CSRF token 成功
         page = csrf_client.get(reverse('platform:scenario_workspace') + f'?version={src_dv.pk}')
         self.assertEqual(page.status_code, 200)
-        token = csrf_client.cookies['csrftoken'].value
+        token = csrf_client.cookies[settings.CSRF_COOKIE_NAME].value
         self.assertContains(page, '创建模拟方案')
         r = csrf_client.post(url, {'source_version': src_dv.pk, 'new_title': 'CSRF校验模拟方案', 'csrfmiddlewaretoken': token})
         self.assertEqual(r.status_code, 302)

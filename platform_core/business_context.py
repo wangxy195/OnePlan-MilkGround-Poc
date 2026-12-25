@@ -25,6 +25,26 @@ def chain_of_version(dv):
     return 'B' if (sc is not None and sc.chain == 'B') else 'A'
 
 
+def comparison_source(dv):
+    """模拟副本沿来源回溯到有案例编码的版本。"""
+    seen = set()
+    while dv and not dv.simulation_code and dv.source_id and dv.pk not in seen:
+        seen.add(dv.pk)
+        dv = dv.source
+    return dv
+
+
+def decision_compare_url(dv):
+    from django.urls import reverse
+    params = {'chain': chain_of_version(dv), 'version': dv.pk}
+    source = comparison_source(dv)
+    if source.simulation_code:
+        params['case'] = source.simulation_code
+    if source.pk != dv.pk:
+        params['drill'] = dv.pk
+    return reverse('platform:insights_decision_compare', query=params)
+
+
 def _ordered_by_codes(rows, codes):
     by_code = {}
     for row in rows:
@@ -54,7 +74,13 @@ def current_group_versions(chain):
     rows = list(DataVersion.objects.filter(is_reference=False, simulation_code__startswith=prefix).select_related('scenario', 'source').order_by('pk'))
     if rows:
         return rows
-    return []
+    return list(DataVersion.objects.filter(is_reference=False, simulation_code__startswith=f'DEMO-RICH-{chain}')
+                .select_related('scenario', 'source').order_by('simulation_code', 'simulation_version'))
+
+
+def is_rich(dv):
+    source = comparison_source(dv)
+    return bool(source and source.simulation_code.startswith('DEMO-RICH-'))
 
 
 def default_version(chain):
@@ -63,6 +89,8 @@ def default_version(chain):
     for dv in group:
         if dv.code == want:
             return dv
+    if group and is_rich(group[0]) and chain == 'B':
+        return group[0]
     if group:
         return group[-1]
     from .models import DataVersion

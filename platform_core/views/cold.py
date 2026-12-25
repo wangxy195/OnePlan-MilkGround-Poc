@@ -17,7 +17,7 @@ from ..services.transfer_engine import (
     confirm_transfer_run, apply_transfer_adjustment, load_transfer_inputs, dstr, _dt, _ls,
 )
 from ..services.transfer_export import build_transfer_run_xlsx
-from ..business_context import resolve_version, chain_of_version, set_selected_version, current_group_versions
+from ..business_context import resolve_version, chain_of_version, set_selected_version, current_group_versions, decision_compare_url
 
 
 def _active(request, code):
@@ -55,11 +55,11 @@ def _ctx(request, dv, versions, nav, title):
         run.stale = stale
     return {'nav_code': nav, 'title': title, 'dv': dv, 'versions': versions, 'version_options': _cold_versions(list(versions)),
             'run': run, 'stale': stale,
-            'result': run.result if run else None, 'version_query': f'?version={dv.pk}' if dv else ''}
+            'result': run.result if run and not stale else None, 'version_query': f'?version={dv.pk}' if dv else ''}
 
 
 def _run_banner(run, stale):
-    return {'run': run, 'stale': stale, 'result': run.result if run else None}
+    return {'run': run, 'stale': stale, 'result': run.result if run and not stale else None}
 
 
 @require_GET
@@ -172,8 +172,8 @@ def results(request):
     _active(request, 'cold-results')
     dv, versions = _selected_version(request)
     ctx = _ctx(request, dv, versions, 'cold-results', '调拨结果确认及导出')
-    ctx['suggestions'] = list(ctx['run'].suggestions.select_related('zone', 'sku', 'source_node', 'target_node', 'route', 'trip').order_by('pk')) if ctx['run'] else []
-    ctx['adjustments'] = list(ctx['run'].adjustments.select_related('suggestion').order_by('-pk')) if ctx['run'] else []
+    ctx['suggestions'] = list(ctx['run'].suggestions.select_related('zone', 'sku', 'source_node', 'target_node', 'route', 'trip').order_by('pk')) if ctx['run'] and not ctx['stale'] else []
+    ctx['adjustments'] = list(ctx['run'].adjustments.select_related('suggestion').order_by('-pk')) if ctx['run'] and not ctx['stale'] else []
     ctx['trips_all'] = list(TransportTrip.objects.filter(data_version=dv).select_related('route', 'vehicle').order_by('trip_code')) if dv else []
     return render(request, 'portal/cold_results.html', ctx)
 
@@ -264,6 +264,7 @@ def compare_run(request):
 
 def _editable(dv):
     return bool(dv and dv.scenario_id and dv.demo_rules_enabled and dv.simulation_version != 'V0'
+                and not dv.simulation_code.startswith('DEMO-RICH-')
                 and ZoneDemandTarget.objects.filter(data_version=dv).exists())
 
 
@@ -279,10 +280,9 @@ def workspace(request):
     versions = current_group_versions('B')
     if dv is not None and all(v.pk != dv.pk for v in versions):
         versions = versions + [dv]
-    from ..views.planning import _drill_compare_url
     ctx = {'nav_code': 'cold-workspace', 'title': '低温计划工作区', 'dv': dv, 'versions': versions,
            'editable': _editable(dv), 'version_query': f'?version={dv.pk}' if dv else '',
-           'compare_url': _drill_compare_url(dv) if dv else None}
+           'compare_url': decision_compare_url(dv) if dv else None}
     if dv:
         ctx['targets'] = list(ZoneDemandTarget.objects.filter(data_version=dv).select_related('demand_version', 'zone', 'target_node', 'sku').order_by('zone__code', 'sku__code'))
         ctx['batches'] = list(WarehouseBatchInventory.objects.filter(data_version=dv).select_related('node', 'sku').order_by('node__code', 'sku__code', 'batch_no'))

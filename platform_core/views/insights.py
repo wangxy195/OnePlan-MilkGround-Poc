@@ -12,6 +12,7 @@ from ..services.plan_engine import latest_run, is_stale, load_scenario_inputs, l
 from ..services.transfer_engine import latest_transfer_run, is_transfer_stale, load_transfer_inputs
 from ..business_context import (
     chain_of_version, current_group_versions, resolve_version, version_group_options,
+    comparison_source, global_context_version, decision_compare_url, is_rich,
 )
 
 
@@ -21,10 +22,6 @@ def _versions():
 
 def _chain_of(dv):
     return chain_of_version(dv)
-
-
-def _current_group(chain, versions=None):
-    return current_group_versions(chain)
 
 
 def _persist_version(request, dv):
@@ -211,6 +208,8 @@ def workbench(request):
     # 当前方案 V0/V1/V2 指标概览（取当前业务链正式版本组，基于真实有效结果，不静默替换过期结果）
     scheme_overview = []
     group = current_group_versions(chain)
+    if is_rich(ver):
+        group = [v for v in group if v.simulation_code == comparison_source(ver).simulation_code]
     for gdv in group:
         if chain == 'A':
             gs = latest_run(gdv, 'S&OP'); gmp = latest_run(gdv, 'MPS'); gd = latest_run(gdv, '日计划')
@@ -254,6 +253,10 @@ def workbench(request):
     formal_codes = CURRENT_GROUP_CODES['A'] + CURRENT_GROUP_CODES['B']
     formal_map = {v.code: v for v in DataVersion.objects.filter(is_reference=False, code__in=formal_codes).select_related('scenario')}
     formal_versions = [formal_map[c] for c in formal_codes if c in formal_map]
+    if is_rich(ver):
+        formal_versions = current_group_versions('A') + current_group_versions('B')
+        for version in formal_versions:
+            version.compare_url = decision_compare_url(version)
     compare_case = (ver.simulation_code if ver and (ver.simulation_code or '').startswith(('MASTER-', 'CASE-')) else
                     (group[0].simulation_code if group else ('MASTER-A' if chain == 'A' else 'MASTER-B')))
     ctx = _base({}, ver, versions, 'overview', '计划工作台')
@@ -262,6 +265,7 @@ def workbench(request):
                 'risks': risks, 'risk_items': risk_items, 'quick_links': quick_links,
                 'scheme_overview': scheme_overview, 'formal_versions': formal_versions,
                 'compare_chain': chain, 'compare_case': compare_case,
+                'compare_url': decision_compare_url(ver) if ver else None,
                 'valid_runs_text': valid_runs_text, 'has_any_valid': valid_runs_text,
                 'masters': DataVersion.objects.filter(is_reference=False, simulation_code__startswith='MASTER').select_related('scenario').order_by('simulation_code','simulation_version','pk')})
     return render(request, 'portal/insights_workbench.html', ctx)
@@ -278,6 +282,9 @@ def sop_matrix(request):
     mps_valid = bool(mps and not is_stale(mps))
     daily = latest_run(dv, '日计划') if dv else None
     daily_valid = bool(daily and not is_stale(daily))
+    if is_rich(dv):
+        mps_valid = bool(mps_valid and run and run.selected_demand_version_id == mps.selected_demand_version_id)
+        daily_valid = bool(daily_valid and mps_valid and daily.source_run_id == mps.pk)
     periods = []; rows = []
     if run and not stale:
         res = run.result; demand_by = {}; gap_by = {}; pre_net_by = {}
@@ -580,7 +587,7 @@ def cold_matrix(request):
             new_on, new_del = sug_by.get(key, {'ontime': Decimal('0'), 'delayed': Decimal('0')}).values()
             net = Decimal(t['pre_net_requirement'])
             unmet = max(Decimal('0'), net - new_on - new_del)
-            rows.append({'zone': t['zone_code'], 'sku': t['sku_code'], 'target': t['target_qty'], 'spot': dstr(spot), 'transit': dstr(transit),
+            rows.append({'zone': t['zone_code'], 'sku': t['sku_code'], 'due': t['due_time'], 'target': t['target_qty'], 'spot': dstr(spot), 'transit': dstr(transit),
                          'direct': dstr(direct), 'net': t['pre_net_requirement'], 'new_ontime': dstr(new_on), 'new_delayed': dstr(new_del),
                          'unmet': dstr(unmet), 'existing_detail': existing})
     metrics = []
@@ -629,7 +636,7 @@ def cold_flow(request):
             {'label': '既有供给覆盖', 'value': tm.get('既有供给按期覆盖', '—'), 'sub': '本地合格现货 + 有效在途/直发'},
             {'label': '调拨前净需求', 'value': tm.get('调拨前净需求', '—'), 'sub': '阶段目标 - 既有按期覆盖'},
             {'label': '新增调拨', 'value': tm.get('建议调拨量', '—'), 'sub': f"建议 {tm.get('建议调拨量', '—')} / 可执行 {tm.get('可执行调拨量', '—')}"},
-            {'label': '预计按期保供率', 'value': rate_txt, 'sub': f"按期新增覆盖 {tm.get('按期新增覆盖', '—')} / 阶段目标"},
+            {'label': '预计按期保供率', 'value': rate_txt, 'sub': f"按期满足 {run.result.get('reconciliation', {}).get('on_time_satisfied', '—')} / 阶段目标"},
             {'label': '延期 / 最终未满足', 'value': f"{tm.get('延期新增覆盖', '—')} / {tm.get('最终未满足量', '—')}", 'sub': f"按期新增覆盖 {tm.get('按期新增覆盖', '—')}"},
         ]
         for s in suggestions:
@@ -670,22 +677,44 @@ def cold_flow(request):
 
 @require_GET
 def decision_compare(request):
-    chain = request.GET.get('chain') or 'A'
-    if chain not in ('A', 'B'): chain = 'A'
-    resolve_version(request, chain)
-    case = request.GET.get('case') or ''
-    drill_raw = request.GET.get('drill') or ''
-    versions = _versions()
-    entries = []
+    chain = request.GET.get('chain')
+    if chain not in ('A', 'B'):
+        _, chain = global_context_version(request)
+    explicit = request.GET.get('version') or request.GET.get('drill')
+    selected = resolve_version(request, chain, explicit=explicit)
+    source = comparison_source(selected)
+    current = current_group_versions(chain)
+    cases = sorted({v.simulation_code for v in current if v.simulation_code})
+    selected_case = source.simulation_code if source else ''
+    if selected_case and selected_case not in cases:
+        cases.append(selected_case)
+    case = request.GET.get('case')
+    if explicit or case not in cases:
+        case = selected_case or (cases[0] if cases else '')
+    group = [v for v in current if v.simulation_code == case]
+    if not group and case:
+        group = list(_versions().filter(simulation_code=case))
+    if group and case != selected_case:
+        selected = resolve_version(request, chain, explicit=group[0].pk)
+        source = selected
 
     def make_a_entry(dv, ver_label):
         sop = latest_run(dv, 'S&OP'); mps = latest_run(dv, 'MPS'); daily = latest_run(dv, '日计划')
-        if sop and is_stale(sop): sop = None
-        if mps and is_stale(mps): mps = None
-        if daily and is_stale(daily): daily = None
+        stale = False
+        if sop and is_stale(sop):
+            sop, stale = None, True
+        if mps and is_stale(mps):
+            mps, stale = None, True
+        if daily and is_stale(daily):
+            daily, stale = None, True
+        if is_rich(dv):
+            if not sop or (mps and mps.selected_demand_version_id != sop.selected_demand_version_id):
+                mps = None
+            if not mps or (daily and daily.source_run_id != mps.pk):
+                daily = None
         gm = {m['label']: m['value'] for m in ((daily.result.get('gross_fulfillment_metrics') or []) if daily else [])}
         gaps = (mps.result.get('remaining_gaps') or []) if mps else []
-        return {'version': ver_label, 'dv': dv, 'sop': sop, 'mps': mps, 'daily': daily,
+        return {'version': ver_label, 'dv': dv, 'stale': stale, 'sop': sop, 'mps': mps, 'daily': daily,
                 'demand': (sop.result.get('raw', {}) if sop else {}), 'mps_raw': (mps.result.get('raw', {}) if mps else {}),
                 'f1': gm.get('按期满足量（全需求口径）', '—'), 'f2': gm.get('延期可满足量（全需求口径）', '—'), 'f3': gm.get('最终未满足量（全需求口径）', '—'),
                 'gap_reasons': list(dict.fromkeys(g.get('reason', '') for g in gaps if g.get('reason')))[:3],
@@ -694,51 +723,23 @@ def decision_compare(request):
 
     def make_b_entry(dv, ver_label):
         run = latest_transfer_run(dv)
-        if run and is_transfer_stale(run): run = None
+        stale = bool(run and is_transfer_stale(run))
+        if stale:
+            run = None
         rec = run.result.get('reconciliation', {}) if run else {}
         exc = (run.result.get('exceptions') or []) if run else []
-        return {'version': ver_label, 'dv': dv, 'trun': run, 'rec': rec,
+        return {'version': ver_label, 'dv': dv, 'trun': run, 'rec': rec, 'stale': stale,
                 'gap_reasons': list(dict.fromkeys(e.get('reason_text', '') for e in exc if e.get('reason_text')))[:3],
                 'trip_count': len(run.result.get('trip_loads') or []) if run else 0}
 
-    drill_dv = versions.filter(pk=drill_raw).select_related('scenario').first() if str(drill_raw).isdigit() else None
-    if drill_dv and _chain_of(drill_dv) != chain:
-        messages.warning(request, '模拟方案不属于当前业务链，未加入对比。'); drill_dv = None
-    drill_entry = None
-    if chain == 'A':
-        current = _current_group('A', versions)
-        cases = sorted({v.simulation_code for v in current if v.simulation_code}) or ['CASE-A03']
-        if case and not case.startswith(('MASTER-A', 'CASE-A')):
-            messages.warning(request, f'案例 {case} 不属于集成生产计划业务链，已切换到 {cases[0]}'); case = cases[0]
-        if case not in cases:
-            case = cases[0]
-        group = [v for v in current if v.simulation_code == case]
-        if not group:
-            group = list(versions.filter(simulation_code=case).order_by('simulation_version', 'pk'))
-        by_ver = {}
-        for v in group:
-            by_ver[v.simulation_version] = by_ver.get(v.simulation_version) or v
-        for ver in ('V0', 'V1', 'V2'):
-            dv = by_ver.get(ver)
-            if dv: entries.append(make_a_entry(dv, ver))
-        if drill_dv: drill_entry = make_a_entry(drill_dv, '模拟方案')
-    else:
-        current = _current_group('B', versions)
-        cases = sorted({v.simulation_code for v in current if v.simulation_code}) or ['CASE-B01']
-        if case and not case.startswith(('MASTER-B', 'CASE-B')):
-            messages.warning(request, f'案例 {case} 不属于低温供应计划业务链，已切换到 {cases[0]}'); case = cases[0]
-        if case not in cases:
-            case = cases[0]
-        group = [v for v in current if v.simulation_code == case]
-        if not group:
-            group = list(versions.filter(simulation_code=case).order_by('simulation_version', 'pk'))
-        by_ver = {}
-        for v in group:
-            by_ver[v.simulation_version] = by_ver.get(v.simulation_version) or v
-        for ver in ('V0', 'V1', 'V2'):
-            dv = by_ver.get(ver)
-            if dv: entries.append(make_b_entry(dv, ver))
-        if drill_dv: drill_entry = make_b_entry(drill_dv, '模拟方案')
-    if drill_entry and all(drill_entry['dv'].pk != e['dv'].pk for e in entries):
-        entries.append(drill_entry)
+    make_entry = make_b_entry if chain == 'B' else make_a_entry
+    by_ver = {}
+    for v in group:
+        by_ver.setdefault(v.simulation_version, v)
+    # 来源版本可能是显式打开的历史案例，或与当前组有相同的版本标签。
+    if source and source.simulation_code == case and source.simulation_version:
+        by_ver[source.simulation_version] = source
+    entries = [make_entry(by_ver[label], label) for label in ('V0', 'V1', 'V2') if label in by_ver]
+    if selected and all(e['dv'].pk != selected.pk for e in entries):
+        entries.append(make_entry(selected, selected.simulation_version or '模拟方案'))
     return render(request, 'portal/insights_decision_compare.html', {'nav_code': 'decision-compare', 'title': '方案对比', 'chain': chain, 'case': case, 'cases': cases, 'entries': entries})

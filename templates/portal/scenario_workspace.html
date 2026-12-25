@@ -20,7 +20,7 @@
   <div class="toolbar ws-actions">
     {% include 'portal/_scenario_copy_form.html' %}
     {% if editable %}<a class="btn secondary" href="#ws-panels">保存调整（页签内）</a>{% endif %}
-    {% if editable and any_run %}<form method="post" action="{% url 'platform:scenario_workspace_recompute' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn" type="submit">重新计算</button></form>{% endif %}
+    {% if editable and any_run or editable and rich_demo %}<form method="post" action="{% url 'platform:scenario_workspace_recompute' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><button class="btn" type="submit">{% if any_run %}重新计算{% else %}首次计算{% endif %}</button></form>{% endif %}
     {% if compare_url %}<a class="btn secondary" href="{{ compare_url }}">方案对比</a>{% else %}<a class="btn secondary" href="{% url 'platform:insights_decision_compare' %}?chain=A&case=MASTER-A&drill={{ dv.pk }}">方案对比</a>{% endif %}
     {% if can_confirm %}<form method="post" action="{% url 'platform:daily_confirm' %}" class="inline-form">{% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="run_id" value="{{ latest_daily.pk }}"><button class="btn secondary" type="submit">确认方案</button></form>{% elif latest_daily and latest_daily.status == '已确认' %}<span class="pill ok">方案已确认</span>{% endif %}
     {% if can_export %}<a class="btn secondary" href="{% url 'platform:run_export' latest_daily.pk %}">导出</a>{% endif %}
@@ -67,7 +67,7 @@
         <td class="nowrap">{{ l.demand_date|date:"Y-m-d" }}</td><td class="small">{{ l.granularity }}{% if l.period_end %}~{{ l.period_end|date:"Y-m-d" }}{% endif %}</td>
         <td>{{ l.get_demand_kind_display }}</td><td>{{ l.get_adjust_type_display }}</td><td class="num">{{ l.priority }}</td><td class="num">{{ l.quantity }}</td>
         <td class="small nowrap">{% if l.due_time %}{{ l.due_time|date:"Y-m-d H:i" }}{% else %}日终{% endif %}</td>
-        <td>{% if editable %}
+        <td>{% if editable and not rich_demo or editable and l.demand_version.status != '已归档' %}
           <form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row" style="flex-wrap:wrap">
             {% csrf_token %}<input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="demand_edit"><input type="hidden" name="line_id" value="{{ l.pk }}">
             <input type="text" name="quantity" value="{{ l.quantity }}" style="width:68px" aria-label="需求数量">
@@ -76,7 +76,7 @@
             <select name="adjust_type" aria-label="调整类型">{% for val,label in l.ADJUST_TYPES %}<option value="{{ val }}" {% if l.adjust_type == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
             <button class="btn small" type="submit">保存调整</button>
           </form>{% else %}<span class="muted small">只读</span>{% endif %}</td>
-        <td>{% if editable %}
+        <td>{% if editable and not rich_demo or editable and l.demand_version.status != '已归档' %}
           <form method="post" action="{% url 'platform:scenario_workspace_apply' %}" class="delete-row">{% csrf_token %}
             <input type="hidden" name="version" value="{{ dv.pk }}"><input type="hidden" name="action" value="demand_reduce"><input type="hidden" name="line_id" value="{{ l.pk }}">
             <input type="text" name="new_quantity" placeholder="减少至" style="width:65px" aria-label="减少后数量"><button class="btn secondary small" type="submit">减少</button></form>{% endif %}</td>

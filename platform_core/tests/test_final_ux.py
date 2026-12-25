@@ -1,9 +1,12 @@
 from pathlib import Path
 from datetime import date
+from html import unescape
+import re
 from django.conf import settings
 from django.core.management import call_command
 from django.test import TestCase, Client
 from django.urls import reverse
+from django.utils.html import strip_tags
 from poc.models import Scenario
 from platform_core.models import DataVersion, PlanRun, TransferRun, FrozenProductionPlan, LineCapacity
 from platform_core.services import plan_engine as E, transfer_engine as T
@@ -207,9 +210,25 @@ class FinalUxMasterTests(TestCase):
         self.assertEqual(t.count('name="source_version"'), 1)
         rb = c.get(reverse('platform:cold_workspace') + f'?version={self.b[0].pk}')
         tb = rb.content.decode()
-        self.assertIn('创建模拟方案', tb)
-        for bad in ('MASTER-B', '最终业务收口', '合成Excel导入', 'A链', 'B链', '输入修订 v', '调整提交将被拒绝'):
+        # 案例编码允许作为导航参数，但不能出现在页面文案或控件提示中。
+        copy = unescape(strip_tags(tb))
+        self.assertIn('创建模拟方案', copy)
+        self.assertNotIn('MASTER-B', copy)
+        for label in re.findall(r'(?:title|aria-label|placeholder|value)="([^"]*)"', tb):
+            self.assertNotIn('MASTER-B', unescape(label))
+        for bad in ('最终业务收口', '合成Excel导入', 'A链', 'B链', '输入修订 v', '调整提交将被拒绝'):
             self.assertNotIn(bad, tb)
+
+        menu = re.search(r'<a [^>]*href="([^"]+)"[^>]*title="方案对比"', tb)
+        button = re.search(r'<a [^>]*href="([^"]+)"[^>]*>方案对比</a>', tb)
+        for link in (menu, button):
+            self.assertIsNotNone(link)
+            page = c.get(unescape(link[1]))
+            self.assertEqual(page.status_code, 200)
+            ctx = page.context
+            self.assertEqual((ctx['top_chain'], ctx['chain'], ctx['case']), ('B', 'B', 'MASTER-B'))
+            self.assertEqual(ctx['top_dv'], self.b[0])
+            self.assertIn(self.b[0], [entry['dv'] for entry in ctx['entries']])
 
     def test_home_defaults_to_workbench_and_old_versions_not_default(self):
         c = Client(); r = c.get('/')
