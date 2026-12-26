@@ -1,6 +1,6 @@
 {
-  "schema": "team-1/platform_core-0007",
-  "dataset": "1.1.0",
+  "schema": "team-1/platform_core-0008",
+  "dataset": "1.1.1",
   "source": "合成演示数据",
   "scenarios": [
     "DEMO-RICH-A-V0",

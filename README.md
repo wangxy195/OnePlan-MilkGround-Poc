@@ -1,12 +1,12 @@
-# OnePlan V1.0.5 Team RC1
+# OnePlan V1.0.5 Team RC2
 
-[DEV-05 演示路线和验收记录](docs/dev05/acceptance.md) · 本地候选分支，正式基线为 v1.0.4-team。
+[DEV-06 验收与候选版说明](docs/dev06/acceptance.md) · [DEV-05 演示路线和验收记录](docs/dev05/acceptance.md) · 本地候选分支，正式基线为 v1.0.4-team。
 
 [团队协同、数据提案与 PR](docs/team-sync.md) · [V1.0.2 历史说明](docs/release/07_RELEASE_NOTES_V1.0.2.md)
 
 本机运行的合成演示数据，覆盖 S&OP、MPS、工厂日计划和低温调拨。代码、迁移和生成逻辑随仓库分发。标准 SQLite 演示数据库快照位于 `demo_database/`，新成员首次启动时自动复制为本地运行库，无需手工录入业务数据，也无需首次重新生成全部计算结果。仅供演示，未连接客户系统，不执行真实发运、锁库或下单。
 
-共享数据版本 **1.1.0** 位于 `demo_data/`，随 Git 分发 36 类合成输入及校验摘要；对应标准快照见 `demo_database/manifest.json`。个人方案保存在本机 SQLite，默认不参与共享。
+共享数据版本 **1.1.1** 位于 `demo_data/`，随 Git 分发 36 类合成输入及校验摘要；对应标准快照见 `demo_database/manifest.json`。个人方案保存在本机 SQLite，默认不参与共享。
 
 ## 首次 Clone 与启动
 
@@ -46,7 +46,7 @@ cd OnePlan-MilkGround-Poc
 
 - 默认数据库为项目内 `.oneplan/team/demo.sqlite3`。环境名以小写字母开头，只允许小写字母、数字、下划线和短横线，最长 40 字符。更换环境时每次都带同一 --profile，或设置 POC_PROFILE。启动器拒绝继承外部 POC_DB_PATH。运行时密钥随机生成，重启后重新打开页面选择版本，业务副本保存在 SQLite 中。
 - 启动器执行 migrate 和 team_data。首次优先使用标准快照；快照不可用时按 demo_data 的业务键重建合成输入和真实计算。更新前请阅读 [团队协同指南](docs/team-sync.md)，执行 --preview、--sync。--check 不迁移也不生成，首次仍可能准备 Python 依赖。
-- V1.0.2 Team 受管库支持原地升级到迁移 0007，已有同值输入和有效计算批次可以复用。更早的非受管旧库请单独保存，使用全新 profile。本版不会读取根目录 poc.sqlite3。不要将旧数据库改名塞入新环境。
+- V1.0.2 Team 受管库支持原地升级到迁移 0008，已有同值输入和有效计算批次可以复用。更早的非受管旧库请单独保存，使用全新 profile。本版不会读取根目录 poc.sqlite3。不要将旧数据库改名塞入新环境。
 - Pull 前停止自己的服务，对使用的每个环境执行 --backup，将生成的带时间戳备份另存到受控位置。备份采用 SQLite 在线备份接口并检查完整性。首次升级旧版尚无本启动器时，先用旧版的备份流程。确认本地修改已妥善保留后再拉取团队批准的版本。对已由本工具管理的环境依次运行 --preview、--sync、--check，再启动。迁移失败时保留原库和错误信息。
 - 生成逻辑变化时使用全新且未用过的 --profile 名称对照，旧环境继续保留。若需恢复，优先使用 `--db-restore`：它会先备份当前库，明确列出将被移除的个人模拟方案、手工调整、导入任务和登录会话，取得确认后才恢复标准快照；非交互环境必须加 `--confirm-restore`。不要手工覆盖原文件。也可停服后将整个环境目录另存，再把备份和原 demo.version 标识复制到空的新环境目录，备份副本改名 demo.sqlite3，用与备份匹配的代码运行 --check。
 - 启动后先看 [A 需求版本](http://127.0.0.1:18034/data/demand-versions/?version=3) 和 [B 战区保供](http://127.0.0.1:18034/insights/cold-matrix/?version=4)。预设编号以新空库为例。详见 [初始化说明](docs/demo-rich.md) 与 [25 分钟验收指南](docs/demo-acceptance.md)。换端口时按终端地址替换链接端口。

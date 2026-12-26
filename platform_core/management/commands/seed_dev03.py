@@ -289,7 +289,7 @@ class Command(BaseCommand):
                 depart_time=dt(D(10), 8), arrival_time=dt(D(10), 10, 30),
                 capacity_kg=Decimal('300'), capacity_m3=Decimal('3'), occupied_kg=Decimal('0'), occupied_m3=Decimal('0'),
                 depart_window_start=dt(D(10), 7), depart_window_end=dt(D(10), 9),
-                receive_window_start=dt(D(10), 11), receive_window_end=dt(D(10), 18),
+                receive_window_start=dt(D(10), 10, 30), receive_window_end=dt(D(10), 18),
                 transit_hours=Decimal('1.0'), temp_zones='冷藏', transit_group='TG-B05-1', leg_no=1,
                 enabled=True, status='正常', data_cutoff=dt(CUTOFF, 0), data_nature='合成数据')
             TransportTrip.objects.create(
@@ -311,7 +311,7 @@ class Command(BaseCommand):
                     depart_time=dt(D(10), 8, 30), arrival_time=dt(D(10), 11),
                     capacity_kg=Decimal('300'), capacity_m3=Decimal('3'), occupied_kg=Decimal('0'), occupied_m3=Decimal('0'),
                     depart_window_start=dt(D(10), 8), depart_window_end=dt(D(10), 9),
-                    receive_window_start=dt(D(10), 12), receive_window_end=dt(D(10), 18),
+                    receive_window_start=dt(D(10), 11), receive_window_end=dt(D(10), 18),
                     transit_hours=Decimal('0.5'), temp_zones='冷藏', transit_group='TG-B05-2', leg_no=1,
                     enabled=True, status='正常', data_cutoff=dt(CUTOFF, 0), data_nature='合成数据')
                 TransportTrip.objects.create(

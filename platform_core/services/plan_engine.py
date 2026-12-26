@@ -27,9 +27,11 @@ import math
 from django.db import transaction
 from django.utils import timezone
 
+from .run_selection import active_first, reactivate
+
 from ..models import (
     PlanRun, PlanResult, SupplyGap, PlanAdjustment, SemiBatchPlan, DemandVersion, DemandLine,
-    Uom, SKU, ProductionLine, Factory,
+    Uom, SKU, ProductionLine, Factory, DataVersion,
 )
 from .plan_inputs import (
     RULE_VERSION, PlanInputError, load_rules, load_scenario_inputs, snapshot_payload,
@@ -2533,7 +2535,7 @@ def is_stale(run):
     if run.source_run_id and is_stale(run.source_run):
         return True
     try:
-        inputs = load_scenario_inputs(data_version=run.data_version)
+        inputs = load_scenario_inputs(data_version=DataVersion.objects.get(pk=run.data_version_id))
         extra = _source_extra(run.run_type, run.source_run)
         if run.run_type in ('S&OP', 'MPS') and run.selected_demand_version_id:
             extra = {'selected_demand_version_id': run.selected_demand_version_id}
@@ -2544,8 +2546,8 @@ def is_stale(run):
 
 
 def latest_run(data_version, run_type):
-    return PlanRun.objects.filter(data_version=data_version, run_type=run_type).select_related(
-        'source_run', 'data_version', 'selected_demand_version').order_by('-pk').first()
+    return active_first(PlanRun.objects.filter(data_version=data_version, run_type=run_type).select_related(
+        'source_run', 'data_version', 'selected_demand_version')).first()
 
 
 def stale_for_display(run):
@@ -2585,6 +2587,8 @@ def run_plan(run_type, scenario=None, data_version=None, source_run=None, select
             raise PlanInputError('必须指定场景或数据版本。')
         from .versioning import get_or_create_version
         data_version = get_or_create_version(scenario)
+    # A workspace save can advance the revision after the caller loaded the version.
+    data_version = DataVersion.objects.get(pk=data_version.pk)
     inputs = load_scenario_inputs(data_version=data_version)
     rules = load_rule_set(demo_enabled=inputs['demo_rules_enabled'])
     payload = snapshot_payload(inputs)
@@ -2595,18 +2599,22 @@ def run_plan(run_type, scenario=None, data_version=None, source_run=None, select
         selected, _published = resolve_demand_version(inputs, selected_demand_version_id)
         selected_dv_pk = selected.pk if selected else None
         extra = {'selected_demand_version_id': selected_dv_pk}
+    if run_type == 'MPS':
+        sop = latest_run(data_version, 'S&OP')
+        if sop and sop.selected_demand_version_id == selected_dv_pk and is_stale(sop):
+            run_plan('S&OP', data_version=data_version, selected_demand_version_id=selected_dv_pk)
     if run_type == '日计划':
         if source_run.run_type != 'MPS':
             raise PlanInputError('日计划的上游运行必须是 MPS 计划运行。')
         if source_run.data_version_id != data_version.pk:
             raise PlanInputError('日计划与上游 MPS 运行必须属于同一数据版本。')
-        if is_stale(source_run):
+        if stale_for_display(source_run) or source_run.pk != latest_run(data_version, 'MPS').pk:
             raise PlanStateError('上游 MPS 计划运行已过期，请先重新生成 MPS 后再生成日计划。')
     input_hash = payload_hash(run_type, payload, master, extra)
     existing = PlanRun.objects.filter(data_version=data_version, run_type=run_type,
                                       rule_version=RULE_VERSION, input_hash=input_hash).first()
     if existing:
-        return existing, False
+        return reactivate(existing, PlanRun.objects.filter(data_version=data_version, run_type=run_type)), False
     warnings = list(rules.warnings)
     if run_type == 'S&OP':
         result, warnings = compute_sop(inputs, rules, selected_dv_pk)
@@ -2677,7 +2685,7 @@ def _create_semi_batches(run, data_version, batches):
 
 
 def confirm_run(run):
-    if is_stale(run):
+    if stale_for_display(run):
         raise PlanStateError('计划运行已过期，不允许确认。')
     if PlanRun.objects.filter(parent_run=run).exists():
         raise PlanStateError('该计划运行已被新的调整版本替代，不允许再将旧版本作为当前方案确认。')
@@ -2914,7 +2922,7 @@ def apply_adjustment(run, result_row, action, new_qty, reason, operator='计划�
     """人工调整：不复写原运行，而是生成新的可追溯结果版本（子 PlanRun + 新 PlanResult 版本）。"""
     if run.run_type != '日计划':
         raise PlanStateError('仅工厂日计划支持计划调整。')
-    if is_stale(run):
+    if stale_for_display(run):
         raise PlanStateError('计划运行已过期，请重新生成后再调整。')
     if run.status == '已确认':
         raise PlanStateError('计划运行已确认，不允许再调整。')

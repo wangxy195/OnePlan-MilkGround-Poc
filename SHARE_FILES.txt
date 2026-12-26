@@ -131,6 +131,7 @@ docs/dev04/evidence/03_dev04a_full_tests.txt
 docs/dev04/evidence/04_master_actual_db_results.txt
 docs/dev04/evidence/05_dev04b_full_tests.txt
 docs/dev05/acceptance.md
+docs/dev06/acceptance.md
 docs/release/07_RELEASE_NOTES_V1.0.2.md
 docs/team-sync.md
 manage.py
@@ -156,6 +157,7 @@ platform_core/migrations/0004_final_business_fixes.py
 platform_core/migrations/0005_dev03_cold_transfer.py
 platform_core/migrations/0006_dev04_transit_two_trips.py
 platform_core/migrations/0007_shared_baseline.py
+platform_core/migrations/0008_run_selection.py
 platform_core/migrations/__init__.py
 platform_core/models/__init__.py
 platform_core/models/common.py
@@ -174,6 +176,7 @@ platform_core/services/importer_ext.py
 platform_core/services/plan_engine.py
 platform_core/services/plan_export.py
 platform_core/services/plan_inputs.py
+platform_core/services/run_selection.py
 platform_core/services/team_data.py
 platform_core/services/team_sync.py
 platform_core/services/transfer_engine.py
@@ -195,6 +198,7 @@ platform_core/tests/test_dev03.py
 platform_core/tests/test_dev04.py
 platform_core/tests/test_dev04_ui.py
 platform_core/tests/test_dev05.py
+platform_core/tests/test_dev06.py
 platform_core/tests/test_final_e2e.py
 platform_core/tests/test_final_ux.py
 platform_core/tests/test_product_ux.py

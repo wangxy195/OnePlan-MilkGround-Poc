@@ -124,7 +124,7 @@ def master_b_rows(ver):
     B.append(trip_row('R-MB-BAK', 'MASTER-B 备选仓→战区A', '直送', 'N-WH01', 'N-ZA', '', '', '', '冷藏', 'V-MB-BAK', 'MASTER-B备选车', '冷藏车', 'TR-MB-BAK', _dt(10, 9), _dt(10, 14), 150, '1.5', 0, 0, _dt(10, 8), _dt(10, 10), _dt(10, 12), _dt(10, 18), '冷藏', '是', '是', '正常'))
     B.append(trip_row('R-MB-BAKB', 'MASTER-B 备选仓→战区B', '直送', 'N-WH01', 'N-ZB', '', '', '', '冷藏', 'V-MB-BAKB', 'MASTER-B备选车B', '冷藏车', 'TR-MB-BAKB', _dt(10, 9, 30), _dt(10, 14, 30), 150, '1.5', 0, 0, _dt(10, 8), _dt(10, 10), _dt(10, 12), _dt(10, 18), '冷藏', '是', '是', '正常'))
     # 两段独立车次中转：第一段大车 + 第二段小车（独立车次容量）
-    B.append(trip_row('R-MB-TRANSIT', 'MASTER-B 中心仓两段独立中转', '中转', 'N-WH02', 'N-WH03', 1, '2.5', 0, '冷藏', 'V-MB-BIG', 'MASTER-B第一段大车', '冷藏车', 'TR-MB-L1', _dt(10, 8, 30), _dt(10, 11), 200, '2.0', 0, 0, _dt(10, 7, 30), _dt(10, 9), _dt(10, 12), _dt(10, 18), '冷藏', '是', '是', '正常', group='TG-MB1', tleg=1, trip_transit='1.0'))
+    B.append(trip_row('R-MB-TRANSIT', 'MASTER-B 中心仓两段独立中转', '中转', 'N-WH02', 'N-WH03', 1, '2.5', 0, '冷藏', 'V-MB-BIG', 'MASTER-B第一段大车', '冷藏车', 'TR-MB-L1', _dt(10, 8, 30), _dt(10, 11), 200, '2.0', 0, 0, _dt(10, 7, 30), _dt(10, 9), _dt(10, 11), _dt(10, 18), '冷藏', '是', '是', '正常', group='TG-MB1', tleg=1, trip_transit='1.0'))
     B.append(trip_row('R-MB-TRANSIT', 'MASTER-B 中心仓两段独立中转', '中转', 'N-WH03', 'N-ZA', 2, '1.5', 0, '冷藏', 'V-MB-SMALL2', 'MASTER-B第二段小车', '冷藏车', 'TR-MB-L2', _dt(10, 12), _dt(10, 13, 30), 75, '0.75', 0, 0, _dt(10, 11), _dt(10, 13), _dt(10, 12), _dt(10, 18), '冷藏', '是', '是', '正常', group='TG-MB1', tleg=2))
     if ver == 'V1':
         rows['B06X'].append(dict(scenario_code=scn, vehicle_code='V-MB-POOL', enabled='否', max_weight_kg='', max_volume_m3='', note='V1 拼车车辆停用'))

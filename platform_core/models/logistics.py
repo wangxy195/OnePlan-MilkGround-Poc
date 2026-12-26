@@ -336,6 +336,7 @@ class TransferRun(models.Model):
     warnings = models.JSONField('提示与异常', default=list)
     status = models.CharField('状态', max_length=10, choices=STATUS, default='草稿')
     parent_run = models.ForeignKey('self', null=True, blank=True, on_delete=models.PROTECT, related_name='adjusted_runs', verbose_name='父运行')
+    activated_at = models.DateTimeField('最近重新选用时间', null=True, blank=True)
     created_at = models.DateTimeField('生成时间', auto_now_add=True)
     confirmed_at = models.DateTimeField('确认时间', null=True, blank=True)
 

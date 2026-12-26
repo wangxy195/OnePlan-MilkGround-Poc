@@ -29,7 +29,7 @@ KEYS = {'ChangeoverRule': ('data_version', 'line', 'from_sku', 'to_sku'),
 for name, model in TABLES.items():
     unique = [c.fields for c in model._meta.constraints if isinstance(c, models.UniqueConstraint)]
     KEYS.setdefault(name, unique[0] if unique else ('code',))
-SCHEMA = 'team-1/platform_core-0007'
+SCHEMA = 'team-1/platform_core-0008'
 UNITS = {'SemiFinished': 'KG', 'SkuSemiRelation': 'KG', 'KeyMaterialUsage': 'SET',
          'MaterialInventory': 'SET'}
 UNIT_CODES = {'BOX', 'SET', 'KG', 'TON', 'M3', 'HOUR'}

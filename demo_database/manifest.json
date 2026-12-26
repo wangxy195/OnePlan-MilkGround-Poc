@@ -1,18 +1,18 @@
 {
   "snapshot_format": 1,
   "product_version": "1.0.5",
-  "product_label": "OnePlan V1.0.5 Team RC1",
-  "schema": "team-1/platform_core-0007",
-  "snapshot_version": "1.1.0-snap.20261226T131306Z",
-  "dataset": "1.1.0",
-  "generated_at": "2026-12-26T13:13:06Z",
+  "product_label": "OnePlan V1.0.5 Team RC2",
+  "schema": "team-1/platform_core-0008",
+  "snapshot_version": "1.1.1-snap.20261226T135023Z",
+  "dataset": "1.1.1",
+  "generated_at": "2026-12-26T13:50:23Z",
   "data_nature": "合成演示数据",
   "sharing_scope": "仅包含经审核的合成演示业务输入及对应真实计算结果；不包含客户真实资料、凭据、登录会话、个人模拟方案、个人调整和临时记录。",
   "source": "合成演示数据",
   "sqlite": {
     "file": "oneplan_demo.sqlite3",
     "size": 5713920,
-    "sha256": "c3d59af64f070b58b711c3e3ff87602529ed4c6011b04ad072b6e47330998a39",
+    "sha256": "c9c73464dc708a69f6b1717fc8f36374781b652c8349681dcb88362a654ad561",
     "journal_mode": "delete",
     "integrity_check": "ok",
     "foreign_key_check": "ok"
@@ -20,7 +20,7 @@
   "migrations": {
     "compatible": true,
     "current": true,
-    "schema": "team-1/platform_core-0007",
+    "schema": "team-1/platform_core-0008",
     "applied": {
       "platform_core": [
         "0001_initial",
@@ -29,7 +29,8 @@
         "0004_final_business_fixes",
         "0005_dev03_cold_transfer",
         "0006_dev04_transit_two_trips",
-        "0007_shared_baseline"
+        "0007_shared_baseline",
+        "0008_run_selection"
       ],
       "poc": [
         "0001_initial"
@@ -40,8 +41,8 @@
     }
   },
   "demo_data": {
-    "dataset": "1.1.0",
-    "checksum": "2c80a0242d4ab2841c97a191006d89e56cf272cd6dfb53633eb9e4757d311c6f",
+    "dataset": "1.1.1",
+    "checksum": "841b665e6a805b782ffb3db493d21389b37c861df989ed181bb77756bf9a9886",
     "files": 37,
     "rows": 1979,
     "scenarios": [

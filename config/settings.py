@@ -24,7 +24,7 @@ MIDDLEWARE=[
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':os.environ.get('POC_DB_PATH',BASE_DIR/'poc.sqlite3'),'OPTIONS':{'timeout':10}}}
+DATABASES={'default':{'ENGINE':'django.db.backends.sqlite3','NAME':os.environ.get('POC_DB_PATH',BASE_DIR/'poc.sqlite3'),'OPTIONS':{'timeout':10, 'transaction_mode':'IMMEDIATE'}}}
 TEMPLATES=[{'BACKEND':'django.template.backends.django.DjangoTemplates','DIRS':[BASE_DIR/'templates'],'APP_DIRS':True,
     'OPTIONS':{'context_processors':[
         'django.template.context_processors.request',

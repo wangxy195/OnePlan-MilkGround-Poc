@@ -12,6 +12,8 @@ import json
 from django.db import transaction
 from django.utils import timezone
 
+from .run_selection import active_first, reactivate
+
 from ..models import (
     DataVersion, DemandVersion, ZoneDemandTarget, WarehouseBatchInventory, SupplyShipment,
     SourcePriority, TransportRoute, RouteLeg, Vehicle, TransportTrip, TempZoneCompatibility,
@@ -180,6 +182,8 @@ def _master_snapshot(inputs):
 
 def _hash(selection, p, master):
     doc = {'rule_version': RULE_VERSION, 'selection': selection, 'inputs': p, 'master': master}
+    if any(t.get('transit_group') for t in p.get('trips', [])):
+        doc['relay_windows'] = 2
     return hashlib.sha256(json.dumps(doc, ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -242,6 +246,13 @@ def _leg_info(inputs, route):
     return sorted([l for l in inputs['legs'] if l.route_id == route.pk], key=lambda l: l.leg_no)
 
 
+def _relay_windows(first, second):
+    if not first.receive_window_start <= _dt(first.arrival_time) <= first.receive_window_end:
+        yield 'EX_RECEIVE_WINDOW', f'首程 {first.trip_code} 到达时间不在收货时窗内'
+    if not second.depart_window_start <= _dt(second.depart_time) <= second.depart_window_end:
+        yield 'EX_DEPART_WINDOW', f'二程 {second.trip_code} 发车时间不在发车时窗内'
+
+
 def _eval_trip(inputs, batch, target, trip, remaining_kg, remaining_m3, allowed_types=None,
                second=None, remaining2_kg=None, remaining2_m3=None):
     """评估单车次（直送/等车合发/旧单车次两段中转）或两段独立车次（first+second）。"""
@@ -269,6 +280,7 @@ def _eval_trip(inputs, batch, target, trip, remaining_kg, remaining_m3, allowed_
         # 两段独立车次：第一段到达 + 中转处理 ≤ 第二段发车；最终到达为第二段到达
         arrival = _dt(second.arrival_time)
         leg2_dep = _dt(second.depart_time)
+        reasons.extend(_relay_windows(trip, second))
         leg1_arr = _dt(trip.arrival_time)
         if leg2_dep < leg1_arr:
             reasons.append(('EX_TRANSIT_CONNECTION', f'第二段车次 {second.trip_code} 发车早于第一段到达'))
@@ -748,6 +760,7 @@ def compute_transfer(inputs, rules, demand_version_id=None, stage=None):
     return result, warnings
 
 
+@transaction.atomic
 def run_transfer(scenario=None, data_version=None, demand_version_id=None, stage=None):
     from .versioning import get_or_create_version
     if data_version is None:
@@ -764,7 +777,7 @@ def run_transfer(scenario=None, data_version=None, demand_version_id=None, stage
     h = _hash(selection, payload, master)
     existing = TransferRun.objects.filter(data_version=data_version, stage=stage_res, rule_version=RULE_VERSION, input_hash=h).first()
     if existing:
-        return existing, False
+        return reactivate(existing, TransferRun.objects.filter(data_version=data_version)), False
     result, warnings = compute_transfer(inputs, rules, selected.pk if selected else None, stage_res)
     with transaction.atomic():
         run = TransferRun.objects.create(
@@ -805,8 +818,8 @@ def _persist_transfer_outputs(run, data_version, result):
 
 
 def latest_transfer_run(data_version):
-    return TransferRun.objects.filter(data_version=data_version).select_related(
-        'data_version', 'selected_demand_version', 'parent_run').order_by('-pk').first()
+    return active_first(TransferRun.objects.filter(data_version=data_version).select_related(
+        'data_version', 'selected_demand_version', 'parent_run')).first()
 
 
 def _selection_hash(run):
@@ -903,6 +916,7 @@ def validate_transfer_run(run):
         if remain_days < prof.min_remaining_shelf_life_days:
             violations.append(f'{label} 到仓剩余保质期 {remain_days} 天不足')
         if second_trip is not None:
+            violations.extend(f'{label} {msg}' for _, msg in _relay_windows(trip, second_trip))
             if not second_trip.enabled or second_trip.status != '正常':
                 violations.append(f'{label} 第二段车次已停用/取消')
             en2, st2, _, _ = _vehicle_state(inputs, second_trip.vehicle)

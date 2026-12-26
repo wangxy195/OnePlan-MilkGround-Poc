@@ -4,13 +4,13 @@
 
 | 项目 | 值 |
 |---|---|
-| 产品版本 | OnePlan V1.0.5 Team RC1 |
-| 共享数据版本 | 1.1.0 |
-| 数据库快照版本 | 1.1.0-snap.20261226T131306Z |
-| 结构版本 | team-1/platform_core-0007 |
-| 生成时间（UTC） | 2026-12-26T13:13:06Z |
+| 产品版本 | OnePlan V1.0.5 Team RC2 |
+| 共享数据版本 | 1.1.1 |
+| 数据库快照版本 | 1.1.1-snap.20261226T135023Z |
+| 结构版本 | team-1/platform_core-0008 |
+| 生成时间（UTC） | 2026-12-26T13:50:23Z |
 | 文件大小 | 5713920 字节 |
-| SHA256 | `c3d59af64f070b58b711c3e3ff87602529ed4c6011b04ad072b6e47330998a39` |
+| SHA256 | `c9c73464dc708a69f6b1717fc8f36374781b652c8349681dcb88362a654ad561` |
 | 数据性质 | 合成演示数据 |
 | 共享场景 | DEMO-RICH-A-V0、DEMO-RICH-A-V1、DEMO-RICH-A-V2、DEMO-RICH-B-Q-V0、DEMO-RICH-B-Q-V1、DEMO-RICH-B-Q-V2、DEMO-RICH-B-T-V0、DEMO-RICH-B-T-V1、DEMO-RICH-B-T-V2、DEMO-RICH-B-V0、DEMO-RICH-B-V1、DEMO-RICH-B-V2 |
 

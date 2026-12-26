@@ -54,7 +54,7 @@ def compare(dv):
 
 
 def draft(user, patch):
-    return str(Path('.oneplan') / user / ('proposal-1.1.' + str(patch)))
+    return str(Path('.oneplan') / user / ('proposal-1.2.' + str(patch)))
 
 
 def counts(user):
@@ -92,7 +92,7 @@ line.source='DEMO-RICH-TEAM17'
 line.save()
 """)
 original = query(a, private)
-launch(a, '--export', '--scene', scene, '--dataset', '1.1.1', '--approve-synthetic')
+launch(a, '--export', '--scene', scene, '--dataset', '1.2.1', '--approve-synthetic')
 p1 = ('--package', draft(a, 1))
 before = db(b).read_bytes()
 assert 'add DemandLine' in launch(b, '--preview', *p1)
@@ -110,8 +110,8 @@ trip.enabled=False
 trip.save()
 print(dv.code)
 """)
-launch(b, '--export', '--scene', drill, '--dataset', '1.1.2', '--approve-synthetic', *p1, failure='仅允许')
-launch(b, '--export', '--promote', drill, '--label', 'S1', '--dataset', '1.1.2', '--approve-synthetic', *p1)
+launch(b, '--export', '--scene', drill, '--dataset', '1.2.2', '--approve-synthetic', *p1, failure='仅允许')
+launch(b, '--export', '--promote', drill, '--label', 'S1', '--dataset', '1.2.2', '--approve-synthetic', *p1)
 p2 = ('--package', draft(b, 2))
 for path in Path(p2[1]).glob('*'):
     assert b'private' not in path.read_bytes() and b'DRILL-' not in path.read_bytes()
@@ -128,7 +128,7 @@ assert original == query(a, private)
 
 for member, value in ((a, 141), (b, 142)):
     query(member, line + f'line.quantity={value}\nline.save()')
-launch(b, '--export', '--scene', scene, '--dataset', '1.1.3', '--approve-synthetic', *p2)
+launch(b, '--export', '--scene', scene, '--dataset', '1.2.3', '--approve-synthetic', *p2)
 p3 = ('--package', draft(b, 3))
 launch(a, '--sync', *p3, failure='conflict DemandLine')
 qty = line + 'print(int(line.quantity))'
@@ -170,7 +170,7 @@ fk['vehicle']=old
 r['quantity']='1000.00'
 out=Path('""" + Path(draft(a, 4)).as_posix() + """')
 out.mkdir()
-for name,raw in files(data,'1.1.4',res).items():
+for name,raw in files(data,'1.2.4',res).items():
     (out/name).write_bytes(raw)
 """)
 launch(a, '--sync', '--package', draft(a, 4), failure='真实结果与摘要不一致')
@@ -181,7 +181,7 @@ print('Scope, FK, unit, quantity, rollback and private preservation OK', flush=T
 
 # A managed line removed by the publisher stays on B until explicit deletion.
 query(a, "m.DemandLine.objects.get(source='DEMO-RICH-TEAM17').delete()")
-launch(a, '--export', '--scene', scene, '--dataset', '1.1.5', '--approve-synthetic', *p3)
+launch(a, '--export', '--scene', scene, '--dataset', '1.2.5', '--approve-synthetic', *p3)
 p5 = ('--package', draft(a, 5))
 launch(b, '--sync', *p3)
 launch(b, '--sync', *p5, failure='delete DemandLine')
