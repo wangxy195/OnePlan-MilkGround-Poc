@@ -6,6 +6,7 @@ register = template.Library()
 SCENARIO_NAMES = {
     'DEMO-RICH-A': '集成生产计划 · 插单保供', 'DEMO-RICH-B': '低温供应计划 · 车次改派',
     'DEMO-RICH-B-Q': '低温供应计划 · 放行延迟',
+    'DEMO-RICH-B-T': '低温供应计划 · 中心仓接驳',
     'MASTER-A': '集成生产计划', 'MASTER-B': '低温供应计划',
     'CASE-A01': '计划案例 A01', 'CASE-A02': '计划案例 A02', 'CASE-A03': '计划案例 A03', 'CASE-A04': '计划案例 A04',
     'CASE-B01': '低温案例 B01', 'CASE-B02': '低温案例 B02', 'CASE-B03': '低温案例 B03', 'CASE-B04': '低温案例 B04', 'CASE-B05': '低温案例 B05',

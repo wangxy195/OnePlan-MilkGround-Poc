@@ -2548,6 +2548,35 @@ def latest_run(data_version, run_type):
         'source_run', 'data_version', 'selected_demand_version').order_by('-pk').first()
 
 
+def stale_for_display(run):
+    """Also reject results detached from the active upstream selection."""
+    if is_stale(run):
+        return True
+    if run.run_type == 'S&OP':
+        return False
+    mps = run
+    if run.run_type == '日计划':
+        mps = latest_run(run.data_version, 'MPS')
+        if not mps or run.source_run_id != mps.pk:
+            return True
+    sop = latest_run(run.data_version, 'S&OP')
+    return bool(sop and (sop.selected_demand_version_id != mps.selected_demand_version_id
+                         or is_stale(sop)))
+
+
+def current_chain(dv):
+    """Return the current batch of each stage with downstream validity propagated."""
+    sop, mps, daily = (latest_run(dv, kind) for kind in ('S&OP', 'MPS', '日计划'))
+    if sop:
+        sop.stale = is_stale(sop)
+    if mps:
+        mps.stale = (not sop or sop.stale or
+                     mps.selected_demand_version_id != sop.selected_demand_version_id or is_stale(mps))
+    if daily:
+        daily.stale = not mps or mps.stale or daily.source_run_id != mps.pk or is_stale(daily)
+    return sop, mps, daily
+
+
 @transaction.atomic
 def run_plan(run_type, scenario=None, data_version=None, source_run=None, selected_demand_version_id=None):
     """生成（或幂等复用）计划运行。相同数据版本+类型+规则版本+输入/主数据/需求版本哈希只生成一次。"""

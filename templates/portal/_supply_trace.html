@@ -1,0 +1,15 @@
+<section class="card">
+<h2>{{ product }} · 生产及放行追溯 <a class="btn secondary small" href="{{ version_query }}">全部产品</a></h2>
+<p>可生产工厂及产线　{% for q in qualified %}{{ q.factory.name }} · {{ q.line.code }}　{% empty %}无资格记录{% endfor %}</p>
+<p>起做与连续生产　{% for l in limits %}{{ l.line.code|default:"全线" }} ≥ {{ l.min_batch_qty }} {{ l.uom.code }} · {{ l.continuous_hours }} 小时　{% empty %}无单独限制记录{% endfor %}</p>
+<div class="table-wrap"><table><thead><tr><th>供给批次</th><th>来源 / 工厂</th><th>节点 / 产线</th><th>数量</th><th>放行</th><th>预计可用</th></tr></thead><tbody>
+{% for s in supplies %}<tr><td>{{ s.batch_no }} {{ s.source_doc_no }}</td><td>{{ s.supply_type }}</td><td>{{ s.node_code }}</td><td>{{ s.quantity }} {{ s.uom }}</td><td>{{ s.release_status }}</td><td>{{ s.available_date }}</td></tr>{% endfor %}
+{% for b in batches %}<tr><td>{{ b.batch_code }}</td><td>{{ b.factory_code }} {% if b.frozen %}冻结{% else %}新增{% endif %}{% if b.deduped %} · 已去重{% endif %}</td><td>{{ b.line_code }}</td><td>{{ b.quantity }} {{ b.uom }}</td><td>{{ b.release_status }}</td><td>{{ b.available_time|default:"待放行" }}</td></tr>{% endfor %}
+{% if not batches and not supplies %}<tr><td colspan="6">本产品暂无供给批次</td></tr>{% endif %}
+</tbody></table></div>
+<p class="tip">同产品全周期批次，可能跨节点和交期。实际满足量见下方履约明细。</p>
+<details><summary>共享产线与关键包材 · {{ slots|length }} 个班次</summary>
+{% for s in slots %}<p>{{ s.plan_date }} {{ s.line_code }} {{ s.shift_code }} · 冻结 {{ s.frozen_hours }} h · 半成品 {{ s.semi_hours }} h · 换型 {{ s.changeover_hours }} h · 负荷 {{ s.load_pct }}%</p>{% endfor %}
+{% for m in materials %}<p>{{ m.factory_code }} · {{ m.material_name }} · 冻结 {{ m.frozen_used }} · 计划占用 {{ m.planned_used }} · 余 {{ m.remaining }} {{ m.uom }}</p>{% endfor %}
+<a href="{% url 'platform:daily_semi' %}{{ version_query }}">组批与分装</a> · <a href="{% url 'platform:insights_capacity_heat' %}{{ version_query }}">产能分析</a></details>
+</section>

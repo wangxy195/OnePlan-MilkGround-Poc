@@ -1,8 +1,9 @@
 {% extends 'portal/base.html' %}{% load ux %}{% block title %}批次库存可用性及风险{% endblock %}{% block topbar_title %}批次库存可用性及风险{% endblock %}
-{% block content %}<div class="page-head"><div><h1>批次库存可用性及风险分析</h1><p>净可分=账面量−预占−冻结；未放行批次标记预计供给但不提前发运；FEFO 排序。</p></div></div>
+{% block content %}<div class="page-head"><div><h1>批次库存可用性及风险分析</h1><p>净可分=账面量−预占−冻结；未放行批次标记预计供给但不提前发运；货龄按决策日计算，数量单位为箱。</p></div></div>
 {% include 'portal/cold/_bar.html' %}{% include 'portal/cold/_run.html' %}
+{% if request.GET.batch_sku %}<p>{{ request.GET.batch_sku }} · <a href="{{ version_query }}">全部产品</a></p>{% endif %}
 {% if batch_rows %}<section class="card"><h2>批次明细</h2><div class="table-wrap"><table>
-<thead><tr><th>节点</th><th>SKU</th><th>批次</th><th class="num">账面量</th><th class="num">预占</th><th class="num">冻结</th><th class="num">净可分</th><th>放行状态</th><th>可用时间</th><th>供给性质</th><th>有效期</th><th>温区</th><th>风险</th></tr></thead>
-<tbody>{% for b in batch_rows %}<tr><td>{{ b.node_code }}</td><td>{{ b.sku_code }}</td><td>{{ b.batch_no }}</td><td class="num">{{ b.qty }}</td><td class="num">{{ b.reserved_qty }}</td><td class="num">{{ b.frozen_qty }}</td><td class="num">{{ b.net_available }}</td><td>{{ b.release_status }}</td><td class="small">{{ b.available_time }}</td><td>{{ b.supply_status|default:"已放行" }}</td><td>{{ b.expiry_date }}</td><td>{{ b.temp_zone }}</td><td class="small">{{ b.risk }}</td></tr>{% endfor %}</tbody>
-</table></div></section>{% endif %}
+<thead><tr><th>节点</th><th>SKU</th><th>批次</th><th class="num">账面量</th><th class="num">预占</th><th class="num">冻结</th><th class="num">净可分</th><th>本地抵扣</th><th>调拨占用</th><th>余额</th><th>货龄（天）</th><th>放行状态</th><th>可用时间</th><th>供给性质</th><th>有效期</th><th>温区</th><th>风险</th></tr></thead>
+<tbody>{% for b in batch_rows %}<tr><td>{{ b.node_code }}</td><td>{{ b.sku_code }}</td><td>{{ b.batch_no }}</td><td class="num">{{ b.qty }}</td><td class="num">{{ b.reserved_qty }}</td><td class="num">{{ b.frozen_qty }}</td><td class="num">{{ b.net_available }}</td><td>{% if result %}{{ b.local }}</td><td>{{ b.allocated }}</td><td>{{ b.balance }}{% else %}—</td><td>—</td><td>—{% endif %}</td><td>{{ b.age }}</td><td>{{ b.release_status }}</td><td class="small">{{ b.available_time }}</td><td>{{ b.supply_status|default:"待计算" }}</td><td>{{ b.expiry_date }}</td><td>{{ b.temp_zone }}</td><td class="small">{{ b.risk }}</td></tr>{% endfor %}</tbody>
+</table></div></section>{% else %}<p class="empty">无库存批次输入</p>{% endif %}
 {% endblock %}

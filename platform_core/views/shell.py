@@ -18,8 +18,9 @@ def _demo_run(dv):
     if dv.scenario.chain == 'B':
         run = latest_transfer_run(dv)
         return run if run and not is_transfer_stale(run) else None
-    run = latest_run(dv, '日计划')
-    return run if run and not is_stale(run) else None
+    from ..services.plan_engine import current_chain
+    run = current_chain(dv)[2]
+    return run if run and not run.stale else None
 
 
 def _current_runs():

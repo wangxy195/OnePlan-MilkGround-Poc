@@ -1,6 +1,6 @@
-# OnePlan V1.0.4 Team 代码和数据协同
+# OnePlan V1.0.5 Team RC1 代码和数据协同
 
-代码基线为团队 main 的 v1.0.4-team。共享合成输入的首版为 1.0.0，兼容 platform_core 0007。标准 SQLite 快照随 `demo_database/` 分发，与 `demo_data/` 保持同一业务输入基线。两个版本独立维护。维护者用独立分支和 PR 审查变更，合入 main 前检查新增文件、删除、来源和计算差异。不要把个人工程的历史合入团队库。
+代码基线为团队 main 的 v1.0.4-team。候选包 1.1.0 含 1979 条合成输入，新增 B-T 三个接驳方案，兼容 platform_core 0007。标准 SQLite 快照随 `demo_database/` 分发，与 `demo_data/` 保持同一业务输入基线。两个版本独立维护。维护者用独立分支和 PR 审查变更，合入 main 前检查新增文件、删除、来源和计算差异。不要把个人工程的历史合入团队库。
 
 ## 首次打开
 
@@ -87,18 +87,18 @@ bash start-poc.sh --db-build --confirm-synthetic # 由获准共享的本地数�
 先从当前 main 拉出工作分支，使用已确认的纯合成环境。审核场景内所有行及自由文本后才加 --approve-synthetic。禁止从客户库、未知导入或未授权的个人方案导出。以下是独立示例，数据版本要大于仓库版本，已有同名草案时停止。使用前把 DRILL 编号换成实际直接复制自预设的方案。
 
 ```sh
-bash start-poc.sh --export --scene DEMO-RICH-A-V0 --dataset 1.0.1 --approve-synthetic
-bash start-poc.sh --export --promote DRILL-0010 --label S1 --dataset 1.0.2 --approve-synthetic
-bash start-poc.sh --export --master SKU:DEMO-RICH-S01 --dataset 1.0.3 --approve-synthetic
+bash start-poc.sh --export --scene DEMO-RICH-A-V0 --dataset 1.1.1 --approve-synthetic
+bash start-poc.sh --export --promote DRILL-0010 --label S1 --dataset 1.1.2 --approve-synthetic
+bash start-poc.sh --export --master SKU:DEMO-RICH-S01 --dataset 1.1.3 --approve-synthetic
 ```
 
 --scene 可重复，替换入选共享版本的结构化输入。--master 只替换明确选定的模型和业务键，新依赖要一并选择。--promote 会给副本分配来源案例下的唯一 S 编号，清除个人标题和备注，保留结构化调整及来源。首次只支持直接从九个共享预设复制。个人副本本身仍独立。其他范围沿用 Git 数据包。草案是完整快照，使用独立内存库真实重算，不写作者库。
 
 ```sh
-git diff --no-index --stat demo_data .oneplan/team/proposal-1.0.1
-git diff --no-index demo_data .oneplan/team/proposal-1.0.1
-bash start-poc.sh --profile review101 --init-only --package .oneplan/team/proposal-1.0.1
-bash start-poc.sh --profile review101 --check --package .oneplan/team/proposal-1.0.1
+git diff --no-index --stat demo_data .oneplan/team/proposal-1.1.1
+git diff --no-index demo_data .oneplan/team/proposal-1.1.1
+bash start-poc.sh --profile review101 --init-only --package .oneplan/team/proposal-1.1.1
+bash start-poc.sh --profile review101 --check --package .oneplan/team/proposal-1.1.1
 ```
 
 git diff --no-index 有差异时退出码为 1。核准后在工作分支只将草案中的已审文件更新至 demo_data，逐项处理已批准的文件移除，检查 git status 和 git diff，若有新文件同步更新 SHARE_FILES.txt。绝不提交 .oneplan。请用新 profile 从仓库目录再执行一次 --init-only 和 --check，并由另一名成员审阅 PR。共享数据变动必须升版，版本倒退、同版异内容会被拒绝。并行提案要在最新 Git 包上按业务键重新整理、重算并评审，不能手工拼接 manifest。
@@ -110,10 +110,10 @@ git diff --no-index 有差异时退出码为 1。核准后在工作分支只将�
 **数据提案示例** 仅修改一个需求明细文件时，先执行 `git switch -c data/demand-101`，维护合成输入，执行上文导出和草案核验。下面的文件列表仅适用于差异确实只有这三份文件的提案。如果增加模型文件，还要更新 SHARE_FILES.txt。Windows 用 Copy-Item 对应替换 macOS 的 cp。
 
 ```sh
-cp .oneplan/team/proposal-1.0.1/DemandLine.jsonl demo_data/
-cp .oneplan/team/proposal-1.0.1/results.json demo_data/
-cp .oneplan/team/proposal-1.0.1/manifest.json demo_data/
-git diff --no-index demo_data .oneplan/team/proposal-1.0.1
+cp .oneplan/team/proposal-1.1.1/DemandLine.jsonl demo_data/
+cp .oneplan/team/proposal-1.1.1/results.json demo_data/
+cp .oneplan/team/proposal-1.1.1/manifest.json demo_data/
+git diff --no-index demo_data .oneplan/team/proposal-1.1.1
 ```
 
 确认目录内容一致后，用未用过的 profile 从 demo_data 初始化并校验。若出现换行或业务差异，先核查。仅在获准提交团队提案后执行分支推送。
@@ -125,7 +125,7 @@ git status --short
 git add -- demo_data/DemandLine.jsonl demo_data/results.json demo_data/manifest.json
 git diff --cached --check
 git diff --cached
-git commit -m "data: update approved synthetic demand to 1.0.1"
+git commit -m "data: update approved synthetic demand to 1.1.1"
 git push -u origin data/demand-101
 ```
 

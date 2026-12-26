@@ -20,8 +20,8 @@ FOLDER = ROOT / FOLDER_NAME
 DB_FILE = 'oneplan_demo.sqlite3'
 MANIFEST_FILE = 'manifest.json'
 README_FILE = 'README.md'
-PRODUCT_VERSION = '1.0.4'
-PRODUCT_LABEL = 'OnePlan V1.0.4 Team'
+PRODUCT_VERSION = '1.0.5'
+PRODUCT_LABEL = 'OnePlan V1.0.5 Team RC1'
 SNAPSHOT_FORMAT = 1
 SNAPSHOT_VERSION_RE = re.compile(r'^\d+\.\d+\.\d+-snap\.\d{8}T\d{6}Z$')
 DATASET_RE = re.compile(r'^\d+\.\d+\.\d+$')
@@ -465,7 +465,7 @@ def readme_text(manifest):
 
 - 与 `demo_data/` 同一业务输入基线的共享合成主数据、业务输入与真实计算结果。
 - 有效计算批次：S&OP、MPS、工厂日计划、低温战区保供与调拨结果。
-- 经批准共享的 9 个预设场景及对应结果摘要。
+- 经批准共享的 {len(manifest['business']['scenarios'])} 个预设场景及对应结果摘要。
 - 共享基线同步记录，新成员可直接通过 `--db-verify` 与 `--check` 核验。
 
 主要业务表记录量：

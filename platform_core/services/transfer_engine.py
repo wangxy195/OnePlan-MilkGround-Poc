@@ -556,6 +556,7 @@ def compute_transfer(inputs, rules, demand_version_id=None, stage=None):
         })
     existing_used_batches = {}
     shipment_seen = set()
+    shipment_balance = {}
     # local batches at target nodes + in-transit/direct shipments
     shipments = sorted(inputs['shipments'], key=lambda s: (s.arrival_time, s.doc_no, s.doc_line, s.pk))
     for ts in target_states:
@@ -604,17 +605,20 @@ def compute_transfer(inputs, rules, demand_version_id=None, stage=None):
                     shipment_seen.add(ident)
                     ex('EX_DEDUPE_IN_STOCK', f'单据 {s.doc_no}/{s.doc_line} 已计入现货，不重复抵扣', 'shipment', f'{s.doc_no}/{s.doc_line}', s.qty, '已计入现货无需重复计入', sku=ts['sku'].code, zone=ts['zone'].code)
                 continue
-            if ident in shipment_seen:
+            if ident in shipment_seen or (s.zone_id and s.zone_id != ts['zone'].pk):
                 continue
-            shipment_seen.add(ident)
+            owner, remaining = shipment_balance.setdefault(ident, (s.pk, s.qty))
+            if owner != s.pk or remaining <= 0:
+                continue
             arrival = _dt(s.actual_arrival_time or s.arrival_time)
             if not _compat(inputs['temp_compat'], s.temp_zone, ts['sku'].temp_zone):
                 ex('EX_TEMP_ZONE', f'单据 {s.doc_no} 温区不兼容', 'shipment', f'{s.doc_no}/{s.doc_line}', s.qty, '更换温区供给', sku=ts['sku'].code, zone=ts['zone'].code)
                 continue
             room = ts['target_qty'] - ts['existing_ontime'] - ts['existing_delayed']
-            take = min(s.qty, room)
+            take = min(remaining, room)
             if take <= 0:
                 continue
+            shipment_balance[ident] = (owner, remaining - take)
             if arrival <= ts['due_time']:
                 ts['existing_ontime'] += take
                 kind = '按期在途' if s.record_type == '调拨在途' else '按期直发'

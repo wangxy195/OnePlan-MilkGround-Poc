@@ -16,15 +16,16 @@
 {% elif stale %}
 <div class="msg warning">S&amp;OP 计算批次 #{{ run.pk }} 已过期，请重新生成供需平衡。</div>
 {% else %}
+{% if product %}{% include 'portal/_supply_trace.html' %}{% endif %}
 <section class="card">
   <h2>全需求履约 · {{ run.selected_demand_version.code }} {% if daily %}· 日计划 #{{ daily.pk }} · MPS #{{ daily.source_run_id }}{% endif %}</h2>
   {% if daily %}
-  <p>{% for m in daily.result.gross_fulfillment_metrics %}{{ m.label }} {{ m.value }}　{% endfor %}</p>
+  <p>全版本合计　{% for m in daily.result.gross_fulfillment_metrics %}{{ m.label }} {{ m.value }}　{% endfor %}</p>
   <a href="{% url 'platform:quality_fulfillment' %}{{ version_query }}">查看质量放行与可用时间</a>
   <div class="table-wrap" style="max-height:390px"><table>
   <thead><tr><th>SKU / 节点</th><th>交期</th><th>需求（{% if rich_demo %}箱{% else %}基本单位{% endif %}）</th><th>按期</th><th>延期</th><th>未满足</th><th>供给来源 / 原因</th></tr></thead>
   <tbody>{% for r in fulfillment %}
-  <tr><td>{{ r.sku_code }} / {{ r.node_code }}</td><td>{{ r.due_time }}</td><td>{{ r.demand_qty }}</td><td>{{ r.on_time_qty }}</td><td>{{ r.delayed_qty }}</td><td>{{ r.unmet_qty }}</td>
+  <tr><td><a href="{{ version_query }}&amp;product={{ r.sku_code|urlencode }}">{{ r.sku_code }}</a> / {{ r.node_code }}</td><td>{{ r.due_time }}</td><td>{{ r.demand_qty }}</td><td>{{ r.on_time_qty }}</td><td>{{ r.delayed_qty }}</td><td>{{ r.unmet_qty }}</td>
   <td>{% for source, qty in r.on_time_sources.items %}{{ source }} {{ qty }} {% endfor %}{% for source, qty in r.delayed_sources.items %}延期{{ source }} {{ qty }} {% endfor %}{{ r.reason }}{% if r.mps_reason %}<br>当日 MPS 剩余缺口原因：{{ r.mps_reason }}{% endif %}</td></tr>
   {% empty %}<tr><td colspan="7">当前需求版本没有履约明细。</td></tr>{% endfor %}</tbody></table></div>
   {% else %}没有与本次需求匹配的有效日计划，请按顺序计算 MPS 和日计划。{% endif %}
@@ -41,7 +42,7 @@
           <td class="num">{{ r.demand_qty }}</td><td class="num">{{ r.covered_qty }}</td><td class="num"><span class="pill danger">{{ r.gap_qty }} {{ r.uom }}</span></td>
           <td class="num">{{ r.gap_ratio }}</td><td><span class="pill {{ r.badge }}">{{ r.level }}</span></td><td class="small">{{ r.advice }}</td>
         </tr>
-        {% empty %}<tr><td colspan="9"><div class="empty">现行 S&amp;OP 结果无缺口。</div></td></tr>{% endfor %}
+        {% empty %}<tr><td colspan="9"><div class="empty">{% if product %}当前产品无排产前缺口{% else %}现行 S&amp;OP 结果无缺口。{% endif %}</div></td></tr>{% endfor %}
       </tbody>
     </table>
   </div>

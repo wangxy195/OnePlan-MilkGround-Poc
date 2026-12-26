@@ -135,8 +135,8 @@ class RichTests(TestCase):
 
     def test_plan_switch_and_release_case(self):
         home = self.client.get(url('insights_workbench'))
-        self.assertEqual(len(home.context['formal_versions']), 9)
-        self.assertEqual(len(self.client.get(url('risks')).context['rows']), 18)
+        self.assertEqual(len(home.context['formal_versions']), 12)
+        self.assertEqual(len(self.client.get(url('risks')).context['rows']), 24)
         self.assertEqual(len(self.client.get(url('insights_sop_matrix')).context['periods']), 4)
         self.assertEqual(len(self.client.get(url('insights_sop_matrix'), {'granularity': '日'}).context['periods']), 28)
         case = m.DataVersion.objects.get(code='DEMO-RICH-B-Q-V1')
@@ -173,7 +173,7 @@ class RichTests(TestCase):
         self.assertEqual(seed.generate(), self.initial)
         target.refresh_from_db()
         self.assertEqual(target.target_qty, 110)
-        self.assertEqual(m.TransferRun.objects.count(), 7)
+        self.assertEqual(m.TransferRun.objects.count(), 10)
         self.assertEqual(m.PlanRun.objects.count(), 9)
         self.assertEqual(m.DemandLine.objects.count(), 678)
         self.assertEqual(m.SKU.objects.count(), 12)

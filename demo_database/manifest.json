@@ -1,18 +1,18 @@
 {
   "snapshot_format": 1,
-  "product_version": "1.0.4",
-  "product_label": "OnePlan V1.0.4 Team",
+  "product_version": "1.0.5",
+  "product_label": "OnePlan V1.0.5 Team RC1",
   "schema": "team-1/platform_core-0007",
-  "snapshot_version": "1.0.0-snap.20261225T084350Z",
-  "dataset": "1.0.0",
-  "generated_at": "2026-12-25T08:43:50Z",
+  "snapshot_version": "1.1.0-snap.20261226T131306Z",
+  "dataset": "1.1.0",
+  "generated_at": "2026-12-26T13:13:06Z",
   "data_nature": "合成演示数据",
   "sharing_scope": "仅包含经审核的合成演示业务输入及对应真实计算结果；不包含客户真实资料、凭据、登录会话、个人模拟方案、个人调整和临时记录。",
   "source": "合成演示数据",
   "sqlite": {
     "file": "oneplan_demo.sqlite3",
-    "size": 5599232,
-    "sha256": "f777adb4666c82097adced1ac26c78684a42e34e2d48dcd67028491fcf4d084a",
+    "size": 5713920,
+    "sha256": "c3d59af64f070b58b711c3e3ff87602529ed4c6011b04ad072b6e47330998a39",
     "journal_mode": "delete",
     "integrity_check": "ok",
     "foreign_key_check": "ok"
@@ -40,10 +40,10 @@
     }
   },
   "demo_data": {
-    "dataset": "1.0.0",
-    "checksum": "acdcd82c6725f16ab05852dc63e6d0a266ad58a2464ce33ad42758e8ab1dde2c",
+    "dataset": "1.1.0",
+    "checksum": "2c80a0242d4ab2841c97a191006d89e56cf272cd6dfb53633eb9e4757d311c6f",
     "files": 37,
-    "rows": 1946,
+    "rows": 1979,
     "scenarios": [
       "DEMO-RICH-A-V0",
       "DEMO-RICH-A-V1",
@@ -51,6 +51,9 @@
       "DEMO-RICH-B-Q-V0",
       "DEMO-RICH-B-Q-V1",
       "DEMO-RICH-B-Q-V2",
+      "DEMO-RICH-B-T-V0",
+      "DEMO-RICH-B-T-V1",
+      "DEMO-RICH-B-T-V2",
       "DEMO-RICH-B-V0",
       "DEMO-RICH-B-V1",
       "DEMO-RICH-B-V2"
@@ -60,11 +63,11 @@
     "platform_core_businessrule": 27,
     "platform_core_casescope": 0,
     "platform_core_changeoverrule": 18,
-    "platform_core_dataversion": 9,
+    "platform_core_dataversion": 12,
     "platform_core_demandline": 678,
     "platform_core_demandsplitprofile": 0,
     "platform_core_demandsplitweight": 0,
-    "platform_core_demandversion": 14,
+    "platform_core_demandversion": 17,
     "platform_core_factory": 3,
     "platform_core_finishedinventorysupply": 48,
     "platform_core_frozenproductionplan": 3,
@@ -82,7 +85,7 @@
     "platform_core_productioncalendar": 504,
     "platform_core_productionline": 6,
     "platform_core_releaseparameter": 24,
-    "platform_core_routeleg": 9,
+    "platform_core_routeleg": 11,
     "platform_core_scenarioratiooverride": 0,
     "platform_core_scenariovehicleoverride": 0,
     "platform_core_semibatchplan": 18,
@@ -91,28 +94,28 @@
     "platform_core_sku": 12,
     "platform_core_skusemirelation": 2,
     "platform_core_skutransportprofile": 12,
-    "platform_core_sourcepriority": 54,
+    "platform_core_sourcepriority": 57,
     "platform_core_supplygap": 285,
     "platform_core_supplynode": 6,
     "platform_core_supplyrelation": 9,
     "platform_core_supplyshipment": 36,
     "platform_core_tempzonecompatibility": 9,
     "platform_core_transferadjustment": 0,
-    "platform_core_transferexception": 690,
-    "platform_core_transferrun": 6,
-    "platform_core_transfersuggestion": 105,
-    "platform_core_transportroute": 9,
-    "platform_core_transporttrip": 72,
+    "platform_core_transferexception": 700,
+    "platform_core_transferrun": 9,
+    "platform_core_transfersuggestion": 109,
+    "platform_core_transportroute": 10,
+    "platform_core_transporttrip": 78,
     "platform_core_uom": 6,
     "platform_core_vehicle": 12,
     "platform_core_warehouse": 3,
-    "platform_core_warehousebatchinventory": 150,
+    "platform_core_warehousebatchinventory": 156,
     "platform_core_zone": 3,
-    "platform_core_zonedemandtarget": 72,
-    "poc_scenario": 9
+    "platform_core_zonedemandtarget": 78,
+    "poc_scenario": 12
   },
   "business": {
-    "input_rows": 1946,
+    "input_rows": 1979,
     "scenarios": [
       "DEMO-RICH-A-V0",
       "DEMO-RICH-A-V1",
@@ -120,6 +123,9 @@
       "DEMO-RICH-B-Q-V0",
       "DEMO-RICH-B-Q-V1",
       "DEMO-RICH-B-Q-V2",
+      "DEMO-RICH-B-T-V0",
+      "DEMO-RICH-B-T-V1",
+      "DEMO-RICH-B-T-V2",
       "DEMO-RICH-B-V0",
       "DEMO-RICH-B-V1",
       "DEMO-RICH-B-V2"
@@ -275,6 +281,69 @@
         "volume": "M3",
         "weight": "KG"
       },
+      "DEMO-RICH-B-T-V0": {
+        "detail": "a3acc7524f7df22adccfebedca62ac02f6e168086406648aae01d73fcfc9fdc7",
+        "transfer": {
+          "delayed_satisfied": "0",
+          "equation_ok": true,
+          "executable_total": "100",
+          "existing_delayed": "0",
+          "existing_ontime": "0",
+          "final_unmet": "0",
+          "new_delayed": "0",
+          "new_ontime": "100",
+          "on_time_satisfied": "100",
+          "pre_net_requirement": "100",
+          "satisfaction_rate": "100",
+          "suggested_total": "100",
+          "total_target": "100"
+        },
+        "unit": "BOX",
+        "volume": "M3",
+        "weight": "KG"
+      },
+      "DEMO-RICH-B-T-V1": {
+        "detail": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "transfer": {
+          "delayed_satisfied": "0",
+          "equation_ok": true,
+          "executable_total": "0",
+          "existing_delayed": "0",
+          "existing_ontime": "0",
+          "final_unmet": "100",
+          "new_delayed": "0",
+          "new_ontime": "0",
+          "on_time_satisfied": "0",
+          "pre_net_requirement": "100",
+          "satisfaction_rate": "0",
+          "suggested_total": "0",
+          "total_target": "100"
+        },
+        "unit": "BOX",
+        "volume": "M3",
+        "weight": "KG"
+      },
+      "DEMO-RICH-B-T-V2": {
+        "detail": "29e6ff959510fb4010cca241558f152d363bff8299de29194a36a6f27de4af54",
+        "transfer": {
+          "delayed_satisfied": "0",
+          "equation_ok": true,
+          "executable_total": "100",
+          "existing_delayed": "0",
+          "existing_ontime": "0",
+          "final_unmet": "0",
+          "new_delayed": "0",
+          "new_ontime": "100",
+          "on_time_satisfied": "100",
+          "pre_net_requirement": "100",
+          "satisfaction_rate": "100",
+          "suggested_total": "100",
+          "total_target": "100"
+        },
+        "unit": "BOX",
+        "volume": "M3",
+        "weight": "KG"
+      },
       "DEMO-RICH-B-V0": {
         "detail": "bf7d72cea5cf950ee0189a35d36d13fa05d07fb1f890bb308c23d18f76a86769",
         "transfer": {
@@ -341,9 +410,7 @@
     }
   },
   "excluded": {
-    "tables": {
-      "django_session": 12
-    },
+    "tables": {},
     "scenarios": [],
     "reason": "登录会话、导入任务、个人调整记录和个人模拟方案不属于共享范围，已在快照副本中剔除。"
   }

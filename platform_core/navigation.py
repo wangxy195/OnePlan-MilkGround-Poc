@@ -38,7 +38,7 @@ NAV = [
         {'id': 'cold-matrix', 'label': '战区保供矩阵', 'url': ('platform:insights_cold_matrix',), 'icon': 'grid'},
         {'id': 'cold-batches', 'label': '批次库存', 'url': ('platform:cold_batches',), 'icon': 'box'},
         {'id': 'cold-flow', 'label': '运输计划', 'url': ('platform:insights_cold_flow',), 'icon': 'truck'},
-        {'id': 'cold-workspace', 'label': '模拟调整', 'url': ('platform:cold_workspace',), 'icon': 'edit'},
+        {'id': 'cold-workspace', 'label': '运力与货源调整', 'url': ('platform:cold_workspace',), 'icon': 'edit'},
         {'id': 'cold-results', 'label': '调拨结果', 'url': ('platform:cold_results',), 'icon': 'check'},
     ]},
     {'id': 'simulation', 'label': '场景模拟', 'icon': 'layers', 'items': [

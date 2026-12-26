@@ -27,6 +27,13 @@
 .plan-panel[hidden]{display:none}
 @media(max-width:1280px){.transport-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.transport-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+{% for pair in relays %}
+<section class="card"><h2>两段接驳 · {{ pair.hub.name }} · {{ pair.group }}
+{% if pair.connected %}<span class="pill ok">衔接时间充足</span>{% else %}<span class="pill danger">未赶上二程</span>{% endif %}</h2>
+<p>{{ pair.first.depart_time|date:"m-d H:i" }} 发车 → {{ pair.first.arrival_time|date:"m-d H:i" }} 到中心仓 · 处理 {{ pair.first.transit_hours }} 小时 · 最早 {{ pair.ready|date:"m-d H:i" }} 可转出 → {{ pair.second.depart_time|date:"m-d H:i" }} 二程发车 → {{ pair.second.arrival_time|date:"m-d H:i" }} 到战区</p>
+<div class="table-wrap"><table><thead><tr><th>车次</th><th>车辆</th><th>载重 kg</th><th>容积 m³</th><th>拼车明细（箱）</th></tr></thead>
+<tbody>{% for load in pair.loads %}<tr><td>{{ load.trip_code }}</td><td>{{ load.vehicle_code }}</td><td>{{ load.used_kg }} / {{ load.capacity_kg }}</td><td>{{ load.used_m3 }} / {{ load.capacity_m3 }}</td><td>{% for t in load.tasks %}{{ t.sku_code }} × {{ t.qty }}　{% empty %}无配载{% endfor %}</td></tr>{% endfor %}</tbody></table></div>
+</section>{% endfor %}
 <div class="plan-tabs" role="tablist" aria-label="运输计划业务页签">
   <button type="button" class="active" data-plan-tab="plan">推荐运输计划</button>
   <button type="button" data-plan-tab="load">车次配载</button>
@@ -49,7 +56,7 @@
 <td class="num">{{ t.remaining_kg }}kg / {{ t.remaining_m3 }}m³</td></tr>{% empty %}<tr><td colspan="10" class="empty">无车次装载数据</td></tr>{% endfor %}</tbody></table></div></section>
 <section class="card plan-panel" data-plan-panel="leg" hidden><h2>运输分段 <span class="tip">两段独立车次分别记录发车、到达与数量；中转衔接满足处理时长约束</span></h2><div class="table-wrap"><table><thead><tr><th>分段</th><th>车次</th><th>路线</th><th>起点 → 终点</th><th>发车</th><th>到达</th><th class="num">数量</th><th class="num">载重kg</th><th class="num">容积m³</th></tr></thead><tbody>
 {% for g in segments %}<tr><td>{{ g.leg_no }}</td><td>{{ g.trip_code }}</td><td>{{ g.route_code }}</td><td>{{ g.from_node|biz_node }} → {{ g.to_node|biz_node }}</td><td class="nowrap">{{ g.depart }}</td><td class="nowrap">{{ g.arrival }}</td><td class="num">{{ g.qty }}</td><td class="num">{{ g.weight_kg }}</td><td class="num">{{ g.volume_m3 }}</td></tr>{% empty %}<tr><td colspan="9" class="empty">无运输分段</td></tr>{% endfor %}</tbody></table></div></section>
-<section class="card plan-panel" data-plan-panel="alt" hidden><h2>备选方案 <span class="tip">独立资源快照，互斥候选不与推荐运输计划相加</span></h2><div class="table-wrap"><table><thead><tr><th>方案</th><th class="num">按期</th><th class="num">延期</th><th class="num">未满足</th><th>路线类型</th></tr></thead><tbody>{% for a in alternatives %}<tr><td>{{ a.name }}</td><td class="num">{{ a.ontime }}</td><td class="num">{{ a.delayed }}</td><td class="num">{{ a.unmet }}</td><td class="small">{{ a.by_route_text }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">无备选方案</td></tr>{% endfor %}</tbody></table></div></section>
+<section class="card plan-panel" data-plan-panel="alt" hidden><h2>备选方案 <span class="tip">按期和延期仅计新增调拨，未满足已扣除既有供给。各方案独立占用资源。</span></h2><div class="table-wrap"><table><thead><tr><th>方案</th><th class="num">按期</th><th class="num">延期</th><th class="num">未满足</th><th>路线类型</th></tr></thead><tbody>{% for a in alternatives %}<tr><td>{{ a.name }}</td><td class="num">{{ a.ontime }}</td><td class="num">{{ a.delayed }}</td><td class="num">{{ a.unmet }}</td><td class="small">{{ a.by_route_text }}</td></tr>{% empty %}<tr><td colspan="5" class="empty">无备选方案</td></tr>{% endfor %}</tbody></table></div></section>
 <section class="card plan-panel" data-plan-panel="exc" hidden><h2>异常原因 <span class="tip">按业务原因分组，原始原因码保留追溯</span></h2><div class="table-wrap" style="max-height:360px;overflow:auto"><table><thead><tr><th>原因码</th><th>分组与明细</th></tr></thead><tbody>{% for e in exceptions %}<tr><td class="nowrap"><b>{{ e.code }}</b><br><span class="tip">{{ e.count }} 条</span></td><td class="small"><div style="font-weight:500;margin-bottom:2px">{{ e.label }}</div>{% for i in e.items %}<div>{{ i.trip_code }} {{ i.object_key }}：{{ i.reason_text }}（{{ i.adjustment_action }}）</div>{% endfor %}</td></tr>{% empty %}<tr><td colspan="2" class="empty">无异常</td></tr>{% endfor %}</tbody></table></div></section>
 <script>
 (function(){

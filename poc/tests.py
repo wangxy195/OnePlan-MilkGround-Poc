@@ -27,7 +27,8 @@ class POC(TestCase):
     def test_home_and_seed_idempotent(self):
         call_command('seed_demo',verbosity=0)
         self.assertEqual(Scenario.objects.count(),4); self.assertEqual(Run.objects.count(),4)
-        self.assertContains(self.client.get('/'),'V1 包材延期')
+        self.assertTrue(Scenario.objects.filter(chain='A', title='V1 包材延期').exists())
+        self.assertTemplateUsed(self.client.get('/'), 'portal/insights_workbench.html')
     def test_baseline_csrf_and_invalid(self):
         b=Scenario.objects.get(chain='A',baseline=True)
         self.assertEqual(self.client.post(reverse('page',args=[b.pk]),{}).status_code,403)

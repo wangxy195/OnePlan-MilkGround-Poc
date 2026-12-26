@@ -22,6 +22,7 @@ GROUPS = {
     'A': ('月初基准', '插单与包材延期', '供需确认与跨厂补产'),
     'B': ('拼车基准', '主车停用', '备车提前'),
     'B-Q': ('待放行基准', '放行错过末班', '放行赶上备车'),
+    'B-T': ('中心仓接驳', '错过接驳', '增开接驳车'),
 }
 
 
@@ -102,6 +103,8 @@ class Pack:
                  simulation_code=case, simulation_version=f'V{step}', notes=LABEL)
         if group == 'A':
             self.planning(dv, step)
+        elif group == 'B-T':
+            self.transit(dv, step)
         else:
             self.logistics(dv, step, group == 'B-Q')
         return dv
@@ -179,6 +182,38 @@ class Pack:
             source_doc_no=PREFIX+'FR', source_line_no='1', batch_no=PREFIX+'FROZEN',
             supply_node=self.nodes[2], uom=self.box)
 
+
+    def transit(self, dv, step):
+        src, hub, dst = self.sources[0], self.sources[-1], self.nodes[0]
+        if step == 0:
+            self.relay = add(m.TransportRoute, code=PREFIX+'RELAY', name='星港中心仓接驳',
+                             origin=src, destination=dst, route_type='中转')
+            for leg, origin, end in [(1, src, hub), (2, hub, dst)]:
+                add(m.RouteLeg, route=self.relay, leg_no=leg, origin=origin, destination=end,
+                    transit_hours=2, handling_hours=1 if leg == 1 else 0)
+        rev = add(m.DemandVersion, data_version=dv, code=dv.code+'-T', name='星港冷藏接驳',
+                  status='已发布', source=LABEL)
+        add(m.SourcePriority, data_version=dv, zone=dst.zone, source_node=src,
+            priority=1, effective_from=START)
+        for sku in self.skus[8:10]:
+            add(m.ZoneDemandTarget, data_version=dv, demand_version=rev, zone=dst.zone,
+                target_node=dst, sku=sku, demand_date=day(2), due_time=at(2, 18),
+                demand_qty=50, target_qty=50, priority=1, uom=self.box)
+            add(m.WarehouseBatchInventory, data_version=dv, node=src, sku=sku,
+                batch_no=PREFIX+'RELAY-'+sku.code[-2:], production_date=day(-1),
+                expiry_date=day(28), qty=60, reserved_qty=5, frozen_qty=5,
+                data_cutoff=dv.decision_cutoff, actual_release_time=at(0, 5))
+        # The first truck arrives at 10. One hour of handling is required.
+        departure = (12, 10, 13)[step]
+        for leg, hour in [(1, 8), (2, departure)]:
+            spare = step == 2 and leg == 2
+            add(m.TransportTrip, data_version=dv, route=self.relay, vehicle=self.vehicles[2 if spare else leg-1],
+                trip_code=PREFIX+('BACKUP' if spare else f'LEG{leg}'), transit_group='RELAY', leg_no=leg,
+                depart_time=at(2, hour), arrival_time=at(2, hour+2),
+                depart_window_start=at(2, hour-1), depart_window_end=at(2, hour+1),
+                receive_window_start=at(2, hour+1), receive_window_end=at(2, hour+3),
+                capacity_kg=600 if leg == 1 else 250, capacity_m3=4 if leg == 1 else '1.5',
+                transit_hours=1 if leg == 1 else 0, data_cutoff=dv.decision_cutoff)
 
     def logistics(self, dv, step, quality):
         revision = add(m.DemandVersion, data_version=dv, code=dv.code+'-T', name='战区目标',

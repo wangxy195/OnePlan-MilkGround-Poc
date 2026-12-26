@@ -15,7 +15,7 @@ from ..models import (
     ProductionLine,
 )
 from ..services.plan_engine import (
-    PlanInputError, PlanStateError, run_plan, is_stale, latest_run, confirm_run,
+    PlanInputError, PlanStateError, run_plan, stale_for_display as is_stale, latest_run, confirm_run,
     apply_adjustment, diff_demand_versions, compute_capacity_load, load_rule_set,
     copy_demand_version,
 )
@@ -191,6 +191,21 @@ def sop_guarantee(request):
                 'level': level, 'badge': badge, 'advice': advice, 'reason': gap['reason'],
             })
         guarantee_rows.sort(key=lambda r: (-Decimal(r['gap_ratio']), r['gap_date'], r['sku_code']))
+    sku = request.GET.get('product')
+    if sku and ctx.get('daily'):
+        result = ctx['daily'].result
+        ctx['product'] = sku
+        ctx['fulfillment'] = [r for r in ctx['fulfillment'] if r['sku_code'] == sku]
+        ctx['batches'] = [r for r in result['rows'] if r['sku_code'] == sku]
+        ctx['supplies'] = [r for r in run.result['supply_detail'] if r['sku_code'] == sku]
+        ctx['qualified'] = dv.line_qualifications.filter(sku__code=sku, qualified=True).select_related('line', 'factory')
+        ctx['limits'] = dv.min_batch_rules.filter(sku__code=sku).select_related('line')
+        materials = set(dv.material_usages.filter(sku__code=sku).values_list('material_code', flat=True))
+        ctx['materials'] = [r for r in mps.result['material_summary'] if r['material_code'] in materials]
+        slots = {(r['line_code'], r['plan_date'], r['shift_code']) for r in ctx['batches']}
+        ctx['slots'] = [r for r in result['slot_checks']
+                        if (r['line_code'], r['plan_date'], r['shift_code']) in slots]
+        guarantee_rows = [r for r in guarantee_rows if r['sku_code'] == sku]
     ctx.update({'run': run, 'stale': stale, 'guarantee_rows': guarantee_rows})
     return render(request, 'portal/sop_guarantee.html', ctx)
 
@@ -816,6 +831,8 @@ def scenario_workspace(request):
             calc_text, calc_class = '未计算', 'gray'
         elif any_stale:
             calc_text, calc_class = '计算已过期，请重新计算', 'warn'
+        elif not all(latest.values()):
+            calc_text, calc_class = '计算未完成', 'warn'
         else:
             calc_text, calc_class = '计算完成', 'ok'
         ctx['calc_text'] = calc_text; ctx['calc_class'] = calc_class; ctx['any_run'] = any_run; ctx['any_stale'] = any_stale
@@ -1047,13 +1064,14 @@ def scenario_workspace_recompute(request):
     back = reverse('platform:scenario_workspace') + f'?version={dv.pk}'
     selected = request.POST.get('demand_version') or None
     try:
-        sop, c1 = run_plan('S&OP', data_version=dv, selected_demand_version_id=selected)
-        mps, c2 = run_plan('MPS', data_version=dv, selected_demand_version_id=selected)
-        daily, c3 = run_plan('日计划', data_version=dv, source_run=mps)
+        with transaction.atomic():
+            sop, c1 = run_plan('S&OP', data_version=dv, selected_demand_version_id=selected)
+            mps, c2 = run_plan('MPS', data_version=dv, selected_demand_version_id=selected)
+            daily, c3 = run_plan('日计划', data_version=dv, source_run=mps)
         messages.success(
             request,
             f'已重新执行 S&OP #{sop.pk} / MPS #{mps.pk} / 日计划 #{daily.pk}（新运行：{int(c1)+int(c2)+int(c3)} 个）；'
-            f'旧计算批次保留并标记过期；可在方案对比页查看方案差异。')
+            f'历史批次保留。')
     except (PlanInputError, PlanStateError) as exc:
         messages.error(request, f'重新计算失败：{exc}')
     return redirect(back)

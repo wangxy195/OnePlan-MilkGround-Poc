@@ -300,7 +300,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.16);bor
           <summary>系统信息</summary>
           <div class="sys-panel">
             <div class="sys-row"><span>系统名称</span><b>OnePlan</b></div>
-            <div class="sys-row"><span>软件版本</span><b>V1.0.4-POC</b></div>
+            <div class="sys-row"><span>软件版本</span><b>V1.0.5 Team RC1</b></div>
             <div class="sys-row"><span>计算规则</span><span>结构化计划 DEV02-1.0 / DEV03-1.0</span></div>
             <div class="sys-row"><span>历史对照</span><span>旧演示计算 DEMO-0.1</span></div>
             <div class="sys-row"><span>数据性质</span><span>样例数据（样例数据）</span></div>
@@ -357,5 +357,60 @@ function toggleGroup(btn){
 })();
 </script>
 {% block scripts %}{% endblock %}
+<script>
+for (const table of document.querySelectorAll('.table-wrap > table')) {
+  const body = table.tBodies[0], head = table.tHead;
+  if (!head || head.rows.length !== 1 || !body || body.rows.length < 10 ||
+      table.querySelector('form,input,select,td[rowspan],th[colspan]')) continue;
+  const rows = Array.from(body.rows).filter(row => !/^(合计|总计)/.test(row.cells[0]?.textContent.trim()));
+  if (!rows.length) continue;
+  const bar = document.createElement('div');
+  bar.className = 'toolbar';
+  const input = document.createElement('input'), count = document.createElement('span');
+  input.type = 'search';
+  input.placeholder = '在本页表格中查找';
+  input.setAttribute('aria-label', input.placeholder);
+  count.className = 'muted small';
+  bar.append(input, count);
+  table.parentElement.before(bar);
+  input.oninput = () => {
+    const term = input.value.trim().toLowerCase();
+    let visible = 0;
+    for (const row of rows) {
+      row.hidden = !row.textContent.toLowerCase().includes(term);
+      if (!row.hidden) visible++;
+    }
+    count.textContent = visible + ' / ' + rows.length + ' 行 · 汇总保持原口径';
+  };
+  input.oninput();
+  const collator = new Intl.Collator('zh-CN', {numeric:true});
+  const anchor = rows[rows.length - 1].nextElementSibling;
+  for (const th of head.rows[0].cells) {
+    if (th.querySelector('a,button') || !th.textContent.trim()) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.style.cssText = 'font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0';
+    const label = th.textContent.trim();
+    button.textContent = label + ' ↕';
+    button.title = '按' + label + '排序';
+    th.replaceChildren(button);
+    button.onclick = () => {
+      const asc = th.getAttribute('aria-sort') !== 'ascending';
+      for (const prev of head.querySelectorAll('[aria-sort]')) {
+        prev.removeAttribute('aria-sort');
+        prev.firstChild.textContent = prev.firstChild.textContent.slice(0,-1) + '↕';
+      }
+      th.setAttribute('aria-sort', asc ? 'ascending' : 'descending');
+      button.textContent = label + (asc ? ' ↑' : ' ↓');
+      const value = row => (row.cells[th.cellIndex]?.textContent || '').trim().replace(/[,％%]/g,'');
+      rows.sort((a,b) => {
+        const x=value(a), y=value(b);
+        return (asc ? 1 : -1) * (x && y && isFinite(x) && isFinite(y) ? Number(x)-Number(y) : collator.compare(x,y));
+      });
+      for (const row of rows) body.insertBefore(row,anchor);
+    };
+  }
+}
+</script>
 </body>
 </html>

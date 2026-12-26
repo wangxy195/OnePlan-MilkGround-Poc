@@ -1,5 +1,5 @@
 """DEV-04B 专业业务界面：矩阵、热力图、甘特图、冷链接口与决策对比（全部读取真实 Run）。"""
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 from django.shortcuts import render, redirect
 from django.urls import reverse
@@ -7,8 +7,9 @@ from django.utils import timezone
 from django.utils.timezone import localtime
 from django.contrib import messages
 from django.views.decorators.http import require_GET
+from ..services.plan_engine import current_chain, stale_for_display as is_stale
 from ..models import DataVersion, PlanRun, TransferRun, PlanResult, SemiBatchPlan, ProductionCalendar, WarehouseBatchInventory
-from ..services.plan_engine import latest_run, is_stale, load_scenario_inputs, load_rule_set, compute_capacity_load, to_dec, dstr
+from ..services.plan_engine import latest_run, load_scenario_inputs, load_rule_set, compute_capacity_load, to_dec, dstr
 from ..services.transfer_engine import latest_transfer_run, is_transfer_stale, load_transfer_inputs
 from ..business_context import (
     chain_of_version, current_group_versions, resolve_version, version_group_options,
@@ -68,11 +69,7 @@ def _period_key(day, gran):
 def workbench(request):
     ver, versions = _dv(request, cold=None)
     chain = _chain_of(ver) if ver else 'A'
-    sop = latest_run(ver, 'S&OP') if ver else None
-    mps = latest_run(ver, 'MPS') if ver else None
-    daily = latest_run(ver, '日计划') if ver else None
-    for r in (sop, mps, daily):
-        if r: r.stale = is_stale(r)
+    sop, mps, daily = current_chain(ver) if ver and chain == 'A' else (None, None, None)
     trun = latest_transfer_run(ver) if (ver and chain == 'B') else None
     if trun: trun.stale = is_transfer_stale(trun)
     valid = lambda r: bool(r and not r.stale)
@@ -212,8 +209,8 @@ def workbench(request):
         group = [v for v in group if v.simulation_code == comparison_source(ver).simulation_code]
     for gdv in group:
         if chain == 'A':
-            gs = latest_run(gdv, 'S&OP'); gmp = latest_run(gdv, 'MPS'); gd = latest_run(gdv, '日计划')
-            gs_stale = bool(gs and is_stale(gs)); gmp_stale = bool(gmp and is_stale(gmp)); gd_stale = bool(gd and is_stale(gd))
+            gs, gmp, gd = current_chain(gdv)
+            gs_stale, gmp_stale, gd_stale = (bool(r and r.stale) for r in (gs, gmp, gd))
             g_ok = bool(gs and gmp and gd and not (gs_stale or gmp_stale or gd_stale))
             gm2 = {m['label']: m['value'] for m in (gd.result.get('gross_fulfillment_metrics') or [])} if (gd and not gd_stale) else {}
             g_demand = (gs.result.get('raw', {}).get('total_demand', '—') if gs and not gs_stale else '—')
@@ -575,23 +572,32 @@ def cold_matrix(request):
     rows = []
     if run and not stale:
         res = run.result; sug_by = {}
-        for s in run.suggestions.select_related('zone', 'sku'):
-            key = (s.zone.code, s.sku.code)
-            g = sug_by.setdefault(key, {'ontime': Decimal('0'), 'delayed': Decimal('0')})
-            g['ontime' if s.is_on_time else 'delayed'] += s.qty
+        def target_key(row):
+            return tuple(row[k] for k in ('zone_code', 'sku_code', 'target_node_code', 'target_date', 'due_time'))
+
+        for suggestion in res['suggestions']:
+            sug_by.setdefault(target_key(suggestion), []).append(suggestion)
         for t in res.get('targets', []):
-            key = (t['zone_code'], t['sku_code']); existing = t.get('existing_detail', [])
-            spot = sum((Decimal(d['qty']) for d in existing if d['source_type'] == '本地库存'), Decimal('0'))
-            transit = sum((Decimal(d['qty']) for d in existing if '在途' in d['source_type']), Decimal('0'))
-            direct = sum((Decimal(d['qty']) for d in existing if '直发' in d['source_type']), Decimal('0'))
-            new_on, new_del = sug_by.get(key, {'ontime': Decimal('0'), 'delayed': Decimal('0')}).values()
+            existing = t['existing_detail']
+            timely = [d for d in existing if d['is_on_time']]
+            spot = sum((Decimal(d['qty']) for d in timely if d['source_type'] == '本地库存'), Decimal('0'))
+            transit = sum((Decimal(d['qty']) for d in timely if '在途' in d['source_type']), Decimal('0'))
+            direct = sum((Decimal(d['qty']) for d in timely if '直发' in d['source_type']), Decimal('0'))
+            trips = sug_by.get(target_key(t), [])
+            new_on = sum((to_dec(s['qty']) for s in trips if s['is_on_time']), Decimal(0))
+            new_del = sum((to_dec(s['qty']) for s in trips if not s['is_on_time']), Decimal(0))
+            reasons = dict.fromkeys(e['reason_text'] for e in res['exceptions']
+                                    if e.get('zone_code') == t['zone_code'] and e.get('sku_code') == t['sku_code']
+                                    and e['reason_code'] != 'EX_ROUTE_SCOPE')
             net = Decimal(t['pre_net_requirement'])
-            unmet = max(Decimal('0'), net - new_on - new_del)
+            unmet = max(Decimal('0'), net - to_dec(t['existing_delayed']) - new_on - new_del)
             rows.append({'zone': t['zone_code'], 'sku': t['sku_code'], 'due': t['due_time'], 'target': t['target_qty'], 'spot': dstr(spot), 'transit': dstr(transit),
                          'direct': dstr(direct), 'net': t['pre_net_requirement'], 'new_ontime': dstr(new_on), 'new_delayed': dstr(new_del),
-                         'unmet': dstr(unmet), 'existing_detail': existing})
+                         'unmet': dstr(unmet), 'existing_detail': existing, 'late': t['existing_delayed'],
+                         'target_day': t['target_date'], 'node': t['target_node_code'],
+                         'trips': trips, 'reasons': list(reasons) if unmet else []})
     metrics = []
-    if run and not stale:
+    if rows:
         tr = sum((to_dec(r['target']) for r in rows), Decimal('0'))
         spot = sum((to_dec(r['spot']) for r in rows), Decimal('0'))
         transit = sum((to_dec(r['transit']) for r in rows), Decimal('0'))
@@ -600,8 +606,8 @@ def cold_matrix(request):
         new_on = sum((to_dec(r['new_ontime']) for r in rows), Decimal('0'))
         new_del = sum((to_dec(r['new_delayed']) for r in rows), Decimal('0'))
         unmet = sum((to_dec(r['unmet']) for r in rows), Decimal('0'))
-        rate = ((spot + transit + direct + new_on) / tr * 100).quantize(Decimal('0.01')) if tr > 0 else Decimal('0')
-        summary = {'zone': '合计', 'sku': '全部SKU', 'target': dstr(tr), 'spot': dstr(spot), 'transit': dstr(transit), 'direct': dstr(direct),
+        rate = to_dec(res['reconciliation']['satisfaction_rate'])
+        summary = {'late': res['reconciliation']['existing_delayed'], 'zone': '合计', 'sku': '全部SKU', 'target': dstr(tr), 'spot': dstr(spot), 'transit': dstr(transit), 'direct': dstr(direct),
                    'net': dstr(net), 'new_ontime': dstr(new_on), 'new_delayed': dstr(new_del), 'unmet': dstr(unmet), 'rate': dstr(rate)}
         metrics = [{'label': '阶段目标', 'value': dstr(tr)}, {'label': '已有点库存货', 'value': dstr(spot)}, {'label': '有效在途', 'value': dstr(transit)},
                    {'label': '有效直发', 'value': dstr(direct)}, {'label': '调拨前净需求', 'value': dstr(net)}, {'label': '新增调拨(按期)', 'value': dstr(new_on)},
@@ -671,6 +677,19 @@ def cold_flow(request):
             g['count'] += 1; g['items'].append(e)
         exceptions = [{'code': g['code'], 'label': g['label'], 'count': g['count'], 'items': g['items']} for g in grouped.values()]
     ctx = _base({}, dv, versions, 'cold-flow', '运输计划')
+    if run and not stale:
+        pairs = {}
+        for trip in dv.trips.exclude(transit_group='').select_related('vehicle').prefetch_related('route__legs'):
+            pairs.setdefault((trip.route_id, trip.transit_group), {})[trip.leg_no] = trip
+        ctx['relays'] = []
+        for (_, group), legs in pairs.items():
+            if 1 in legs and 2 in legs:
+                first, second = legs[1], legs[2]
+                ready = first.arrival_time + timedelta(hours=float(first.transit_hours))
+                ctx['relays'].append(dict(group=group, first=first, second=second, ready=ready,
+                                          connected=ready <= second.depart_time,
+                                          hub=next((leg.destination for leg in first.route.legs.all() if leg.leg_no == 1), None),
+                                          loads=[loads[t.trip_code] for t in (first, second) if t.trip_code in loads]))
     ctx.update({'run': run, 'stale': stale, 'suggestions': suggestions, 'loads': loads, 'trip_summary': trip_summary, 'transport_kpis': transport_kpis, 'segments': segments, 'alternatives': alternatives, 'exceptions': exceptions})
     return render(request, 'portal/insights_cold_flow.html', ctx)
 
@@ -699,19 +718,9 @@ def decision_compare(request):
         source = selected
 
     def make_a_entry(dv, ver_label):
-        sop = latest_run(dv, 'S&OP'); mps = latest_run(dv, 'MPS'); daily = latest_run(dv, '日计划')
-        stale = False
-        if sop and is_stale(sop):
-            sop, stale = None, True
-        if mps and is_stale(mps):
-            mps, stale = None, True
-        if daily and is_stale(daily):
-            daily, stale = None, True
-        if is_rich(dv):
-            if not sop or (mps and mps.selected_demand_version_id != sop.selected_demand_version_id):
-                mps = None
-            if not mps or (daily and daily.source_run_id != mps.pk):
-                daily = None
+        runs = current_chain(dv)
+        stale = any(r and r.stale for r in runs)
+        sop, mps, daily = (r if r and not r.stale else None for r in runs)
         gm = {m['label']: m['value'] for m in ((daily.result.get('gross_fulfillment_metrics') or []) if daily else [])}
         gaps = (mps.result.get('remaining_gaps') or []) if mps else []
         return {'version': ver_label, 'dv': dv, 'stale': stale, 'sop': sop, 'mps': mps, 'daily': daily,

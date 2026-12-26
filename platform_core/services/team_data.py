@@ -11,7 +11,7 @@ from poc.models import Scenario
 from platform_core import models as m
 
 LABEL = '合成演示数据'
-PRESETS = [f'DEMO-RICH-{group}-V{i}' for group in ('A', 'B', 'B-Q') for i in range(3)]
+PRESETS = [f'DEMO-RICH-{group}-V{i}' for group in ('A', 'B', 'B-Q', 'B-T') for i in range(3)]
 MASTER = """Uom ProductFamily Factory ProductionLine Warehouse Zone SupplyNode SKU
 SemiFinished SupplyRelation SkuSemiRelation BusinessRule TransportRoute RouteLeg
 Vehicle TempZoneCompatibility SkuTransportProfile""".split()
@@ -114,7 +114,7 @@ def validate(data):
     for code, v in versions.items():
         case = v['simulation_code']
         sc = data['Scenario'][code]
-        require((code not in PRESETS or (not v['source'] and not sc['source'])) and case in ('DEMO-RICH-A', 'DEMO-RICH-B', 'DEMO-RICH-B-Q')
+        require((code not in PRESETS or (not v['source'] and not sc['source'])) and case in ('DEMO-RICH-A', 'DEMO-RICH-B', 'DEMO-RICH-B-Q', 'DEMO-RICH-B-T')
                 and code == case + '-' + v['simulation_version'] and v['scenario'] == code
                 and sc['chain'] == case[10] and sc['inputs'] == {'source': LABEL}
                 and sc['source'] == v['source'] and LABEL in v['notes'] and not v['is_reference']

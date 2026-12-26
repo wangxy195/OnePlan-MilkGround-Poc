@@ -1,6 +1,8 @@
 """DEV-03 低温动态保供与调拨页面。"""
 from datetime import date, datetime
 from decimal import Decimal
+from collections import Counter
+from django.utils import timezone
 from django.contrib import messages
 from django.db.models import Q
 from django.http import HttpResponse
@@ -108,6 +110,26 @@ def batches(request):
         ctx['batch_rows'] = rows
     else:
         ctx['batch_rows'] = (ctx['result'] or {}).get('batches', [])
+    if dv:
+        cutoff = timezone.localdate(dv.decision_cutoff) if dv.decision_cutoff else dv.cycle_start
+        inventory = {(b.node.code, b.sku.code, b.batch_no): b for b in
+                     dv.batch_inventories.select_related('node', 'sku')}
+        allocated = Counter()
+        result = ctx['result'] or {}
+        for s in result.get('suggestions', []):
+            allocated[s['source_code'], s['sku_code'], s['batch_no']] += Decimal(s['qty'])
+        for row in ctx['batch_rows']:
+            key = row['node_code'], row['sku_code'], row['batch_no']
+            batch = inventory[key]
+            if cutoff:
+                row['age'] = (cutoff - batch.production_date).days
+            if result:
+                local = Decimal(result['existing_batch_usage'].get(str(batch.pk), '0'))
+                row.update(local=local, allocated=allocated[key],
+                           balance=Decimal(row['net_available']) - local - allocated[key])
+    sku = request.GET.get('batch_sku')
+    if sku:
+        ctx['batch_rows'] = [b for b in ctx['batch_rows'] if b['sku_code'] == sku]
     return render(request, 'portal/cold_batches.html', ctx)
 
 

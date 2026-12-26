@@ -5,6 +5,13 @@
   <div class="toolbar" style="margin:0">{% for label, url in quick_links %}<a class="btn secondary small" href="{{ url }}">{{ label }}</a>{% endfor %}</div>
 </div>
 {% include 'portal/_context_strip.html' %}
+{% if dv %}<div class="toolbar">
+{% if chain == 'A' %}
+{% if sop and not sop.stale %}<a href="{% url 'platform:sop_guarantee' %}{{ version_query }}">履约与批次追溯 · {{ sop.selected_demand_version.code }} · S&amp;OP #{{ sop.pk }}</a>{% endif %}
+{% if mps and not mps.stale %}<a href="{% url 'platform:mps_allocation' %}{{ version_query }}">工厂分配 · MPS #{{ mps.pk }}</a>{% endif %}
+{% if daily and not daily.stale %}<a href="{% url 'platform:daily_plan' %}{{ version_query }}">日计划 #{{ daily.pk }}</a>{% endif %}
+{% elif trun and not trun.stale %}<a href="{% url 'platform:insights_cold_matrix' %}{{ version_query }}">战区履约 #{{ trun.pk }}</a>{% endif %}
+</div>{% endif %}
 {% if not dv %}<section class="card"><div class="empty">暂无计划版本，请选择业务方案或创建模拟方案。</div></section>{% else %}
 {% if not has_any_valid %}<div class="msg warning">当前版本尚未计算或计算结果已过期，以下仅显示计划进度，不展示计算结果。</div>{% endif %}
 <style>.kpi-grid-6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:10px}.kpi-grid-6 .stat b{font-size:21px}.kpi-grid-6 .stat small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:1280px){.kpi-grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:760px){.kpi-grid-6{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>

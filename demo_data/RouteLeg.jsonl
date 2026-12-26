@@ -7,3 +7,5 @@
 {"route":"DEMO-RICH-R20","leg_no":1,"origin":"DEMO-RICH-C","destination":"DEMO-RICH-N0","transit_hours":"4.00","handling_hours":"0.00","temp_zones":"冷藏","data_nature":"合成数据"}
 {"route":"DEMO-RICH-R21","leg_no":1,"origin":"DEMO-RICH-C","destination":"DEMO-RICH-N1","transit_hours":"4.00","handling_hours":"0.00","temp_zones":"冷藏","data_nature":"合成数据"}
 {"route":"DEMO-RICH-R22","leg_no":1,"origin":"DEMO-RICH-C","destination":"DEMO-RICH-N2","transit_hours":"4.00","handling_hours":"0.00","temp_zones":"冷藏","data_nature":"合成数据"}
+{"route":"DEMO-RICH-RELAY","leg_no":1,"origin":"DEMO-RICH-O0","destination":"DEMO-RICH-C","transit_hours":"2.00","handling_hours":"1.00","temp_zones":"冷藏","data_nature":"合成数据"}
+{"route":"DEMO-RICH-RELAY","leg_no":2,"origin":"DEMO-RICH-C","destination":"DEMO-RICH-N0","transit_hours":"2.00","handling_hours":"0.00","temp_zones":"冷藏","data_nature":"合成数据"}

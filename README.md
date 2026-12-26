@@ -1,10 +1,12 @@
-# OnePlan V1.0.4 Team
+# OnePlan V1.0.5 Team RC1
+
+[DEV-05 演示路线和验收记录](docs/dev05/acceptance.md) · 本地候选分支，正式基线为 v1.0.4-team。
 
 [团队协同、数据提案与 PR](docs/team-sync.md) · [V1.0.2 历史说明](docs/release/07_RELEASE_NOTES_V1.0.2.md)
 
 本机运行的合成演示数据，覆盖 S&OP、MPS、工厂日计划和低温调拨。代码、迁移和生成逻辑随仓库分发。标准 SQLite 演示数据库快照位于 `demo_database/`，新成员首次启动时自动复制为本地运行库，无需手工录入业务数据，也无需首次重新生成全部计算结果。仅供演示，未连接客户系统，不执行真实发运、锁库或下单。
 
-共享数据版本 **1.0.0** 位于 `demo_data/`，随 Git 分发 36 类合成输入及校验摘要；对应标准快照见 `demo_database/manifest.json`。个人方案保存在本机 SQLite，默认不参与共享。
+共享数据版本 **1.1.0** 位于 `demo_data/`，随 Git 分发 36 类合成输入及校验摘要；对应标准快照见 `demo_database/manifest.json`。个人方案保存在本机 SQLite，默认不参与共享。
 
 ## 首次 Clone 与启动
 
@@ -53,7 +55,7 @@ cd OnePlan-MilkGround-Poc
 
 `demo_database/` 随 Git 分发经审核的合成演示数据库快照，作为团队正式发布数据基线，不是成员日常直接读写的活动数据库。文件包括：
 
-- `demo_database/oneplan_demo.sqlite3`：标准 SQLite 快照，包含 9 个共享场景的输入与有效计算结果，不含登录会话、个人模拟方案、个人调整和临时记录。
+- `demo_database/oneplan_demo.sqlite3`：标准 SQLite 快照，包含 12 个共享场景的输入与有效计算结果，不含登录会话、个人模拟方案、个人调整和临时记录。
 - `demo_database/manifest.json`：产品版本、共享数据版本、快照版本、结构及迁移兼容状态、生成时间、SHA256、文件大小、主要业务表记录量、共享场景结果摘要、`demo_data` 校验值和共享范围。
 - `demo_database/README.md`：快照内容、排除项与操作命令。
 
@@ -81,6 +83,6 @@ bash start-poc.sh --db-build --confirm-synthetic # 由获准共享的本地数�
 
 ## 本地验证与发布范围
 
-用 `bash start-poc.sh --test` 或 `.\start-poc.bat --test` 在内存库跑测试。测试前会在 docs/dev04/templates 生成标准合成工作簿，请勿在该位置保存个人文件。已有首页旧文案断言失败，缺 v0.1 备份的升级用例会跳过，不能据此声称全套通过。Windows 脚本需在 Windows 上实机复核。
+用 `bash start-poc.sh --test` 或 `.\start-poc.bat --test` 在内存库跑测试。测试前会在 docs/dev04/templates 生成标准合成工作簿，请勿在该位置保存个人文件。缺 v0.1 备份时旧库升级用例会跳过。Windows 脚本需在 Windows 上实机复核。
 
 共享包仅分发经审核的源文件和 `demo_database/` 标准快照。不要上传 .oneplan、.venv、.env、本地运行数据库、日志、密钥、备份、运行时生成的 Excel 或测试下载物。禁止公网部署、本地跨机共享数据目录或当作生产服务。

@@ -4,6 +4,9 @@
 {"version":"DEMO-RICH-B-Q-V0","chain":"B","title":"DEMO-RICH-B-Q-V0 待放行基准（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
 {"version":"DEMO-RICH-B-Q-V1","chain":"B","title":"DEMO-RICH-B-Q-V1 放行错过末班（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
 {"version":"DEMO-RICH-B-Q-V2","chain":"B","title":"DEMO-RICH-B-Q-V2 放行赶上备车（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-T-V0","chain":"B","title":"DEMO-RICH-B-T-V0 中心仓接驳（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-T-V1","chain":"B","title":"DEMO-RICH-B-T-V1 错过接驳（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
+{"version":"DEMO-RICH-B-T-V2","chain":"B","title":"DEMO-RICH-B-T-V2 增开接驳车（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
 {"version":"DEMO-RICH-B-V0","chain":"B","title":"DEMO-RICH-B-V0 拼车基准（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
 {"version":"DEMO-RICH-B-V1","chain":"B","title":"DEMO-RICH-B-V1 主车停用（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}
 {"version":"DEMO-RICH-B-V2","chain":"B","title":"DEMO-RICH-B-V2 备车提前（合成演示数据）","baseline":false,"source":null,"inputs":{"source":"合成演示数据"}}

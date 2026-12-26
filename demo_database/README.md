@@ -4,34 +4,34 @@
 
 | 项目 | 值 |
 |---|---|
-| 产品版本 | OnePlan V1.0.4 Team |
-| 共享数据版本 | 1.0.0 |
-| 数据库快照版本 | 1.0.0-snap.20261225T084350Z |
+| 产品版本 | OnePlan V1.0.5 Team RC1 |
+| 共享数据版本 | 1.1.0 |
+| 数据库快照版本 | 1.1.0-snap.20261226T131306Z |
 | 结构版本 | team-1/platform_core-0007 |
-| 生成时间（UTC） | 2026-12-25T08:43:50Z |
-| 文件大小 | 5599232 字节 |
-| SHA256 | `f777adb4666c82097adced1ac26c78684a42e34e2d48dcd67028491fcf4d084a` |
+| 生成时间（UTC） | 2026-12-26T13:13:06Z |
+| 文件大小 | 5713920 字节 |
+| SHA256 | `c3d59af64f070b58b711c3e3ff87602529ed4c6011b04ad072b6e47330998a39` |
 | 数据性质 | 合成演示数据 |
-| 共享场景 | DEMO-RICH-A-V0、DEMO-RICH-A-V1、DEMO-RICH-A-V2、DEMO-RICH-B-Q-V0、DEMO-RICH-B-Q-V1、DEMO-RICH-B-Q-V2、DEMO-RICH-B-V0、DEMO-RICH-B-V1、DEMO-RICH-B-V2 |
+| 共享场景 | DEMO-RICH-A-V0、DEMO-RICH-A-V1、DEMO-RICH-A-V2、DEMO-RICH-B-Q-V0、DEMO-RICH-B-Q-V1、DEMO-RICH-B-Q-V2、DEMO-RICH-B-T-V0、DEMO-RICH-B-T-V1、DEMO-RICH-B-T-V2、DEMO-RICH-B-V0、DEMO-RICH-B-V1、DEMO-RICH-B-V2 |
 
 ## 包含内容
 
 - 与 `demo_data/` 同一业务输入基线的共享合成主数据、业务输入与真实计算结果。
 - 有效计算批次：S&OP、MPS、工厂日计划、低温战区保供与调拨结果。
-- 经批准共享的 9 个预设场景及对应结果摘要。
+- 经批准共享的 12 个预设场景及对应结果摘要。
 - 共享基线同步记录，新成员可直接通过 `--db-verify` 与 `--check` 核验。
 
 主要业务表记录量：
 
-- `platform_core_dataversion`：9 条
-- `platform_core_demandversion`：14 条
+- `platform_core_dataversion`：12 条
+- `platform_core_demandversion`：17 条
 - `platform_core_demandline`：678 条
 - `platform_core_planrun`：9 条
 - `platform_core_planresult`：149 条
-- `platform_core_transferrun`：6 条
-- `platform_core_transfersuggestion`：105 条
-- `platform_core_warehousebatchinventory`：150 条
-- `platform_core_transporttrip`：72 条
+- `platform_core_transferrun`：9 条
+- `platform_core_transfersuggestion`：109 条
+- `platform_core_warehousebatchinventory`：156 条
+- `platform_core_transporttrip`：78 条
 
 完整记录量、场景结果摘要和校验值见 `manifest.json`。
 

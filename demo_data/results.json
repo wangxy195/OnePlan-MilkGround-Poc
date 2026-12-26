@@ -149,6 +149,69 @@
     "volume": "M3",
     "weight": "KG"
   },
+  "DEMO-RICH-B-T-V0": {
+    "detail": "a3acc7524f7df22adccfebedca62ac02f6e168086406648aae01d73fcfc9fdc7",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "100",
+      "existing_delayed": "0",
+      "existing_ontime": "0",
+      "final_unmet": "0",
+      "new_delayed": "0",
+      "new_ontime": "100",
+      "on_time_satisfied": "100",
+      "pre_net_requirement": "100",
+      "satisfaction_rate": "100",
+      "suggested_total": "100",
+      "total_target": "100"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-T-V1": {
+    "detail": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "0",
+      "existing_delayed": "0",
+      "existing_ontime": "0",
+      "final_unmet": "100",
+      "new_delayed": "0",
+      "new_ontime": "0",
+      "on_time_satisfied": "0",
+      "pre_net_requirement": "100",
+      "satisfaction_rate": "0",
+      "suggested_total": "0",
+      "total_target": "100"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
+  "DEMO-RICH-B-T-V2": {
+    "detail": "29e6ff959510fb4010cca241558f152d363bff8299de29194a36a6f27de4af54",
+    "transfer": {
+      "delayed_satisfied": "0",
+      "equation_ok": true,
+      "executable_total": "100",
+      "existing_delayed": "0",
+      "existing_ontime": "0",
+      "final_unmet": "0",
+      "new_delayed": "0",
+      "new_ontime": "100",
+      "on_time_satisfied": "100",
+      "pre_net_requirement": "100",
+      "satisfaction_rate": "100",
+      "suggested_total": "100",
+      "total_target": "100"
+    },
+    "unit": "BOX",
+    "volume": "M3",
+    "weight": "KG"
+  },
   "DEMO-RICH-B-V0": {
     "detail": "bf7d72cea5cf950ee0189a35d36d13fa05d07fb1f890bb308c23d18f76a86769",
     "transfer": {

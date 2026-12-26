@@ -202,11 +202,13 @@ def version_run_status(dv):
             return '未计算', 'gray'
         stale = is_transfer_stale(run)
         return ('已过期，请重新计算' if stale else '计算完成'), ('warn' if stale else 'ok')
-    from .services.plan_engine import latest_run, is_stale
-    runs = [r for r in (latest_run(dv, rt) for rt in ('S&OP', 'MPS', '日计划')) if r]
+    from .services.plan_engine import current_chain
+    runs = [r for r in current_chain(dv) if r]
     if not runs:
         return '未计算', 'gray'
-    stale = any(is_stale(r) for r in runs)
+    stale = any(r.stale for r in runs)
+    if not stale and len(runs) < 3:
+        return '计算未完成', 'warn'
     return ('已过期，请重新计算' if stale else '计算完成'), ('warn' if stale else 'ok')
 
 

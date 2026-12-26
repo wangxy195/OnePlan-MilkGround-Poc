@@ -23,6 +23,7 @@
       {% for v in demand_versions %}<option value="{{ v.pk }}" {% if b_id == v.pk|stringformat:"s" %}selected{% endif %}>{{ v.code }} · {{ v.name }}（{{ v.status }}）</option>{% endfor %}
     </select>
     <button class="btn" type="submit">对比</button>
+    <label><input type="checkbox" name="changed" value="1" {% if request.GET.changed %}checked{% endif %}> 仅看变化</label>
   </form>
   {% else %}
   <div class="empty">当前数据版本暂无需求版本数据。</div>
@@ -49,12 +50,18 @@
       <thead><tr><th>SKU</th><th>节点</th><th>需求日期</th><th class="num">版本 A</th><th class="num">版本 B</th><th class="num">差异</th><th>变化类型</th></tr></thead>
       <tbody>
         {% for r in diff.rows %}
+        {% if not request.GET.changed or r.change != '不变' %}
         <tr>
-          <td>{{ r.sku_code }}</td><td>{{ r.node_code }}</td><td>{{ r.demand_date }}</td>
+          <td>{{ r.sku_code }}{% if rich_demo %}
+            <a href="{% url 'platform:dataset' 'demand-lines' %}?version={{ dv.pk }}&amp;demand_version={{ a.pk }}&amp;sku__code={{ r.sku_code|urlencode }}&amp;node__code={{ r.node_code|urlencode }}&amp;demand_date={{ r.demand_date }}">A 明细</a>
+            <a href="{% url 'platform:dataset' 'demand-lines' %}?version={{ dv.pk }}&amp;demand_version={{ b.pk }}&amp;sku__code={{ r.sku_code|urlencode }}&amp;node__code={{ r.node_code|urlencode }}&amp;demand_date={{ r.demand_date }}">B 明细</a>
+          {% endif %}</td><td>{{ r.node_code }}</td><td>{{ r.demand_date }}</td>
           <td class="num">{{ r.qty_a }}</td><td class="num">{{ r.qty_b }}</td><td class="num">{{ r.delta }}</td>
           <td>{% if r.change == '不变' %}<span class="pill gray">不变</span>{% else %}<span class="pill warn">{{ r.change }}</span>{% endif %}</td>
         </tr>
+        {% endif %}
         {% empty %}<tr><td colspan="7"><div class="empty">两个版本均无需求明细。</div></td></tr>{% endfor %}
+        {% if request.GET.changed and diff.rows and not diff.changed_rows %}<tr><td colspan="7">无数量变化</td></tr>{% endif %}
       </tbody>
     </table>
   </div>
