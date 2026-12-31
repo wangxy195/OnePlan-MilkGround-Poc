@@ -345,7 +345,8 @@ def main():
         run('manage.py', 'team_data', action, *options)
     if args.init_only or action != 'startup':
         return
-    print(f'OnePlan 合成演示数据 http://127.0.0.1:{args.port}/  Ctrl+C 停止', flush=True)
+    title = '妙可蓝多 · 业务工作簿演示' if args.profile == 'milkground' else '妙可蓝多 · 团队模拟' if args.profile == 'milkdemo' else '合成演示数据'
+    print(f'OnePlan {title} http://127.0.0.1:{args.port}/  Ctrl+C 停止', flush=True)
     run('manage.py', 'runserver', f'127.0.0.1:{args.port}', '--noreload')
 
 

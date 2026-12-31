@@ -1,0 +1,5 @@
+<div class="form-grid">{% for key,label,value,choices,lo,hi,hint in params %}
+<label>{{ label }}
+{% if choices %}<select name="{{ key }}">{% for choice in choices %}<option {% if value == choice %}selected{% endif %}>{{ choice }}</option>{% endfor %}</select>
+{% else %}<input name="{{ key }}" type="number" value="{{ value }}" min="{{ lo }}" max="{{ hi }}" required>{% endif %}
+<span class="fieldhint">{{ hint }}</span></label>{% endfor %}</div>

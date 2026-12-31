@@ -1,0 +1,27 @@
+{% if page == "jobs" %}
+<div class="pair">
+{% for k,nodes,pos in workqueue %}
+<section class="card focus"><h2>{% if k == "A" %}生产计划{% else %}订单调度{% endif %}</h2>
+{% for n,label,url in nodes %}<div class="line"><b>{{ forloop.counter|stringformat:"02d" }}　{{ label }}</b>
+{% if n < pos or pos == 6 %}<span class="pill ok">完成</span>{% elif n == pos %}<span class="pill">待处理</span>{% else %}<span class="pill gray">等待前序</span>{% endif %}
+<a style="margin-left:auto" href="{{ url }}">查看步骤 →</a></div>{% endfor %}</section>{% endfor %}</div>
+<section class="card"><h2>当前版本</h2><div class="table-wrap"><table><thead><tr><th>流程</th><th>接入来源</th><th>接入时间</th><th>试算方案</th><th>发布编号</th></tr></thead><tbody>
+{% for k,origin,time,release,count in history_meta %}<tr><td>{{ k }}</td><td>{% for name,file in origin.items %}{{ name }} · {{ file }}　{% empty %}尚未接入{% endfor %}</td><td>{{ time|default:"—" }}</td><td>{{ count }}</td><td>{{ release|default:"—" }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% else %}
+<section class="card focus"><h2>{% if page == "quality" %}输入校验策略{% else %}评审与审批条件{% endif %}</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="section" value="{{ page }}"><input type="hidden" name="action" value="settings">
+{% include "portal/_mg_fields.html" %}
+<div class="actions">{% if "config" in rights %}<button class="btn">保存设置</button>{% endif %}<a href="/?p=log">查看操作审计</a></div>
+<p>{% if page == "quality" %}调整战区或日期检查后需重新核对调度目标。下方展示源表情况，提交时按本轮实际生效行校验。{% else %}同时适用于两条流程。改变方案数量或意见长度后，待审批的草稿会退回评审。{% endif %}</p></form></section>
+{% if page == "quality" %}
+<div class="grid"><div class="stat"><span>未映射战区</span><b>{{ unmapped }}</b><a href="/?p=zone">补齐仓区映射</a></div><div class="stat"><span>目标日期缺失</span><b>{{ missing }}</b><a href="/process/B/orders/">检查源数据</a></div><div class="stat"><span>待放行批次</span><b>{{ pending }}</b><span>{% if pending > settings.quality.warehouse_alert %}超出预警阈值{% else %}阈值以内{% endif %}</span></div></div>
+<section class="card"><h2>源表异常明细 · {{ checks|length }} 条</h2><div class="table-wrap"><table class="sticky-head"><thead><tr><th>战区</th><th>SKU</th><th>版本</th><th>目标日</th><th>本仓</th></tr></thead><tbody>{% for row in checks %}<tr>{% for val in row %}<td>{% if val == "未映射" or val == "日期缺失" %}<span class="pill warn">{{ val }}</span>{% else %}{{ val }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div></section>
+{% else %}
+<section class="card"><h2>流程职责与退回路径</h2>
+<table><thead><tr><th>活动</th><th>责任角色</th><th>进入条件</th><th>后续动作</th></tr></thead><tbody>
+<tr><td>输入确认</td><td>计划员</td><td>文件结构与业务键通过校验</td><td>锁定生效行</td></tr>
+<tr><td>模拟与评审</td><td>计划员</td><td>完成库存抵扣</td><td>至少 {{ settings.workflow.minimum }} 个方案，意见至少 {{ settings.workflow.opinion }} 字</td></tr>
+<tr><td>审批</td><td>{{ settings.workflow.approval }}</td><td>已提交候选方案</td><td>发布到本地或退回评审</td></tr>
+<tr><td>发布归档</td><td>审批人</td><td>批准并填写意见</td><td>封存快照，允许开始新一轮</td></tr></tbody></table></section>
+{% endif %}{% endif %}

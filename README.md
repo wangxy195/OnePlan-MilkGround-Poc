@@ -1,5 +1,13 @@
 # OnePlan V1.0.5 Team
 
+## 妙可蓝多 POC · 团队模拟演示
+
+执行 `bash start-poc.sh --profile milkdemo --port 18047`，Windows 使用 `.\start-poc.bat --profile milkdemo --port 18047`。打开[团队工作台](http://127.0.0.1:18047/)。
+
+[46 步操作手册](milk_demo/README.md) · [演示与验收 Excel](milk_demo/OnePlan演示与验收.xlsx) · [流程讲解](docs/milkground-workflow.md) · [启动和口径](docs/milkground.md)
+
+仅包含虚构数据。下文为原有团队合成环境。
+
 [DEV-06 验收与候选版说明](docs/dev06/acceptance.md) · [DEV-05 演示路线和验收记录](docs/dev05/acceptance.md) · 正式标签 `v1.0.5-team`。
 
 [团队协同、数据提案与 PR](docs/team-sync.md) · [V1.0.2 历史说明](docs/release/07_RELEASE_NOTES_V1.0.2.md)

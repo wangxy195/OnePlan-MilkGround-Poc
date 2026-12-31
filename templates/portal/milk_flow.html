@@ -1,0 +1,249 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ title }} · 妙可蓝多{% endblock %}
+{% block topbar_title %}{{ title }}{% endblock %}
+{% block data_label %}业务工作簿{% endblock %}
+{% block extra_head %}
+<style>
+.subnav summary{cursor:pointer;list-style:none}
+.subnav summary::-webkit-details-marker{display:none}
+.subnav summary::after{content:"›";margin-left:auto;transition:transform .15s}
+.subnav[open] summary::after{transform:rotate(90deg)}
+.subnav .selected{background:#113863;color:white;font-weight:600}
+.subnav a.nav-link{padding-left:39px;font-size:12px}
+.subnav a:not(.active){background:#031e40}
+.subnav a:not(.active):hover{background:#184577}
+.collapsed .subnav a,.collapsed .subnav summary::after{display:none}
+.policy-cards .card{margin:0;display:flex;flex-direction:column}
+.policy-cards h2 a{color:var(--ink)}
+.policy-cards .rule-index{display:inline-block;font-size:11px;background:#edf4ff;color:#0052d9;padding:3px 6px;margin-right:9px;border-radius:3px}
+.rule-values{display:flex;gap:9px;flex-wrap:wrap;padding:3px 0 14px}
+.rule-values div{background:#f7f9fc;border:1px solid #edf0f7;padding:7px 10px;min-width:105px;flex:1}
+.rule-values span{display:block;font-size:11px;color:var(--muted)}
+.rule-values b{font-size:14px;display:block;margin-top:4px}
+.rule-footer{margin-top:auto;padding-top:10px;border-top:1px solid var(--line-soft);font-size:12px}
+.flow .track a.waiting{background:#f8fafc;color:#667085}
+.flow .track a:hover{border-color:#82aef5}
+
+.flow{--green:#067647;font-variant-numeric:tabular-nums}
+.flow p{color:#536278;font-size:12.5px;line-height:1.65;margin:4px 0 9px}
+.flow .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.flow .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.flow .focus{border-top:3px solid var(--primary)}
+.flow .track{display:flex;gap:5px;margin:0 0 12px;overflow:auto;padding-bottom:2px}
+.flow .track a,.flow .track span{flex:1;display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:12px;padding:9px;color:#697586;background:white;border:1px solid var(--line);border-radius:3px}
+.flow .track b{border-radius:50%;width:20px;line-height:20px;text-align:center;background:#eef2f6}
+.flow .track .done{color:var(--green)}
+.flow .track .current{color:var(--primary);border-color:#80aaff;background:#edf4ff;font-weight:600}
+.flow .current b{background:var(--primary);color:white}
+.flow h2{font-size:15px}.flow .card{padding:15px}
+.flow .line{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line-soft);padding:10px 0;flex-wrap:wrap}
+.flow .line b{min-width:105px}
+.flow .form-grid{grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}
+.flow label{display:grid;gap:5px;align-content:start}
+.flow input,.flow select,.flow textarea{max-width:100%;width:100%;min-width:0}
+.flow .toolbar input,.flow .toolbar select{width:auto}
+.flow .table-wrap{max-height:53vh}
+.flow td{white-space:nowrap}
+.flow .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.flow .actions .btn{height:32px}
+.flow .hint{border-left:3px solid #85abff;background:#f1f6ff;padding:9px 12px;line-height:1.6;font-size:12px;color:#344767;margin:9px 0}
+.flow .progress{height:5px;border-radius:3px;background:#edf1f7;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--primary)}
+.flow dialog{border:1px solid var(--line);border-radius:6px;padding:20px;max-width:680px;width:94%}
+.flow dialog::backdrop{background:#0b254655}
+.flow summary{cursor:pointer;color:var(--primary);font-size:12px}
+.flow .muted{font-size:12px}
+.flow .stepname{color:var(--primary);font-size:12px;font-weight:600}
+.flow .stats b{display:block;font-size:22px}
+.flow .stats{display:flex;gap:35px;flex-wrap:wrap;padding:10px 0}
+.flow .stats span{color:var(--muted);font-size:12px}
+.flow .fieldhint{color:#667085;font-size:11.5px;line-height:1.55;font-weight:400}
+@media(max-width:1050px){.flow .pair{grid-template-columns:1fr}.project-tag{display:none}}
+@media(max-width:850px){.topbar{height:auto;flex-wrap:wrap;padding:7px}.topbar-context{flex-wrap:wrap}.topbar-context select{max-width:124px}.ctx-item span,.topbar-context .pill,.sys-details{display:none}.sidebar:not(.collapsed){position:absolute}.sidebar:not(.collapsed)+.shell .hamburger{margin-left:200px}.flow .card{padding:10px}}
+</style>
+{% endblock %}
+{% block project_context %}
+<span class="ctx-item project-tag">项目 <b class="ctx-version">妙可蓝多</b></span><span class="ctx-sep"></span>
+<label class="ctx-item"><span>业务域</span>
+<select aria-label="业务域" onchange="location.href='/?c='+this.value+'&p={% if page == 'rules' %}rules{% else %}flow{% endif %}'">
+<option value="A" {% if c == 'A' %}selected{% endif %}>集成生产计划</option>
+<option value="B" {% if c == 'B' %}selected{% endif %}>订单与调度</option></select></label>
+<span class="ctx-sep"></span>
+<form method="post" class="ctx-item">{% csrf_token %}<input type="hidden" name="action" value="role"><span>演示角色</span>
+<select name="role" aria-label="演示角色" onchange="this.form.submit()">{% for k,v in roles.items %}<option value="{{ k }}" {% if role == k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></form>
+<span class="pill gray">本地模拟</span>
+{% endblock %}
+{% block system_info %}
+<div class="sys-row">数据来源 <b>计划与订单调度工作簿</b></div>
+<div class="sys-row">工作区修订号 <b>{{ rev }}</b></div>
+<div class="sys-row">接口模式 <b>离线文件 · 不执行真实下发</b></div>
+{% endblock %}
+{% block content %}
+<div class="flow">
+<div class="page-head"><div><h1>{{ title }}</h1>
+<p>{% if synthetic %}<b>团队模拟数据 · </b>{% endif %}{% if page == "flow" %}{{ domain }} · {{ intro }}{% elif page == "home" %}妙可蓝多 · 选择业务流程，从源数据接入开始，逐步完成测算、评审与本地发布。{% elif page == "rules" %}{{ domain }} · 保存后仅保留未受影响的步骤，已发布的版本不变。{% elif page == "roles" %}本机演示可从顶栏切换角色。角色控制操作权限，不进行企业身份认证。{% elif editkey %}维护现有业务键。下载模板后可批量更新，也可逐行编辑。变更会使依赖的草稿失效。{% else %}妙可蓝多 · 本地业务工作区{% endif %}</p></div>
+{% if page != "home" %}<a href="/" class="btn secondary">返回工作台</a>{% endif %}</div>
+
+{% if page == "fault" %}
+<section class="card"><h2>工作簿读取失败</h2><p>请检查当前环境的两份工作簿、routing.json、页签和列结构。计算已暂停，历史发布快照仍可下载。</p>
+<a class="btn" href="/">重新检查</a>
+{% for a in archive %}<div class="line"><a href="/?download=archive&id={{ a.code }}">{{ a.code }} · {{ a.time }}</a></div>{% endfor %}</section>
+{% elif page == "home" %}
+<div class="pair">
+{% for k,name,pos,current,count in tasks %}
+<section class="card focus">
+<div class="row"><h2>{{ name }}</h2><span class="pill {% if pos == 6 %}ok{% endif %}">{{ current }}</span></div>
+<p>{% if k == "A" %}销售提报 → 库存抵扣 → 分厂排产 → 包材校验{% else %}战区目标与订单 → 缺口测算 → 车次与批次分配{% endif %}</p>
+<div class="progress"><div style="width:{% widthratio pos 6 100 %}%"></div></div>
+<div class="muted">已完成 {{ pos }} / 6 步　·　{{ count }} 个试算方案</div>
+<div class="actions"><a class="btn" href="/?c={{ k }}&p=flow">{% if pos == 6 %}查看发布{% elif pos %}继续处理{% else %}开始{% endif %} · {{ current }} →</a><a class="btn secondary" href="/?c={{ k }}&p=rules">检查规则</a></div>
+</section>{% endfor %}</div>
+<div class="pair"><section class="card"><div class="row"><h2>接入与数据质量</h2><a href="/?p=monitor">查看接口</a></div>
+<div class="line"><b>本地工作簿</b><span class="pill ok">2 份可读</span> 计划 / 订单调度</div>
+<div class="line"><b>战区映射</b><span class="pill warn">{{ unmapped }} 个未映射</span><a href="/?p=zone">维护本仓</a></div>
+<div class="line"><b>库存放行</b>{{ pending }} 条待放行，不参与抵扣</div>
+<div class="line"><b>目标日</b>{{ missing }} 行缺日期，按 12 月 31 日模拟</div></section>
+<section class="card"><h2>最近操作</h2>
+{% for t,r,k,msg in events|slice:":5" %}<div class="line"><span class="muted">{{ t }} · {{ r }} · {{ k }}</span>{{ msg }}</div>{% empty %}<p>还没有操作记录。首次演示可先检查主数据和规则，再进入生产计划流程。</p>{% endfor %}
+<a href="/?p=log">全部工作流日志 →</a></section></div>
+<section class="card"><h2>现场演示建议</h2>
+<p>计划员可先按原始需求试算，再将包材从预警改为硬约束，比较哪些 SKU 无法按计划开工。调度员可依次试算原车、释放运力、延误和芝然改派，查看车辆判定和批次余量。</p>
+<a href="/?case=base">查看固定计划案例</a>　<a href="/?case=v0">查看固定调度案例</a></section>
+{% elif page == "quality" or page == "workflow" or page == "jobs" %}
+{% include "portal/_milk_setup.html" %}
+{% elif page == "monitor" %}
+<div class="grid"><div class="stat"><span>数据接入</span><b>本地 Excel</b></div><div class="stat"><span>OMS / ERP / WMS</span><b>未连接</b></div><div class="stat"><span>工作区修订</span><b>{{ rev }}</b></div><div class="stat"><span>本地发布</span><b>{{ archive|length }} 版</b></div></div>
+<section class="card"><h2>数据源检查</h2><div class="table-wrap"><table><thead><tr><th>业务文件</th><th>页签</th><th>有效行</th><th>状态</th></tr></thead><tbody>{% for key,n in monitor %}<tr><td>{% if key.0 == "A" %}计划{% else %}订单调度{% endif %}</td><td>{{ key }}</td><td>{{ n }}</td><td><span class="pill ok">本地可读</span></td></tr>{% endfor %}</tbody></table></div>
+<p>库存快照为 2026 年 11 月 16 日，调度决策截点为 12 月 7 日 08:00。两流程各自使用一份库存，不能跨流程累加。{{ unmapped }} 个战区未映射，{{ missing }} 行缺少目标日，{{ pending }} 条库存待放行。</p></section>
+{% elif page == "roles" %}
+<section class="card"><table><thead><tr><th>角色</th><th>主数据与规则</th><th>接入、模拟和提交</th><th>审批与退回</th><th>查看与导出</th></tr></thead><tbody>
+<tr><td>演示管理员</td><td>允许</td><td>允许</td><td>{{ settings.workflow.approval }}</td><td>允许</td></tr>
+<tr><td>计划员</td><td>只读</td><td>允许</td><td>无</td><td>允许</td></tr>
+<tr><td>审批人</td><td>只读</td><td>无</td><td>允许</td><td>允许</td></tr>
+<tr><td>观察员</td><td>只读</td><td>无</td><td>无</td><td>允许</td></tr>
+</tbody></table></section>
+{% elif page == "log" or page == "history" %}
+<section class="card">
+{% if page == "log" %}{% for t,r,k,msg in events %}<div class="line"><b>{{ t }}</b><span class="pill">{{ k }}</span>{{ r }}　{{ msg }}</div>{% empty %}暂无操作记录{% endfor %}
+{% else %}{% for a in archive %}<div class="line"><b>{{ a.code }}</b>{{ a.time }}　{{ a.role }}　{{ a.note }} <a class="btn secondary small" href="/?download=archive&id={{ a.code }}">下载发布快照</a></div>{% empty %}完成审批后，可在这里查阅各次发布快照。{% endfor %}{% endif %}</section>
+{% elif page == "rules" %}
+{% include "portal/_milk_policy.html" %}
+{% elif page == "flow" %}
+{% if stale %}<div class="hint">源工作簿已更新，请返回第 1 步重新接入。审批中的方案须先退回。</div>{% endif %}
+<nav class="track">{% for label,url in track %}<a href="{{ url }}" class="{% if forloop.counter0 == i %}current{% elif forloop.counter0 < step %}done{% elif forloop.counter0 > step %}waiting{% endif %}"><b>{% if forloop.counter0 < step %}✓{% else %}{{ forloop.counter }}{% endif %}</b>{{ label }}</a>{% endfor %}</nav>
+{% if archived %}
+<section class="card focus"><div class="row"><h2>{{ archived.code }} · {{ chosen.name }}</h2><span class="pill ok">已归档 · 只读</span></div>
+<div class="stats"><div><span>本步输入</span><b style="font-size:15px">{{ evidence.0 }}</b></div><div><span>本步产出</span><b style="font-size:15px">{{ evidence.1 }}</b></div></div>
+<p>下表来自 {{ archived.time }} 的发布快照。当前配置的更改仅影响后续计算。</p>
+<div class="actions"><a href="{{ resume }}" class="btn">查看发布记录</a><a class="btn secondary" href="/?download=archive&id={{ archived.code }}">下载本轮快照</a></div></section>
+{% elif blocked %}
+<section class="card focus">
+<div class="row"><h2>{{ domain }} · 第 {{ i|add:1 }} 步</h2><span class="pill gray">{% if step == 6 %}本轮已归档{% else %}等待上游完成{% endif %}</span></div>
+<div class="stats"><div><span>所需输入</span><b style="font-size:15px">{{ evidence.0 }}</b></div><div><span>本步产出</span><b style="font-size:15px">{{ evidence.1 }}</b></div></div>
+<p>{% if step == 6 %}历史输入与结果保存在发布快照中。如需重新操作，可在发布记录页开启新一轮。{% else %}当前进度为「{{ active_title }}」。前序步骤完成后才能执行本页操作。{% endif %}</p>
+<div class="actions"><a class="btn" href="{{ resume }}">返回{{ active_title }}</a><a class="btn secondary" href="{{ chain_rules }}">检查相关规则</a>{% if step == 6 %}<a href="/?download=archive&id={{ f.release }}">下载本轮发布快照</a>{% endif %}</div>
+</section>
+{% else %}
+<section class="card focus">
+<div class="row"><h2>{% if i == 0 %}选择本轮数据来源{% elif i == 1 %}确认业务输入{% elif i == 2 %}核对抵扣范围{% elif i == 3 %}本次模拟参数{% elif i == 4 %}选择备选方案{% elif i == 5 %}待审批 · {{ run.name }}{% else %}{{ f.release }} · {{ run.name }}{% endif %}</h2>
+{% if i < 6 %}<a href="{{ chain_rules }}">查看生效规则 →</a>{% endif %}</div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="hidden" name="rev" value="{{ rev }}">
+{% if i == 0 %}
+<p>未选择文件时使用下表中的本地数据。上传时请用对应模板，首行保留列名，每张表最多 3,000 行。接入成功后可逐行调整。</p>
+{% for k,label,n in sources %}<div class="line"><b>{{ label }}</b><span class="pill">{{ n }} 行本地输入</span><a href="/?c={{ c }}&download={{ k }}">下载模板</a><input type="file" name="{{ k }}" accept=".xlsx" style="width:auto"></div>{% endfor %}
+{% elif i == 1 or i == 2 %}
+<div class="stats"><div><span>生效行数</span><b>{{ confirmed_count }}</b></div><div><span>本次增减（箱）</span><b>{{ delta }}</b></div><div><span>生效量（箱）</span><b>{{ confirmed_total }}</b></div></div>
+<p>接入时间 {{ f.imported }}　{% for key,value in f.origins.items %}{{ value }}　{% endfor %}</p>
+<div class="hint">{% if i == 1 %}检查下方生效量，点击原始输入页签可修改单行。{% else %}下方为上一步确认的生效版本及原始库存快照。{% endif %}
+{% if c == "A" %}{{ f.rules.adjust }} · 需求系数 {{ f.rules.demand_pct }}% · {{ f.rules.sort }} · 库存预留 {{ f.rules.reserve }}%{% else %}{{ f.rules.version }} · 目标系数 {{ f.rules.target_pct }}% · 最低剩余保质期 {{ f.rules.shelf }} 天 · {{ unmapped }} 个战区无本仓，缺口可能偏高。{% endif %}</div>
+{% elif i == 3 %}
+<p>上一步形成 <b>{{ netqty }} 箱</b>待处理缺口。下方可核对抵扣行和资源。此处参数仅作用于新增方案。</p>
+<label style="max-width:340px;margin-bottom:12px">方案名称<input name="name" type="text" maxlength="40" placeholder="方案 {{ f.runs|length|add:1 }}"></label>
+{% include 'portal/_mg_fields.html' %}
+{% elif i >= 4 %}
+{% if i == 4 %}<div class="tabs">{% for candidate in f.runs %}<a href="{{ request.path }}?run={{ forloop.counter0 }}" class="{% if forloop.counter0 == selected %}active{% endif %}">{{ candidate.name }}</a>{% endfor %}</div>
+<input type="hidden" name="selected" value="{{ selected }}">{% if f.rejection %}<div class="hint">上次退回意见 · {{ f.rejection }}</div>{% endif %}{% endif %}
+<div class="stats"><div><span>初始缺口（箱）</span><b>{{ run.metrics.0 }}</b></div><div><span>{% if c == "A" %}已排产{% else %}可调拨{% endif %}（箱）</span><b>{{ run.metrics.1 }}</b></div><div><span>剩余缺口（箱）</span><b>{{ run.metrics.2 }}</b></div></div>
+<div class="hint">查看 <a href="{{ request.path }}?run={{ selected }}&tab=2">计算追溯</a>，按 SKU 核对{% if c == "A" %}需求、库存、实际工厂与未排原因。{% else %}战区目标、单据、本仓、调拨和剩余缺口。{% endif %}</div>
+{% if i >= 5 %}<div class="hint">提交意见 · {{ f.review }}</div>{% endif %}
+{% if i == 4 %}<p>提交条件 · 至少 {{ settings.workflow.minimum }} 个方案，评审意见不少于 {{ settings.workflow.opinion }} 字。</p>{% endif %}
+{% if i < 6 %}<label>{% if i == 4 %}选择依据及剩余缺口处理建议{% else %}审批或退回意见{% endif %}<textarea rows="2" name="note" maxlength="300" required></textarea></label>{% endif %}
+{% endif %}
+<div class="actions">
+{% if i < step and i < 3 %}<span class="pill warn">重新执行将清除本轮后续结果</span>{% endif %}
+{% if i == 5 %}
+{% if "approve" in rights %}<button class="btn" name="action" value="approve">{{ button }}</button><button class="btn danger" name="action" value="reject">退回评审</button>{% else %}请由审批人处理{% endif %}
+{% elif "run" in rights and step != 5 %}<button class="btn" name="action" value="{{ action }}">{{ button }} →</button>{% endif %}
+{% if i == 4 and step == 4 %}<a class="btn secondary" href="/?c={{ c }}&p=flow&s=3">＋ 追加模拟</a>{% endif %}
+{% if i == 6 %}<a class="btn secondary" href="/?download=archive&id={{ f.release }}">导出发布快照</a>{% elif i >= 4 %}<a class="btn secondary" href="/?p=flow&c={{ c }}&download=draft&run={{ selected }}">导出草稿</a>{% endif %}
+{% if i < step %}<a href="/?c={{ c }}&p=flow">返回当前进度 →</a>{% endif %}</div>
+</form></section>
+{% endif %}
+{% elif editkey %}
+<nav class="tabs">{% for key,name,total in siblings %}<a href="/?c={{ c }}&p={{ key }}" class="{% if page == key %}active{% endif %}">{{ name }} · {{ total }}</a>{% endfor %}</nav>
+<div class="ctx-strip">本地维护 <b>{{ modified }} 行</b>　来源 <b>业务工作簿与演示补值</b><a style="margin-left:auto" href="/?p=log">查看变更记录</a></div>
+<section class="card">
+<form method="post" enctype="multipart/form-data" class="toolbar">{% csrf_token %}
+<input type="hidden" name="action" value="master"><input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="key" value="{{ editkey }}">
+<a class="btn secondary" href="/?download={{ editkey }}">导出当前模板</a>
+{% if "config" in rights %}<input type="file" style="width:auto" name="file" accept=".xlsx" required><button class="btn">校验并更新</button>{% endif %}</form>
+<p>{% if page == "plant" %}工时系数为 0 至 100 的整数百分比，设为 0 可模拟整组停产。日工时在产线与资格中维护。
+{% elif page == "warehouse" %}安全预留为 0 至 100 的整数百分比，在全局预留后按仓库再次扣减，适用于两条流程。
+{% elif page == "bom" %}来自 A05 的 EA 包材对应关系。每箱 EA 填 0 继承全局用量，填 1 至 100 则覆盖该 SKU 的全局值。
+{% elif page == "window" %}状态可填可用或停用，日期时间格式为 YYYY-MM-DD HH:MM:SS。实际到仓超出收货窗口时车辆不可用。
+{% elif page == "sku" %}箱重取 C02 或包装规格，缺失按 500 ÷ EA 用量估算。未提供物流参数时按净重 × 1.2 和 0.01612 m³/箱估算。{% elif page == "zone" %}仓区对应为演示假设，未映射战区不抵本仓。请填写 B02 中的仓库编码或“未映射”。{% elif page == "line" %}同厂线组共享工时，按工厂、线组和 SKU 合并重复资格。首选填是或否。{% elif page == "mat" %}仅列 EA 包材，状态填写已确认或待发货。仅已确认且到达可用日的数量进入齐套计算。{% else %}原始路线按行识别，重量与体积双重校验。占用量不得超过总容量。{% endif %}</p>
+</section>
+{% endif %}
+{% if tabs %}
+<nav class="tabs">{% for name in tabs %}<a href="{% if page == 'flow' %}{{ request.path }}?{% else %}/?c={{ c }}&p={{ page }}&{% endif %}tab={{ forloop.counter0 }}{% if run %}&run={{ selected }}{% endif %}" {% if tab == forloop.counter0 %}class="active"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+<section class="card">
+<div class="toolbar"><input id="filter" type="text" placeholder="搜索 SKU、单号或战区…" aria-label="搜索明细"><button class="btn secondary small" type="button" onclick="document.getElementById('filter').value='';document.getElementById('filter').oninput()">重置</button>
+<span id="count" class="muted" style="margin-left:auto">共 {{ rows|length }} 条</span></div>
+<div class="table-wrap"><table class="sticky-head" data-custom-filter id="detail"><thead><tr>{% for col in headers %}<th>{{ col }}</th>{% endfor %}{% if editkey %}<th>操作</th>{% endif %}</tr></thead>
+<tbody>{% for row in rows %}<tr>{% for value in row %}<td>{{ value }}</td>{% endfor %}{% if editkey %}<td>{% if page == "flow" and "run" in rights and step != 5 or page != "flow" and "config" in rights %}<button type="button" class="btn secondary small edit" data-index="{{ forloop.counter0 }}">编辑</button>{% else %}只读{% endif %}</td>{% endif %}</tr>{% endfor %}</tbody></table>
+<div class="empty" id="empty" hidden>没有匹配的明细</div></div>
+{% if editkey %}
+<dialog id="edit"><h2>修改当前记录</h2><form method="post">{% csrf_token %}
+<input type="hidden" name="action" value="{% if page == 'flow' %}edit{% else %}master{% endif %}">
+<input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="key" value="{{ editkey }}"><input name="row" type="hidden">
+<div class="form-grid">{% for col in headers %}<label>{{ col }}<input type="text" name="v{{ forloop.counter0 }}" {% if forloop.counter0 < fixed %}readonly{% endif %}></label>{% endfor %}</div>
+<p>保存后需要重新计算受影响的草稿，历史发布版本保留。</p><div class="actions"><button class="btn">保存修改</button><button type="button" class="btn secondary" onclick="this.closest('dialog').close()">取消</button></div></form></dialog>
+{% endif %}
+</section>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.subnav').forEach(menu=>{
+ menu.querySelector('summary').addEventListener('click',()=>{
+   if(document.querySelector('.sidebar').classList.contains('collapsed')) toggleSidebar();
+ });
+});
+document.querySelector('.sidebar a.active')?.scrollIntoView({block:'nearest'});
+if(matchMedia('(max-width:850px)').matches) document.querySelector('.sidebar').classList.add('collapsed');
+document.querySelector('.track .current')?.scrollIntoView({block:'nearest',inline:'center'});
+const filter=document.querySelector('#filter');
+if(filter){
+ const rows=document.getElementById('detail').tBodies[0].rows;
+ filter.oninput=()=>{
+  let count=0;
+  for(const row of rows){
+   row.hidden=!row.textContent.toLowerCase().includes(filter.value.trim().toLowerCase());
+   if(!row.hidden)count++;
+  }
+  document.querySelector('#count').textContent='显示 '+count+' / '+rows.length+' 条';
+  document.querySelector('#empty').hidden=count!==0;
+ };
+ filter.oninput();
+ for(const button of document.querySelectorAll('.edit')){
+  button.onclick=()=>{
+   const dialog=document.getElementById('edit');
+   dialog.querySelector('[name=row]').value=button.dataset.index;
+   dialog.querySelectorAll('input[type=text]').forEach((field,i)=>field.value=button.closest('tr').cells[i].textContent);
+   dialog.showModal();
+  };
+ }
+}
+</script>
+{% endblock %}

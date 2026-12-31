@@ -192,6 +192,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.16);bor
 @media (max-width:1280px){.topbar-title{max-width:170px}.topbar-context select{max-width:170px}.content{padding:10px 12px 22px}}
 @media (max-width:1024px){.topbar-crumbs{display:none}.ctx-sep{display:none}}
 </style>
+{% block extra_head %}{% endblock %}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -247,17 +248,26 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.16);bor
         </button>
         <div class="group-items">
           {% for item in group.items %}
+          {% if item.children %}
+          <details class="subnav" {% if item.active %}open{% endif %}>
+            <summary class="nav-link {% if item.active %}selected{% endif %}" title="{{ item.label }}">
+              <span class="nav-icon"><svg><use href="#i-{{ item.icon }}"></use></svg></span><span class="nav-label">{{ item.label }}</span>
+            </summary>
+            {% for child in item.children %}<a class="nav-link {% if child.active %}active{% endif %}" href="{{ child.url }}" {% if child.active %}aria-current="page"{% endif %}>{{ child.label }}</a>{% endfor %}
+          </details>
+          {% else %}
           <a class="nav-link {% if item.active %}active{% endif %}" href="{{ item.url }}" title="{{ item.label }}">
             <span class="nav-icon"><svg><use href="#i-{{ item.icon }}"></use></svg></span>
             <span class="nav-label">{{ item.label }}</span>
             {% if item.pending %}<span class="nav-badge">待开发</span>{% endif %}
           </a>
+          {% endif %}
           {% endfor %}
         </div>
       </div>
       {% endfor %}
     </nav>
-    <div class="sidebar-foot">OnePlan<br>本地运行 · 样例数据</div>
+    <div class="sidebar-foot">OnePlan<br>本地运行 · {% block data_label %}样例数据{% endblock %}</div>
   </aside>
 
   <div class="shell">
@@ -272,6 +282,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.16);bor
       </nav>
       <div class="topbar-spacer"></div>
       <div class="topbar-context">
+        {% block project_context %}
         <span class="ctx-item"><span>项目</span><b style="color:#101828;font-weight:600">演示项目</b></span>
         <span class="ctx-sep"></span>
         <span class="ctx-item">
@@ -295,12 +306,14 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.16);bor
           <span class="pill gray">样例数据</span>
           {% else %}<span class="muted">未选择</span>{% endif %}
         </span>
+        {% endblock %}
         <span class="ctx-sep"></span>
         <details class="sys-details">
           <summary>系统信息</summary>
           <div class="sys-panel">
             <div class="sys-row"><span>系统名称</span><b>OnePlan</b></div>
             <div class="sys-row"><span>软件版本</span><b>V1.0.5 Team</b></div>
+            {% block system_info %}
             <div class="sys-row"><span>计算规则</span><span>结构化计划 DEV02-1.0 / DEV03-1.0</span></div>
             <div class="sys-row"><span>历史对照</span><span>旧演示计算 DEMO-0.1</span></div>
             <div class="sys-row"><span>数据性质</span><span>样例数据（样例数据）</span></div>
@@ -313,6 +326,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.16);bor
               <a href="{% url 'platform:exceptions' %}">异常模拟</a>
               <a href="{% url 'platform:compare' %}">旧版方案对比</a>
             </div>
+            {% endblock %}
           </div>
         </details>
       </div>
@@ -358,7 +372,7 @@ function toggleGroup(btn){
 </script>
 {% block scripts %}{% endblock %}
 <script>
-for (const table of document.querySelectorAll('.table-wrap > table')) {
+for (const table of document.querySelectorAll('.table-wrap > table:not([data-custom-filter])')) {
   const body = table.tBodies[0], head = table.tHead;
   if (!head || head.rows.length !== 1 || !body || body.rows.length < 10 ||
       table.querySelector('form,input,select,td[rowspan],th[colspan]')) continue;

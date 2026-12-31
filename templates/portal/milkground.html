@@ -1,0 +1,136 @@
+{% extends "portal/base.html" %}
+{% block title %}{{ tab }} · {{ headline }}{% endblock %}
+{% block topbar_title %}{{ tab }}{% endblock %}
+{% block data_label %}业务工作簿{% endblock %}
+{% block extra_head %}
+<style>
+.mg-results .table-wrap{max-height:62vh}
+.mg-results td{white-space:nowrap}
+.mg-results summary{cursor:pointer;color:var(--primary)}
+.mg-results details{margin-top:10px;line-height:1.7}
+.mg-results ul{margin:5px 0;padding-left:20px}
+.mg-results .toolbar .muted{margin-left:auto}
+@media(max-width:1100px){.mg-project,.ctx-item .pill.gray{display:none}}
+@media(max-width:900px){
+  .topbar{height:auto;padding:8px;flex-wrap:wrap}
+  .topbar-context{flex-wrap:wrap;gap:4px}
+  .ctx-item>span{display:none}
+  .topbar-context select{max-width:145px}
+  .sys-panel{position:fixed;right:8px;top:95px;max-width:95vw}
+  .sidebar:not(.collapsed){position:absolute;box-shadow:2px 0 10px #10182830}
+  .sidebar:not(.collapsed)+.shell .hamburger{margin-left:200px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+{% endblock %}
+{% block project_context %}
+<span class="ctx-item mg-project">项目 <b class="ctx-version">妙可蓝多</b></span>
+<span class="ctx-sep"></span>
+<label class="ctx-item"><span>业务域</span>
+  <select aria-label="切换业务域" onchange="location.href=this.value">
+    <option value="?case=base" {% if is_plan %}selected{% endif %}>集成生产计划</option>
+    <option value="?case=v0" {% if not is_plan %}selected{% endif %}>订单与调度</option>
+  </select>
+</label>
+<span class="ctx-sep"></span>
+<label class="ctx-item"><span>计划版本</span>
+  <select aria-label="切换计划版本" onchange="location.href=this.value">
+    {% for code,label in options %}<option value="?case={{ code }}&amp;tab={{ tab }}" {% if scenario == code %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <span class="pill ok">计算完成</span><span class="pill gray">业务演示</span>
+</label>
+{% endblock %}
+{% block system_info %}
+<div class="sys-row"><span>项目</span><b>妙可蓝多</b></div>
+<div class="sys-row"><span>数据来源</span><span>计划与订单调度工作簿</span></div>
+<div class="sys-row"><span>运行方式</span><span>本地模拟 · 不执行发运</span></div>
+{% endblock %}
+{% block content %}
+<div class="ctx-strip"><a href="/">← 返回业务流程工作台</a>参考案例 · 固定工作簿快照，不应用流程草稿设置</div>
+<div class="page-head">
+  <div><h1>{{ tab }}</h1>
+    <p>{{ headline }} · {% if is_plan %}28 行需求 · 457 行库存 · 28 行产能 · 504 行物料{% else %}102 行目标 · 457 行批次 · 210 行单据 · 10 条原始路线{% endif %} · 成品单位为箱</p>
+  </div>
+  <a class="btn export" href="?case={{ scenario }}&amp;export=xlsx">导出方案 Excel</a>
+</div>
+<div class="grid">
+  {% for k,v,d in cards %}<div class="stat"><span>{{ k }}</span><b>{{ v }}</b><span>较{% if is_plan %}原始需求{% else %} V0{% endif %}　{{ d }}</span></div>{% endfor %}
+</div>
+<nav class="tabs" aria-label="业务明细">
+  {% for name,cols,items in sections %}<a href="?case={{ scenario }}&amp;tab={{ name }}" {% if tab == name %}class="active" aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
+</nav>
+<section class="card mg-results">
+  <form class="toolbar" id="filters">
+    <input type="text" placeholder="搜索 {{ tab }}…" aria-label="搜索当前表格">
+    <button class="btn secondary small" type="submit">查询</button>
+    <button class="btn secondary small" type="reset">重置</button>
+    <span class="muted small" aria-live="polite">共 {{ rows|length }} 条</span>
+  </form>
+  <div class="table-wrap">
+    <table class="sticky-head" data-custom-filter>
+      <thead><tr>{% for col in headers %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+    <div class="empty" hidden>没有匹配的记录，请调整查询条件。</div>
+  </div>
+  <details class="muted small"><summary>数据口径与演示假设 · {% if is_plan %}补排晚于需求日，包材约束仅在第三个方案生效{% else %}原车次均满载，拼车、延误与改派为模拟场景{% endif %}</summary>
+    <ul>{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
+  </details>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const sidebar = document.querySelector('.sidebar');
+  if (matchMedia('(max-width:900px)').matches) sidebar.classList.add('collapsed');
+  const form = document.querySelector('#filters');
+  const input = form.querySelector('input');
+  const table = document.querySelector('[data-custom-filter]');
+  const headers = Array.from(table.tHead.rows[0].cells, cell => cell.textContent);
+  const rows = Array.from(table.tBodies[0].rows);
+  const selects = [];
+  for (const label of ['版本','渠道','工厂','生产日','战区','类型','状态','案例','口径','车次','货源','仓库','SKU']) {
+    const index = headers.indexOf(label);
+    if (index < 0 || selects.length === 3) continue;
+    const values = new Set(rows.map(row => row.cells[index].textContent).filter(Boolean));
+    if (values.size < 2 || values.size > 40) continue;
+    const select = document.createElement('select');
+    select.setAttribute('aria-label',label);
+    select.add(new Option(label + '（全部）',''));
+    for (const value of [...values].sort()) select.add(new Option(value,value));
+    form.querySelector('button').before(select);
+    selects.push({index,select});
+  }
+  function filter() {
+    const query = input.value.trim().toLowerCase();
+    let count = 0;
+    for (const row of rows) {
+      row.hidden = !Array.from(row.cells).some(c => c.textContent.toLowerCase().includes(query)) ||
+        selects.some(({index,select}) => select.value && row.cells[index].textContent !== select.value);
+      if (!row.hidden) count++;
+    }
+    form.querySelector('.muted').textContent = count === rows.length ? '共 '+count+' 条' : '显示 '+count+' / '+rows.length+' 条';
+    document.querySelector('.mg-results .empty').hidden = count !== 0;
+    table.parentElement.scrollTop = 0;
+  }
+  form.oninput = filter;
+  form.onsubmit = event => { event.preventDefault(); filter(); };
+  form.onreset = () => requestAnimationFrame(filter);
+  for (const row of rows) {
+    for (const label of ['负荷%','判定','增减','可调拨','未排']) {
+      const cell = row.cells[headers.indexOf(label)];
+      if (!cell) continue;
+      const value = cell.textContent;
+      if (label === '负荷%') cell.style.background = 'linear-gradient(90deg,#dceaff '+Number(value)+'%,transparent 0)';
+      else if (label === '判定' || Number(value)) {
+        const badge = document.createElement('span');
+        badge.className = 'pill '+(value === '可发' || label === '可调拨' ? 'ok' : 'warn');
+        badge.textContent = value;
+        cell.replaceChildren(badge);
+      }
+    }
+  }
+  filter();
+})();
+</script>
+{% endblock %}
