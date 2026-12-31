@@ -245,6 +245,26 @@ def main():
     require(1024 <= args.port <= 65535, '端口需为 1024–65535。')
     require(not os.getenv('POC_DB_PATH'), '请先取消外部 POC_DB_PATH，使用 --profile 指定独立环境。')
     folder = DATA / args.profile
+    os.environ.pop('ONEPLAN_MILK_POSTGRES', None)
+    os.environ.pop('ONEPLAN_MILK_PROFILE', None)
+    if args.profile in ('milkrestore', 'milkdemo_pg') and not args.test:
+        require((folder / 'postgres.active').is_file(), '请先按 postgres/README.md 还原数据库。')
+    if args.profile in ('milkground', 'milkrestore', 'milkdemo_pg') and (folder / 'postgres.active').is_file() and not args.test:
+        unsupported = (args.backup, args.db_version, args.db_verify, args.db_restore, args.db_build, args.db_clone)
+        require(action in ('startup', 'status', 'check') and not any(unsupported),
+                '当前数据源为 PostgreSQL，请用 pg_dump 备份。SQLite 管理选项不适用于此环境。')
+        os.environ['ONEPLAN_MILK_POSTGRES'] = '1'
+        os.environ['ONEPLAN_MILK_PROFILE'] = args.profile
+        os.environ['POC_TEAM_PORT'] = str(args.port)
+        run('manage.py', 'migrate', '--check')
+        run('manage.py', 'shell', '-c',
+            'from django.db import connection; from platform_core.services import milk_pg as pg; '
+            'print("PostgreSQL", connection.settings_dict["NAME"], "源表行数", '
+            'sum(len(v) for k,v in pg.load_sources().items() if k!="routing"), "工作区修订", pg.read_state()[0])')
+        if args.init_only or action != 'startup':
+            return
+        print(f'OnePlan 妙可蓝多 · PostgreSQL http://127.0.0.1:{args.port}/  Ctrl+C 停止', flush=True)
+        return run('manage.py', 'runserver', f'127.0.0.1:{args.port}', '--noreload')
     db = folder / 'demo.sqlite3'
     marker = folder / 'demo.version'
     for path in (ENV, DATA, folder, db, marker):

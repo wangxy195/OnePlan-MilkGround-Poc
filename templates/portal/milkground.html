@@ -1,7 +1,7 @@
 {% extends "portal/base.html" %}
 {% block title %}{{ tab }} · {{ headline }}{% endblock %}
 {% block topbar_title %}{{ tab }}{% endblock %}
-{% block data_label %}业务工作簿{% endblock %}
+{% block data_label %}{% if pg %}PostgreSQL{% else %}业务工作簿{% endif %}{% endblock %}
 {% block extra_head %}
 <style>
 .mg-results .table-wrap{max-height:62vh}
@@ -42,11 +42,11 @@
 {% endblock %}
 {% block system_info %}
 <div class="sys-row"><span>项目</span><b>妙可蓝多</b></div>
-<div class="sys-row"><span>数据来源</span><span>计划与订单调度工作簿</span></div>
+<div class="sys-row"><span>数据来源</span><span>{% if pg %}PostgreSQL · {{ pg }}{% else %}计划与订单调度工作簿{% endif %}</span></div>
 <div class="sys-row"><span>运行方式</span><span>本地模拟 · 不执行发运</span></div>
 {% endblock %}
 {% block content %}
-<div class="ctx-strip"><a href="/">← 返回业务流程工作台</a>参考案例 · 固定工作簿快照，不应用流程草稿设置</div>
+<div class="ctx-strip"><a href="/">← 返回业务流程工作台</a>参考案例 · {% if pg %}数据库基准{% else %}固定工作簿快照{% endif %}，不应用流程草稿设置</div>
 <div class="page-head">
   <div><h1>{{ tab }}</h1>
     <p>{{ headline }} · {% if is_plan %}28 行需求 · 457 行库存 · 28 行产能 · 504 行物料{% else %}102 行目标 · 457 行批次 · 210 行单据 · 10 条原始路线{% endif %} · 成品单位为箱</p>

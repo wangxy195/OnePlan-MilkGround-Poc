@@ -1,7 +1,7 @@
 {% extends "portal/base.html" %}
 {% block title %}{{ title }} · 妙可蓝多{% endblock %}
 {% block topbar_title %}{{ title }}{% endblock %}
-{% block data_label %}业务工作簿{% endblock %}
+{% block data_label %}{% if pg %}PostgreSQL{% else %}业务工作簿{% endif %}{% endblock %}
 {% block extra_head %}
 <style>
 .subnav summary{cursor:pointer;list-style:none}
@@ -74,7 +74,7 @@
 <span class="pill gray">本地模拟</span>
 {% endblock %}
 {% block system_info %}
-<div class="sys-row">数据来源 <b>计划与订单调度工作簿</b></div>
+<div class="sys-row">数据来源 <b>{% if pg %}PostgreSQL · {{ pg }}{% else %}计划与订单调度工作簿{% endif %}</b></div>
 <div class="sys-row">工作区修订号 <b>{{ rev }}</b></div>
 <div class="sys-row">接口模式 <b>离线文件 · 不执行真实下发</b></div>
 {% endblock %}
@@ -85,7 +85,7 @@
 {% if page != "home" %}<a href="/" class="btn secondary">返回工作台</a>{% endif %}</div>
 
 {% if page == "fault" %}
-<section class="card"><h2>工作簿读取失败</h2><p>请检查当前环境的两份工作簿、routing.json、页签和列结构。计算已暂停，历史发布快照仍可下载。</p>
+<section class="card"><h2>数据源读取失败</h2><p>请检查业务源表和字段。计算已暂停，历史发布快照仍可下载。</p>
 <a class="btn" href="/">重新检查</a>
 {% for a in archive %}<div class="line"><a href="/?download=archive&id={{ a.code }}">{{ a.code }} · {{ a.time }}</a></div>{% endfor %}</section>
 {% elif page == "home" %}
@@ -99,7 +99,7 @@
 <div class="actions"><a class="btn" href="/?c={{ k }}&p=flow">{% if pos == 6 %}查看发布{% elif pos %}继续处理{% else %}开始{% endif %} · {{ current }} →</a><a class="btn secondary" href="/?c={{ k }}&p=rules">检查规则</a></div>
 </section>{% endfor %}</div>
 <div class="pair"><section class="card"><div class="row"><h2>接入与数据质量</h2><a href="/?p=monitor">查看接口</a></div>
-<div class="line"><b>本地工作簿</b><span class="pill ok">2 份可读</span> 计划 / 订单调度</div>
+<div class="line"><b>{% if pg %}PostgreSQL</b><span class="pill ok">10 张源表{% else %}本地工作簿</b><span class="pill ok">2 份可读{% endif %}</span> 计划 / 订单调度</div>
 <div class="line"><b>战区映射</b><span class="pill warn">{{ unmapped }} 个未映射</span><a href="/?p=zone">维护本仓</a></div>
 <div class="line"><b>库存放行</b>{{ pending }} 条待放行，不参与抵扣</div>
 <div class="line"><b>目标日</b>{{ missing }} 行缺日期，按 12 月 31 日模拟</div></section>
@@ -112,7 +112,7 @@
 {% elif page == "quality" or page == "workflow" or page == "jobs" %}
 {% include "portal/_milk_setup.html" %}
 {% elif page == "monitor" %}
-<div class="grid"><div class="stat"><span>数据接入</span><b>本地 Excel</b></div><div class="stat"><span>OMS / ERP / WMS</span><b>未连接</b></div><div class="stat"><span>工作区修订</span><b>{{ rev }}</b></div><div class="stat"><span>本地发布</span><b>{{ archive|length }} 版</b></div></div>
+<div class="grid"><div class="stat"><span>数据接入</span><b>{% if pg %}PostgreSQL{% else %}本地 Excel{% endif %}</b></div><div class="stat"><span>OMS / ERP / WMS</span><b>未连接</b></div><div class="stat"><span>工作区修订</span><b>{{ rev }}</b></div><div class="stat"><span>本地发布</span><b>{{ archive|length }} 版</b></div></div>
 <section class="card"><h2>数据源检查</h2><div class="table-wrap"><table><thead><tr><th>业务文件</th><th>页签</th><th>有效行</th><th>状态</th></tr></thead><tbody>{% for key,n in monitor %}<tr><td>{% if key.0 == "A" %}计划{% else %}订单调度{% endif %}</td><td>{{ key }}</td><td>{{ n }}</td><td><span class="pill ok">本地可读</span></td></tr>{% endfor %}</tbody></table></div>
 <p>库存快照为 2026 年 11 月 16 日，调度决策截点为 12 月 7 日 08:00。两流程各自使用一份库存，不能跨流程累加。{{ unmapped }} 个战区未映射，{{ missing }} 行缺少目标日，{{ pending }} 条库存待放行。</p></section>
 {% elif page == "roles" %}
@@ -129,7 +129,7 @@
 {% elif page == "rules" %}
 {% include "portal/_milk_policy.html" %}
 {% elif page == "flow" %}
-{% if stale %}<div class="hint">源工作簿已更新，请返回第 1 步重新接入。审批中的方案须先退回。</div>{% endif %}
+{% if stale %}<div class="hint">业务数据源已更新，请返回第 1 步重新接入。审批中的方案须先退回。</div>{% endif %}
 <nav class="track">{% for label,url in track %}<a href="{{ url }}" class="{% if forloop.counter0 == i %}current{% elif forloop.counter0 < step %}done{% elif forloop.counter0 > step %}waiting{% endif %}"><b>{% if forloop.counter0 < step %}✓{% else %}{{ forloop.counter }}{% endif %}</b>{{ label }}</a>{% endfor %}</nav>
 {% if archived %}
 <section class="card focus"><div class="row"><h2>{{ archived.code }} · {{ chosen.name }}</h2><span class="pill ok">已归档 · 只读</span></div>
@@ -181,7 +181,7 @@
 {% endif %}
 {% elif editkey %}
 <nav class="tabs">{% for key,name,total in siblings %}<a href="/?c={{ c }}&p={{ key }}" class="{% if page == key %}active{% endif %}">{{ name }} · {{ total }}</a>{% endfor %}</nav>
-<div class="ctx-strip">本地维护 <b>{{ modified }} 行</b>　来源 <b>业务工作簿与演示补值</b><a style="margin-left:auto" href="/?p=log">查看变更记录</a></div>
+<div class="ctx-strip">本地维护 <b>{{ modified }} 行</b>　来源 <b>{% if pg %}PostgreSQL{% else %}业务工作簿{% endif %}与演示补值</b><a style="margin-left:auto" href="/?p=log">查看变更记录</a></div>
 <section class="card">
 <form method="post" enctype="multipart/form-data" class="toolbar">{% csrf_token %}
 <input type="hidden" name="action" value="master"><input type="hidden" name="rev" value="{{ rev }}"><input type="hidden" name="key" value="{{ editkey }}">

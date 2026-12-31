@@ -11,6 +11,7 @@ from openpyxl import Workbook
 from openpyxl.utils import get_column_letter
 
 from ..services import milk_flow as mf
+from ..services import milk_pg
 from ..services.milkground import load
 from .milkground import replay
 
@@ -367,7 +368,7 @@ def portal(request, domain=None, node=None, section=None):
     ]:
         return HttpResponse("页面不存在", status=404)
     path = (WORK if ROOT == TEAM else ROOT) / "workflow.sqlite3"
-    rev, state = mf.read_state(path)
+    rev, state = milk_pg.read_state() if settings.MILK_POSTGRES else mf.read_state(path)
     f = state[c]
     role = request.session.get("mg_role", "admin")
     rights = mf.RIGHTS[role].split()
@@ -375,7 +376,7 @@ def portal(request, domain=None, node=None, section=None):
         a = next((r for r in state["archive"] if r["code"] == q.get("id")), None)
         return report(a["chain"], a["flow"], a) if a else HttpResponse("无此发布记录", status=404)
     try:
-        data = load(ROOT)
+        data = milk_pg.load_sources() if settings.MILK_POSTGRES else load(ROOT)
         base = mf.catalog(data)
     except (OSError, ValueError, KeyError, IndexError, StopIteration, BadZipFile):
         groups, crumbs = navigation(c, "monitor")
@@ -384,6 +385,7 @@ def portal(request, domain=None, node=None, section=None):
             "portal/milk_flow.html",
             {
                 "page": "fault",
+                "pg": settings.DATABASES["default"]["NAME"] if settings.MILK_POSTGRES else "",
                 "title": "数据源异常",
                 "nav_groups": groups,
                 "breadcrumbs": crumbs,
@@ -424,8 +426,13 @@ def portal(request, domain=None, node=None, section=None):
                 proposed = f["rules"] | mf.parameters(c, post, group[3])
                 preview = trial(data, cat, c, f, proposed)
             else:
-                dest = mf.act(state, c, role, post, request.FILES, base, data)
-                mf.save_state(path, rev, state)
+                payload = post.copy()
+                payload["_source_pg"] = "1" if settings.MILK_POSTGRES else ""
+                dest = mf.act(state, c, role, payload, request.FILES, base, data)
+                if settings.MILK_POSTGRES:
+                    milk_pg.save_state(rev, state)
+                else:
+                    mf.save_state(path, rev, state)
                 messages.success(request, state["events"][-1][-1])
                 if dest == "step":
                     return HttpResponseRedirect(flow_path(c, f["step"]))
@@ -443,7 +450,8 @@ def portal(request, domain=None, node=None, section=None):
     groups, crumbs = navigation(c, page, section, i)
     ctx = {
         "page": page,
-        "synthetic": ROOT == TEAM,
+        "pg": settings.DATABASES["default"]["NAME"] if settings.MILK_POSTGRES else "",
+        "synthetic": ROOT == TEAM or settings.MILK_PROFILE == "milkdemo_pg",
         "section": section,
         "blocked": blocked,
         "i": i,

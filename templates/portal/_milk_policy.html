@@ -28,7 +28,7 @@
 {% if preview %}
 <section class="card">
 <div class="row"><h2>影响预演 · 箱</h2><span class="pill ok">未改动业务草稿</span></div>
-<p>使用{% if step and step != 6 %}本轮接入的业务数据{% else %}本地工作簿输入{% endif %}与当前主数据，按保存值和上述参数分别重算。两次均使用默认模拟选项。</p>
+<p>使用{% if step and step != 6 %}本轮接入的业务数据{% else %}{% if pg %}PostgreSQL 源表{% else %}本地工作簿输入{% endif %}{% endif %}与当前主数据，按保存值和上述参数分别重算。两次均使用默认模拟选项。</p>
 <div class="grid">{% for label,before,after,delta in preview.0 %}<div class="stat"><span>{{ label }}</span><b>{{ after }}</b><span>原值 {{ before }}　变化 {{ delta }}</span></div>{% endfor %}</div>
 <h3>{{ preview.1|length }} 条{% if c == "A" %}排产{% else %}调拨{% endif %}数量变化</h3>
 {% if preview.1 %}<div class="table-wrap"><table><thead><tr><th>对象</th><th>保存值测算</th><th>本次预演</th><th>变化量</th></tr></thead><tbody>{% for row in preview.1 %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>

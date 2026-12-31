@@ -10,7 +10,7 @@ urlpatterns = [
 ]
 
 # Keep customer inputs out of standard team profiles and the shared snapshot.
-if settings.DATABASES['default']['NAME'] in {str(settings.BASE_DIR / '.oneplan' / profile / 'demo.sqlite3') for profile in ('milkground','milkdemo')}:
+if settings.MILK_POSTGRES or settings.DATABASES['default']['NAME'] in {str(settings.BASE_DIR / '.oneplan' / profile / 'demo.sqlite3') for profile in ('milkground','milkdemo')}:
     from platform_core.views.milk_flow import portal
     urlpatterns.insert(0, path('', portal, name='milkground'))
     urlpatterns.insert(1, path('milkground/', portal))

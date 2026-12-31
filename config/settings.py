@@ -38,3 +38,20 @@ USE_TZ=True
 SECURE_CONTENT_TYPE_NOSNIFF=True
 SECURE_REFERRER_POLICY='same-origin'
 MESSAGE_STORAGE='django.contrib.messages.storage.session.SessionStorage'
+
+MILK_POSTGRES = os.environ.get("ONEPLAN_MILK_POSTGRES") == "1"
+MILK_PROFILE = os.environ.get("ONEPLAN_MILK_PROFILE", "milkground")
+MILK_DATABASES = {
+    "milkground": "oneplan_milkground",
+    "milkrestore": "oneplan_milkground_restore",
+    "milkdemo_pg": "oneplan_milkdemo",
+}
+if MILK_POSTGRES:
+    import json
+
+    expected = MILK_DATABASES[MILK_PROFILE]
+    config_path = BASE_DIR / ".oneplan" / MILK_PROFILE / "pg.local.json"
+    DATABASES["default"] = json.loads(config_path.read_text(encoding="utf-8"))
+    db = DATABASES["default"]
+    if db["ENGINE"] != "django.db.backends.postgresql" or db["NAME"] != expected or db["HOST"] not in ("127.0.0.1", "localhost", "/tmp"):
+        raise RuntimeError("MilkGround database configuration mismatch")

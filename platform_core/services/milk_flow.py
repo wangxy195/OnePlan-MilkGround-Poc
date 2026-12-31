@@ -698,7 +698,12 @@ def act(state, chain, role, post, files, base, data):
             fingerprint=source_revision(data),
             step=1,
             imported=now,
-            origins={k: files[k].name if files.get(k) else "本地业务工作簿" for k in rows},
+            origins={
+                k: files[k].name
+                if files.get(k)
+                else ("PostgreSQL 源表" if "routing" in data and post.get("_source_pg") else "本地业务工作簿")
+                for k in rows
+            },
         )
         event = "接入 " + " / ".join(f"{SCHEMA[k][0]} {len(v)} 行" for k, v in rows.items())
     elif op == "edit" and step >= 1:

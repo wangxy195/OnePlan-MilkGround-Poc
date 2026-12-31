@@ -1,8 +1,10 @@
+from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from openpyxl import Workbook
 
+from ..services import milk_pg
 from ..services.milkground import dispatch, load, plan
 
 PLAN = [("base", "原始需求"), ("adjust", "需求变更"), ("material", "变更后 · 包材约束")]
@@ -87,11 +89,11 @@ def replay(request):
     try:
         from .milk_flow import ROOT
 
-        data = load(ROOT)
+        data = milk_pg.load_sources() if settings.MILK_POSTGRES else load(ROOT)
         tables, metrics = calculate(data, scenario)
         compare = [(code, label, calculate(data, code)[1]) for code, label in options]
     except (OSError, ValueError, IndexError, KeyError, StopIteration):
-        return HttpResponse("请检查 milkground 环境中的两份原始工作簿、页签和列格式。", status=422)
+        return HttpResponse("请检查当前环境的业务表和列格式。", status=422)
     baseline = compare[0][2]
     cards = [
         (
@@ -149,6 +151,7 @@ def replay(request):
         "portal/milkground.html",
         {
             **workspace(scenario, sections, request.GET.get("tab")),
+            "pg": settings.DATABASES["default"]["NAME"] if settings.MILK_POSTGRES else "",
             "is_plan": is_plan,
             "options": options,
             "scenario": scenario,

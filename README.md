@@ -2,6 +2,10 @@
 
 ## 妙可蓝多 POC · 团队模拟演示
 
+[PostgreSQL 17 备份与本地还原手册](postgres/README.md) · [团队模拟库备份](postgres/oneplan_milkdemo.dump) · [校验文件](postgres/oneplan_milkdemo.dump.sha256)
+
+以下为原有 SQLite 启动方式。PostgreSQL 团队还原环境使用独立端口 18048。
+
 执行 `bash start-poc.sh --profile milkdemo --port 18047`，Windows 使用 `.\start-poc.bat --profile milkdemo --port 18047`。打开[团队工作台](http://127.0.0.1:18047/)。
 
 [46 步操作手册](milk_demo/README.md) · [演示与验收 Excel](milk_demo/OnePlan演示与验收.xlsx) · [流程讲解](docs/milkground-workflow.md) · [启动和口径](docs/milkground.md)
